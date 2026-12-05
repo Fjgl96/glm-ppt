@@ -1,0 +1,5 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GLM para PowerPoint</title>
+<style>*{box-sizing:border-box}body{font:15px 'Segoe UI',sans-serif;color:#192e47;padding:16px}label,textarea,input{display:block;width:100%}textarea,input{font:inherit;padding:8px;margin:6px 0 12px;border:1px solid #8493a3;border-radius:4px}button{padding:9px 15px;background:#164678;color:white;border:0;border-radius:4px}button:disabled{opacity:.55}</style>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script><script defer src="/panel.js"></script></head>
+<body><h1>Nueva diapositiva</h1><label for="prompt">¿Qué quieres presentar?</label><textarea id="prompt" rows="5" maxlength="15000"></textarea><button id="generate">Generar borrador</button>
+<p role="status" id="status"></p><section hidden id="preview"><label for="title">Título</label><input id="title"><label for="body">Puntos principales, uno por línea</label><textarea id="body" rows="8"></textarea><button id="insert" disabled>Insertar en PowerPoint</button></section></body></html>

@@ -1,0 +1,13 @@
+{
+  "name": "glm-ppt",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "start": "node --env-file=.env server.mjs",
+    "certs": "npx --yes office-addin-dev-certs install",
+    "sideload": "npx --yes office-addin-dev-settings sideload manifest.xml desktop"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
