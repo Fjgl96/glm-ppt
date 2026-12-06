@@ -4,4 +4,4 @@ Plantilla y reglas: `../glm-excel/docs/propuestas/README.md`. Las propuestas que
 
 | Fecha | Propuesta | Autor | Estado | Prioridad (impacto/esfuerzo) |
 |---|---|---|---|---|
-| 2026-12-06 | [El borrador puede exceder el número de viñetas pedido](2026-12-06-numero-exacto-de-vinetas.md) | Codex | en curso (`a637141`) | 2/1 |
+| 2026-12-06 | [El borrador puede exceder el número de viñetas pedido](2026-12-06-numero-exacto-de-vinetas.md) | Codex | en curso (`e07c065`) | 2/1 |

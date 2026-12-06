@@ -500,3 +500,232 @@ Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-06-esc
 | tipo-cambio-riesgo | 2 | 2 | 7992 | 610 | OK |
 | tipo-cambio-riesgo | 3 | 2 | 7818 | 554 | OK |
 
+## Corrida 2026-12-06T14:59:50.788Z
+
+Modelo: glm-5.4. Commit: a6371414766bccfb317d7e6008227508ecdb5529. Expectativas SHA256: 13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af.
+Repeticiones previstas: 3; completadas 153/153. Tokens: 68879/900000. Éxito global: 97.4 %.
+Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-06-escenarios-2026-12-06T14-59-50-788Z.json](2026-12-06-escenarios-2026-12-06T14-59-50-788Z.json).
+
+| Categoría | Corridas | Éxito |
+|---|---:|---:|
+| accion | 30/30 | 93.3 % |
+| breve | 30/30 | 96.7 % |
+| directorio | 30/30 | 100.0 % |
+| revision | 30/30 | 100.0 % |
+| riesgo | 30/30 | 100.0 % |
+| decision | 3/3 | 66.7 % |
+
+| Caso | Corridas | Éxito |
+|---|---:|---:|
+| caja-accion | 3/3 | 100.0 % |
+| caja-breve | 3/3 | 100.0 % |
+| caja-directorio | 3/3 | 100.0 % |
+| caja-revision | 3/3 | 100.0 % |
+| caja-riesgo | 3/3 | 100.0 % |
+| capex-accion | 3/3 | 66.7 % |
+| capex-breve | 3/3 | 100.0 % |
+| capex-directorio | 3/3 | 100.0 % |
+| capex-revision | 3/3 | 100.0 % |
+| capex-riesgo | 3/3 | 100.0 % |
+| cierres-accion | 3/3 | 100.0 % |
+| cierres-breve | 3/3 | 100.0 % |
+| cierres-directorio | 3/3 | 100.0 % |
+| cierres-revision | 3/3 | 100.0 % |
+| cierres-riesgo | 3/3 | 100.0 % |
+| clientes-accion | 3/3 | 100.0 % |
+| clientes-breve | 3/3 | 100.0 % |
+| clientes-directorio | 3/3 | 100.0 % |
+| clientes-revision | 3/3 | 100.0 % |
+| clientes-riesgo | 3/3 | 100.0 % |
+| cobranza-accion | 3/3 | 100.0 % |
+| cobranza-breve | 3/3 | 66.7 % |
+| cobranza-directorio | 3/3 | 100.0 % |
+| cobranza-revision | 3/3 | 100.0 % |
+| cobranza-riesgo | 3/3 | 100.0 % |
+| decision-fondeo | 3/3 | 66.7 % |
+| deuda-accion | 3/3 | 100.0 % |
+| deuda-breve | 3/3 | 100.0 % |
+| deuda-directorio | 3/3 | 100.0 % |
+| deuda-revision | 3/3 | 100.0 % |
+| deuda-riesgo | 3/3 | 100.0 % |
+| inventario-accion | 3/3 | 100.0 % |
+| inventario-breve | 3/3 | 100.0 % |
+| inventario-directorio | 3/3 | 100.0 % |
+| inventario-revision | 3/3 | 100.0 % |
+| inventario-riesgo | 3/3 | 100.0 % |
+| margen-accion | 3/3 | 100.0 % |
+| margen-breve | 3/3 | 100.0 % |
+| margen-directorio | 3/3 | 100.0 % |
+| margen-revision | 3/3 | 100.0 % |
+| margen-riesgo | 3/3 | 100.0 % |
+| presupuesto-accion | 3/3 | 66.7 % |
+| presupuesto-breve | 3/3 | 100.0 % |
+| presupuesto-directorio | 3/3 | 100.0 % |
+| presupuesto-revision | 3/3 | 100.0 % |
+| presupuesto-riesgo | 3/3 | 100.0 % |
+| tipo-cambio-accion | 3/3 | 100.0 % |
+| tipo-cambio-breve | 3/3 | 100.0 % |
+| tipo-cambio-directorio | 3/3 | 100.0 % |
+| tipo-cambio-revision | 3/3 | 100.0 % |
+| tipo-cambio-riesgo | 3/3 | 100.0 % |
+
+| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
+|---|---:|---:|---:|---:|---|
+| caja-accion | 1 | 2 | 7248 | 504 | OK |
+| caja-accion | 2 | 2 | 7994 | 371 | OK |
+| caja-accion | 3 | 2 | 5105 | 428 | OK |
+| caja-breve | 1 | 2 | 4759 | 324 | OK |
+| caja-breve | 2 | 2 | 3649 | 337 | OK |
+| caja-breve | 3 | 2 | 4318 | 323 | OK |
+| caja-directorio | 1 | 2 | 6241 | 463 | OK |
+| caja-directorio | 2 | 2 | 11342 | 636 | OK |
+| caja-directorio | 3 | 2 | 5424 | 512 | OK |
+| caja-revision | 1 | 1 | 9765 | 456 | OK |
+| caja-revision | 2 | 1 | 4985 | 494 | OK |
+| caja-revision | 3 | 1 | 6668 | 493 | OK |
+| caja-riesgo | 1 | 2 | 5364 | 492 | OK |
+| caja-riesgo | 2 | 2 | 5865 | 514 | OK |
+| caja-riesgo | 3 | 2 | 6015 | 494 | OK |
+| capex-accion | 1 | 2 | 4488 | 478 | Viñetas observadas: 4 |
+| capex-accion | 2 | 2 | 4836 | 399 | OK |
+| capex-accion | 3 | 2 | 6338 | 496 | OK |
+| capex-breve | 1 | 2 | 3314 | 337 | OK |
+| capex-breve | 2 | 2 | 3941 | 330 | OK |
+| capex-breve | 3 | 2 | 3719 | 360 | OK |
+| capex-directorio | 1 | 2 | 6772 | 532 | OK |
+| capex-directorio | 2 | 2 | 6186 | 521 | OK |
+| capex-directorio | 3 | 2 | 4925 | 510 | OK |
+| capex-revision | 1 | 1 | 4703 | 430 | OK |
+| capex-revision | 2 | 1 | 4439 | 422 | OK |
+| capex-revision | 3 | 1 | 6553 | 515 | OK |
+| capex-riesgo | 1 | 2 | 5024 | 448 | OK |
+| capex-riesgo | 2 | 2 | 4866 | 414 | OK |
+| capex-riesgo | 3 | 2 | 7158 | 618 | OK |
+| cierres-accion | 1 | 2 | 5920 | 475 | OK |
+| cierres-accion | 2 | 2 | 6291 | 536 | OK |
+| cierres-accion | 3 | 2 | 4302 | 376 | OK |
+| cierres-breve | 1 | 2 | 4201 | 291 | OK |
+| cierres-breve | 2 | 2 | 5087 | 323 | OK |
+| cierres-breve | 3 | 2 | 3425 | 363 | OK |
+| cierres-directorio | 1 | 2 | 5796 | 506 | OK |
+| cierres-directorio | 2 | 2 | 5665 | 445 | OK |
+| cierres-directorio | 3 | 2 | 12648 | 503 | OK |
+| cierres-revision | 1 | 1 | 5635 | 475 | OK |
+| cierres-revision | 2 | 1 | 6864 | 674 | OK |
+| cierres-revision | 3 | 1 | 6008 | 382 | OK |
+| cierres-riesgo | 1 | 2 | 5480 | 391 | OK |
+| cierres-riesgo | 2 | 2 | 3152 | 346 | OK |
+| cierres-riesgo | 3 | 2 | 5548 | 512 | OK |
+| clientes-accion | 1 | 2 | 7348 | 469 | OK |
+| clientes-accion | 2 | 2 | 7310 | 465 | OK |
+| clientes-accion | 3 | 2 | 4664 | 437 | OK |
+| clientes-breve | 1 | 2 | 22142 | 273 | OK |
+| clientes-breve | 2 | 2 | 3537 | 285 | OK |
+| clientes-breve | 3 | 2 | 4091 | 300 | OK |
+| clientes-directorio | 1 | 2 | 4907 | 446 | OK |
+| clientes-directorio | 2 | 2 | 3517 | 368 | OK |
+| clientes-directorio | 3 | 2 | 5869 | 446 | OK |
+| clientes-revision | 1 | 1 | 4472 | 348 | OK |
+| clientes-revision | 2 | 1 | 3839 | 374 | OK |
+| clientes-revision | 3 | 1 | 2848 | 323 | OK |
+| clientes-riesgo | 1 | 2 | 5703 | 504 | OK |
+| clientes-riesgo | 2 | 2 | 4422 | 461 | OK |
+| clientes-riesgo | 3 | 2 | 5837 | 512 | OK |
+| cobranza-accion | 1 | 2 | 6131 | 512 | OK |
+| cobranza-accion | 2 | 2 | 22243 | 474 | OK |
+| cobranza-accion | 3 | 2 | 4815 | 430 | OK |
+| cobranza-breve | 1 | 1 | 4248 | 309 | Borrador ausente: No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar. / Cifra esperada 15, observadas  / Viñetas observadas: 0 / Diapositivas finales: 1 / Falta revisión previa |
+| cobranza-breve | 2 | 2 | 2640 | 281 | OK |
+| cobranza-breve | 3 | 2 | 5584 | 284 | OK |
+| cobranza-directorio | 1 | 2 | 6857 | 631 | OK |
+| cobranza-directorio | 2 | 2 | 6711 | 505 | OK |
+| cobranza-directorio | 3 | 2 | 6096 | 426 | OK |
+| cobranza-revision | 1 | 1 | 6764 | 486 | OK |
+| cobranza-revision | 2 | 1 | 10799 | 445 | OK |
+| cobranza-revision | 3 | 1 | 8612 | 459 | OK |
+| cobranza-riesgo | 1 | 2 | 6337 | 501 | OK |
+| cobranza-riesgo | 2 | 2 | 5636 | 425 | OK |
+| cobranza-riesgo | 3 | 2 | 6451 | 486 | OK |
+| decision-fondeo | 1 | 1 | 8614 | 751 | OK |
+| decision-fondeo | 2 | 1 | 8668 | 783 | OK |
+| decision-fondeo | 3 | 1 | 8199 | 804 | Viñetas observadas: 4 |
+| deuda-accion | 1 | 2 | 7908 | 601 | OK |
+| deuda-accion | 2 | 2 | 4812 | 464 | OK |
+| deuda-accion | 3 | 2 | 5081 | 494 | OK |
+| deuda-breve | 1 | 2 | 4906 | 324 | OK |
+| deuda-breve | 2 | 2 | 4717 | 323 | OK |
+| deuda-breve | 3 | 2 | 4422 | 339 | OK |
+| deuda-directorio | 1 | 2 | 6408 | 563 | OK |
+| deuda-directorio | 2 | 2 | 7392 | 582 | OK |
+| deuda-directorio | 3 | 2 | 7262 | 568 | OK |
+| deuda-revision | 1 | 1 | 5122 | 438 | OK |
+| deuda-revision | 2 | 1 | 5093 | 385 | OK |
+| deuda-revision | 3 | 1 | 5970 | 480 | OK |
+| deuda-riesgo | 1 | 2 | 5374 | 403 | OK |
+| deuda-riesgo | 2 | 2 | 8348 | 760 | OK |
+| deuda-riesgo | 3 | 2 | 7892 | 751 | OK |
+| inventario-accion | 1 | 2 | 9988 | 423 | OK |
+| inventario-accion | 2 | 2 | 6363 | 450 | OK |
+| inventario-accion | 3 | 2 | 4987 | 468 | OK |
+| inventario-breve | 1 | 2 | 2736 | 263 | OK |
+| inventario-breve | 2 | 2 | 2611 | 265 | OK |
+| inventario-breve | 3 | 2 | 4213 | 345 | OK |
+| inventario-directorio | 1 | 2 | 6498 | 405 | OK |
+| inventario-directorio | 2 | 2 | 5079 | 470 | OK |
+| inventario-directorio | 3 | 2 | 4736 | 460 | OK |
+| inventario-revision | 1 | 1 | 3934 | 320 | OK |
+| inventario-revision | 2 | 1 | 4132 | 429 | OK |
+| inventario-revision | 3 | 1 | 5186 | 406 | OK |
+| inventario-riesgo | 1 | 2 | 3715 | 396 | OK |
+| inventario-riesgo | 2 | 2 | 5260 | 341 | OK |
+| inventario-riesgo | 3 | 2 | 5230 | 462 | OK |
+| margen-accion | 1 | 2 | 9013 | 589 | OK |
+| margen-accion | 2 | 2 | 5630 | 519 | OK |
+| margen-accion | 3 | 2 | 5483 | 500 | OK |
+| margen-breve | 1 | 2 | 2969 | 314 | OK |
+| margen-breve | 2 | 2 | 3171 | 274 | OK |
+| margen-breve | 3 | 2 | 4091 | 377 | OK |
+| margen-directorio | 1 | 2 | 5482 | 485 | OK |
+| margen-directorio | 2 | 2 | 4550 | 391 | OK |
+| margen-directorio | 3 | 2 | 7566 | 455 | OK |
+| margen-revision | 1 | 1 | 7553 | 508 | OK |
+| margen-revision | 2 | 1 | 5315 | 432 | OK |
+| margen-revision | 3 | 1 | 5397 | 537 | OK |
+| margen-riesgo | 1 | 2 | 12663 | 737 | OK |
+| margen-riesgo | 2 | 2 | 6440 | 546 | OK |
+| margen-riesgo | 3 | 2 | 3645 | 357 | OK |
+| presupuesto-accion | 1 | 2 | 3986 | 391 | OK |
+| presupuesto-accion | 2 | 2 | 4700 | 453 | Viñetas observadas: 4 |
+| presupuesto-accion | 3 | 2 | 5605 | 436 | OK |
+| presupuesto-breve | 1 | 2 | 3825 | 318 | OK |
+| presupuesto-breve | 2 | 2 | 3253 | 327 | OK |
+| presupuesto-breve | 3 | 2 | 3970 | 325 | OK |
+| presupuesto-directorio | 1 | 2 | 6046 | 520 | OK |
+| presupuesto-directorio | 2 | 2 | 5528 | 469 | OK |
+| presupuesto-directorio | 3 | 2 | 4787 | 470 | OK |
+| presupuesto-revision | 1 | 1 | 4804 | 386 | OK |
+| presupuesto-revision | 2 | 1 | 5441 | 440 | OK |
+| presupuesto-revision | 3 | 1 | 5486 | 488 | OK |
+| presupuesto-riesgo | 1 | 2 | 5248 | 460 | OK |
+| presupuesto-riesgo | 2 | 2 | 4255 | 446 | OK |
+| presupuesto-riesgo | 3 | 2 | 3640 | 364 | OK |
+| tipo-cambio-accion | 1 | 2 | 5989 | 496 | OK |
+| tipo-cambio-accion | 2 | 2 | 6604 | 530 | OK |
+| tipo-cambio-accion | 3 | 2 | 5883 | 493 | OK |
+| tipo-cambio-breve | 1 | 2 | 2976 | 319 | OK |
+| tipo-cambio-breve | 2 | 2 | 4064 | 321 | OK |
+| tipo-cambio-breve | 3 | 2 | 4192 | 316 | OK |
+| tipo-cambio-directorio | 1 | 2 | 6384 | 562 | OK |
+| tipo-cambio-directorio | 2 | 2 | 8227 | 623 | OK |
+| tipo-cambio-directorio | 3 | 2 | 4657 | 416 | OK |
+| tipo-cambio-revision | 1 | 1 | 6543 | 495 | OK |
+| tipo-cambio-revision | 2 | 1 | 4999 | 504 | OK |
+| tipo-cambio-revision | 3 | 1 | 5681 | 463 | OK |
+| tipo-cambio-riesgo | 1 | 2 | 4607 | 474 | OK |
+| tipo-cambio-riesgo | 2 | 2 | 6735 | 446 | OK |
+| tipo-cambio-riesgo | 3 | 2 | 5193 | 477 | OK |
+
+
+## Experimento intermedio de PowerPoint
+
+La línea base completó 152/153 (99,3 %) con 59 453 tokens. Añadir la instrucción al sistema en `a637141` dio 149/153 (97,4 %) con 68 879 tokens. Las cuatro fallas se conservan arriba. Se siguió con la validación local y un reintento en `e07c065`. El primer arranque de ese candidato se interrumpió al coincidir con otras corridas que recibían HTTP 429. Esa ejecución parcial no se usa en la comparación.
