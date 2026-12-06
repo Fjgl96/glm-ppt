@@ -7,7 +7,9 @@ import { crearBitacora } from '../bitacora.mjs';
 
 export async function banco(app, ejecutar) {
   const {values}=parseArgs({options:Object.fromEntries(['caso','categoria','repeticiones','presupuesto'].map(k=>[k,{type:'string'}]))});
-  const rep=Number(values.repeticiones??3), presupuesto=Number(values.presupuesto??2000000);
+  const rep=Number(values.repeticiones??3);
+  // El historial de herramientas de Excel se reenvía en cada paso. PPT suele hacer una sola llamada.
+  const presupuesto=Number(values.presupuesto??(app==='glm-excel'?12000000:900000));
   for(const n of [rep,presupuesto]) if(!Number.isSafeInteger(n)||n<1) throw Error('Se requiere un entero positivo.');
   const casos=fs.readdirSync('tests/escenarios').filter(f=>f.endsWith('.json')).sort().map(f=>JSON.parse(fs.readFileSync(path.join('tests/escenarios',f)))).filter(c=>(!values.caso||c.id===values.caso)&&(!values.categoria||c.categoria===values.categoria));
   if(!casos.length) throw Error('Ningún caso coincide con el filtro.');
