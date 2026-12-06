@@ -202,3 +202,20 @@ test('resumen de logs (npm run logs): agrupa errores y genera señales', () => {
   assert.ok(r.senales.some(s => /PowerPoint: 1 de 1 «insertar»/.test(s)));
   assert.equal(normalizarError('No existe la hoja «Ventas» en B12:C40'), 'No existe la hoja «…» en <celda>');
 });
+
+test("resumen distingue bloqueos de prueba y estados de llamadas fallidas", () => {
+  const eventos = [
+    { tipo: "bloqueado", nivel: "aviso", de_prueba: true },
+    { tipo: "bloqueado", nivel: "aviso" },
+    { tipo: "llamada_modelo", nivel: "info", status: 200 },
+    { tipo: "llamada_modelo", nivel: "error", status: 500 }
+  ].map(e => ({ ...e, app: "glm-ppt", ts: "2026-12-06T12:00:00Z" }));
+  const r = resumir(eventos);
+  assert.equal(r.apps["glm-ppt"].avisos, 1);
+  assert.equal(r.apps["glm-ppt"].de_prueba, 1);
+  assert.equal(r.modelo["glm-ppt"].errores, 1);
+  assert.deepEqual(r.modelo["glm-ppt"].status_error, [500]);
+  assert.equal(r.errores.length, 2);
+  assert.equal(r.apps["glm-ppt"].errores, 1);
+  assert.ok(r.senales.some(s => s.includes("500") && !s.includes("200")));
+});
