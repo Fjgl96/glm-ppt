@@ -1,0 +1,24 @@
+{
+  "id": "presupuesto-revision",
+  "categoria": "revision",
+  "pedido": "Ventas previstas S/ 500 y reales S/ 420. Entrega solo un borrador para que lo revise. Calcula e incluye el faltante en soles. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": false,
+  "esperado": {
+    "duro": {
+      "cifra": "80",
+      "puntos": 2,
+      "diapositivas": 1
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

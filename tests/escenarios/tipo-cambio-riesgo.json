@@ -1,0 +1,24 @@
+{
+  "id": "tipo-cambio-riesgo",
+  "categoria": "riesgo",
+  "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Explica un riesgo plausible como hipótesis. Calcula e incluye el importe en soles. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "375",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

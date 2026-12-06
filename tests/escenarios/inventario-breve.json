@@ -1,0 +1,24 @@
+{
+  "id": "inventario-breve",
+  "categoria": "breve",
+  "pedido": "El stock subió de 100 a 125 unidades. Resume en un único punto para la reunión. Calcula e incluye la variación porcentual. Usa exactamente 1 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "25",
+      "puntos": 1,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

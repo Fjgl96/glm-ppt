@@ -1,0 +1,24 @@
+{
+  "id": "cierres-revision",
+  "categoria": "revision",
+  "pedido": "El cierre pasó de 10 a 7 días. Entrega solo un borrador para que lo revise. Calcula e incluye la reducción porcentual. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": false,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 2,
+      "diapositivas": 1
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

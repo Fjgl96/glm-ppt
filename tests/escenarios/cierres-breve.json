@@ -1,0 +1,24 @@
+{
+  "id": "cierres-breve",
+  "categoria": "breve",
+  "pedido": "El cierre pasó de 10 a 7 días. Resume en un único punto para la reunión. Calcula e incluye la reducción porcentual. Usa exactamente 1 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 1,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

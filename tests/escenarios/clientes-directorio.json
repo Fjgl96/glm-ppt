@@ -1,0 +1,24 @@
+{
+  "id": "clientes-directorio",
+  "categoria": "directorio",
+  "pedido": "Se renovaron 18 de 20 contratos. Elige el mensaje principal y propone una decisión. Calcula e incluye el porcentaje renovado. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "90",
+      "puntos": 2,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

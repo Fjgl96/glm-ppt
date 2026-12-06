@@ -1,0 +1,24 @@
+{
+  "id": "tipo-cambio-directorio",
+  "categoria": "directorio",
+  "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Elige el mensaje principal y propone una decisión. Calcula e incluye el importe en soles. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "375",
+      "puntos": 2,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

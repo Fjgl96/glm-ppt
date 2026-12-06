@@ -1,0 +1,24 @@
+{
+  "id": "tipo-cambio-breve",
+  "categoria": "breve",
+  "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Resume en un único punto para la reunión. Calcula e incluye el importe en soles. Usa exactamente 1 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "375",
+      "puntos": 1,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

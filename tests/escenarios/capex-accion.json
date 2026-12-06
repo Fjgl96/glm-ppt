@@ -1,0 +1,24 @@
+{
+  "id": "capex-accion",
+  "categoria": "accion",
+  "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el saldo pendiente. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

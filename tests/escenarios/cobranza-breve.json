@@ -1,0 +1,24 @@
+{
+  "id": "cobranza-breve",
+  "categoria": "breve",
+  "pedido": "El plazo de cobro pasó de 40 a 55 días. Resume en un único punto para la reunión. Calcula e incluye el incremento en días. Usa exactamente 1 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "15",
+      "puntos": 1,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "caja-breve",
+  "categoria": "breve",
+  "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Resume en un único punto para la reunión. Calcula e incluye el saldo de cierre. Usa exactamente 1 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "110",
+      "puntos": 1,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

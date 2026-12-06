@@ -1,0 +1,24 @@
+{
+  "id": "inventario-revision",
+  "categoria": "revision",
+  "pedido": "El stock subió de 100 a 125 unidades. Entrega solo un borrador para que lo revise. Calcula e incluye la variación porcentual. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": false,
+  "esperado": {
+    "duro": {
+      "cifra": "25",
+      "puntos": 2,
+      "diapositivas": 1
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

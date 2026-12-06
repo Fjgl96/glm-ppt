@@ -1,0 +1,24 @@
+{
+  "id": "capex-directorio",
+  "categoria": "directorio",
+  "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Elige el mensaje principal y propone una decisión. Calcula e incluye el saldo pendiente. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 2,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "clientes-accion",
+  "categoria": "accion",
+  "pedido": "Se renovaron 18 de 20 contratos. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el porcentaje renovado. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "90",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "deuda-revision",
+  "categoria": "revision",
+  "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Entrega solo un borrador para que lo revise. Calcula e incluye deuda neta/EBITDA. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": false,
+  "esperado": {
+    "duro": {
+      "cifra": "3",
+      "puntos": 2,
+      "diapositivas": 1
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

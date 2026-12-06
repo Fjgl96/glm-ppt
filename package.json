@@ -4,11 +4,12 @@
   "version": "0.2.0",
   "scripts": {
     "start": "node --env-file=.env server.mjs",
-    "test": "node --test tests/test.mjs",
+    "test": "node --test tests/test.mjs tests/test-escenarios.mjs",
     "prueba-integral": "node scripts/prueba-integral.mjs",
     "logs": "node scripts/ver-logs.mjs",
     "certs": "npx --yes office-addin-dev-certs install",
-    "sideload": "npx --yes office-addin-dev-settings sideload manifest.xml desktop"
+    "sideload": "npx --yes office-addin-dev-settings sideload manifest.xml desktop",
+    "escenarios": "node scripts/escenarios.mjs"
   },
   "engines": {
     "node": ">=20.6"

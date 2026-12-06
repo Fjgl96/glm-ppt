@@ -1,0 +1,24 @@
+{
+  "id": "presupuesto-riesgo",
+  "categoria": "riesgo",
+  "pedido": "Ventas previstas S/ 500 y reales S/ 420. Explica un riesgo plausible como hipótesis. Calcula e incluye el faltante en soles. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "80",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}
