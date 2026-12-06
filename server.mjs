@@ -46,4 +46,9 @@ https.createServer({ key: cert('localhost.key'), cert: cert('localhost.crt') }, 
     res.writeHead(502);
     res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
   }
-}).listen(3011, 'localhost', () => console.log(origin));
+}).on('error', error => {
+  if (error.code !== 'EADDRINUSE') throw error;
+  console.error('El puerto 3011 ya está en uso: probablemente GLM para PowerPoint ya está corriendo en otra ventana.\n' +
+    'Ciérrala (Ctrl+C) o, en PowerShell: Get-NetTCPConnection -LocalPort 3011 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }');
+  process.exit(1);
+}).listen(3011, 'localhost', () => console.log('GLM para PowerPoint listo en ' + origin));
