@@ -13,7 +13,11 @@ export const PUERTO = 3011;
 export const ORIGEN = 'https://localhost:' + PUERTO;
 const HOSTS = new Set(['localhost:' + PUERTO, '127.0.0.1:' + PUERTO]);
 const ARCHIVOS = new Map([['/', ['panel.html', 'text/html']], ['/panel.js', ['panel.js', 'text/javascript']]]);
-const SISTEMA = 'Redacta una diapositiva en el idioma del pedido. Devuelve solo JSON con title (texto breve) y bullets (1 a 4 textos breves). Conserva las cifras del usuario y evita inventar datos.';
+const SISTEMA = [
+  'Redacta una diapositiva en el idioma del pedido. Devuelve solo JSON con title (texto breve) y bullets (1 a 4 textos breves).',
+  'Si el pedido fija una cantidad de viñetas entre 1 y 4, usa exactamente esa cantidad. Verifica la longitud de bullets antes de enviar el JSON y une las ideas relacionadas si hace falta.',
+  'Conserva las cifras del usuario. Si pide un cálculo, verifica la operación y expresa el resultado con su unidad. Identifica las hipótesis como tales y evita inventar datos.',
+].join(' ');
 
 export function getConfig(env = process.env) {
   return {
