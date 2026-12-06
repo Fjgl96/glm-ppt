@@ -8,7 +8,13 @@ Modelo glm-5.4. SHA256 de pedidos y expectativas `13b07dd7f19920f9c6ebde269bbcb6
 
 | Alcance | Antes | Después |
 |---|---:|---:|
-| Banco | Sin medición | Sin medición |
+| Banco | 152/153 (99,3 %) | 153/153 (100,0 %) |
+| accion | 29/30 (96,7 %) | 30/30 (100,0 %) |
+| breve | 30/30 (100,0 %) | 30/30 (100,0 %) |
+| decision | 3/3 (100,0 %) | 3/3 (100,0 %) |
+| directorio | 30/30 (100,0 %) | 30/30 (100,0 %) |
+| revision | 30/30 (100,0 %) | 30/30 (100,0 %) |
+| riesgo | 30/30 (100,0 %) | 30/30 (100,0 %) |
 
 | Fase | Corridas medidas | Éxito bruto | Tokens acumulados | Evidencia |
 |---|---:|---:|---:|---|
@@ -16,6 +22,10 @@ Modelo glm-5.4. SHA256 de pedidos y expectativas `13b07dd7f19920f9c6ebde269bbcb6
 | Solo ajuste de instrucción | 153/153 | 149/153 (97,4 %) | 68,879 | [a637141](2026-12-06-escenarios-2026-12-06T14-59-50-788Z.json) |
 | Validación y reintento | 153/153 | 153/153 (100,0 %) | 70,915 | [1aebcc0](2026-12-06-escenarios-2026-12-06T15-15-46-164Z.json) |
 
+
+## Corte previo por cuota
+
+## Corte previo por cuota
 
 ## Corte previo por cuota
 
