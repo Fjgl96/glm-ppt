@@ -10,12 +10,14 @@ const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL } = process.env;
 if (!LLM_BASE_URL || !LLM_MODEL || !LLM_API_KEY) throw Error('Completa las variables LLM de .env.');
 https.createServer({ key: cert('localhost.key'), cert: cert('localhost.crt') }, async (req, res) => {
   try {
-    if (req.method === 'GET' && assets.has(req.url)) {
-      const [file, type] = assets.get(req.url);
+    // Office abre el panel con parámetros (?_host_Info=PowerPoint$Win32…): se compara solo la ruta.
+    const ruta = new URL(req.url, origin).pathname;
+    if (req.method === 'GET' && assets.has(ruta)) {
+      const [file, type] = assets.get(ruta);
       res.setHeader('Content-Type', type + '; charset=utf-8');
       return res.end(readFileSync(new URL(file, import.meta.url)));
     }
-    if (req.method !== 'POST' || req.url !== '/draft' || req.headers.origin !== origin || req.headers.host !== 'localhost:3011') {
+    if (req.method !== 'POST' || ruta !== '/draft' || req.headers.origin !== origin || req.headers.host !== 'localhost:3011') {
       res.writeHead(403);
       return res.end();
     }
