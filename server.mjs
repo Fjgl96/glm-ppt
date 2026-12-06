@@ -44,6 +44,14 @@ export function leerBorrador(content) {
   return { title: draft.title, bullets: draft.bullets };
 }
 
+function cantidadSolicitada(pedido) {
+  const cantidades = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4 };
+  const instruccion = /\b(?:exactamente|usa|utiliza|(?:sustenta|resume|presenta|explica)[^.!?\r\n]{0,90}?\ben)\s+(un|una|dos|tres|cuatro|[1-4])\s+(?:viñetas?|puntos?)\b/gi;
+  const coincidencias = Array.from(pedido.matchAll(instruccion));
+  const distintas = new Set(coincidencias.map(m => cantidades[m[1].toLowerCase()] ?? Number(m[1])));
+  return distintas.size === 1 ? distintas.values().next().value : undefined;
+}
+
 async function leerCuerpo(req, max) {
   let input = '';
   req.setEncoding('utf8');
@@ -90,27 +98,36 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       if (input === null) { res.writeHead(413); return res.end(); }
       if (!input.trim()) { res.writeHead(400); return res.end(); }
       if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) { res.writeHead(500); return res.end('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env y reinicia «npm start».'); }
-      const t0 = Date.now();
-      let status = 0, usage;
-      try {
-        const response = await fetchImpl(cfg.baseUrl + '/chat/completions', {
-          method: 'POST', signal: AbortSignal.timeout(120000),
-          headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: cfg.model, messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: input }] }),
-        });
-        status = response.status;
-        if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
-        const j = await response.json();
-        usage = j.usage;
-        const draft = leerBorrador(j.choices?.[0]?.message?.content);
-        bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
-          caracteres_pedido: input.length, puntos: draft.bullets.length, pedido: bit.debug ? input.slice(0, 500) : undefined });
-        return json(res, 200, draft);
-      } catch (error) {
-        bit.escribir({ tipo: 'llamada_modelo', nivel: 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, error: String(error.message).slice(0, 300),
-          tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
-        res.writeHead(502);
-        return res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
+      const cantidad = cantidadSolicitada(input);
+      const exacta = cantidad ? ` El arreglo bullets debe contener exactamente ${cantidad} elementos.` : '';
+      for (let intento = 1; intento <= 2; intento++) {
+        const t0 = Date.now();
+        let status = 0, usage, revisarBorrador = false;
+        try {
+          const sistema = SISTEMA + exacta + (intento === 2 ? ' La respuesta anterior no cumplió el formato. Genera de nuevo solo el objeto JSON con title y bullets.' : '');
+          const response = await fetchImpl(cfg.baseUrl + '/chat/completions', {
+            method: 'POST', signal: AbortSignal.timeout(120000),
+            headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: cfg.model, messages: [{ role: 'system', content: sistema }, { role: 'user', content: input }] }),
+          });
+          status = response.status;
+          if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
+          revisarBorrador = true;
+          const j = await response.json();
+          usage = j.usage;
+          const draft = leerBorrador(j.choices?.[0]?.message?.content);
+          if (cantidad && draft.bullets.length !== cantidad) throw Error(`El borrador trajo ${draft.bullets.length} viñetas y se pidieron ${cantidad}.`);
+          bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+            caracteres_pedido: input.length, puntos: draft.bullets.length, pedido: bit.debug ? input.slice(0, 500) : undefined });
+          return json(res, 200, draft);
+        } catch (error) {
+          const reintenta = revisarBorrador && intento === 1;
+          bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, intento, error: String(error.message).slice(0, 300),
+            tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
+          if (reintenta) continue;
+          res.writeHead(502);
+          return res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
+        }
       }
     } catch (error) {
       bit.escribir({ tipo: 'error_servidor', nivel: 'error', ruta, error: String(error.stack || error.message).slice(0, 800) });

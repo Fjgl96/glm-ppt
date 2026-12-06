@@ -62,10 +62,11 @@ test('borrador: llama al proveedor, valida el JSON y registra la llamada sin el 
   const prov = proveedor({ choices: [{ message: { content: '```json\n{"title":"Ventas 2027","bullets":["S/ 1,2 millones","Margen 35 %"]}\n```' } }], usage: { prompt_tokens: 120, completion_tokens: 40 } });
   const x = await servidor(CFG, prov);
   try {
-    const r = await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'ventas 2027: S/ 1,2 millones, margen 35 %' });
+    const r = await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'ventas 2027: S/ 1,2 millones, margen 35 %. Aumento en 3 puntos.' });
     assert.equal(r.status, 200);
     assert.deepEqual(r.json, { title: 'Ventas 2027', bullets: ['S/ 1,2 millones', 'Margen 35 %'] });
     assert.equal(prov.llamadas[0].url, 'https://prov.test/v1/chat/completions');
+    assert.equal(prov.llamadas.length, 1);
     assert.equal(prov.llamadas[0].init.headers.Authorization, 'Bearer k-secreta');
     const ev = x.bit.consultar({ tipo: 'llamada_modelo' })[0];
     assert.equal(ev.ok, true); assert.equal(ev.tokens_entrada, 120); assert.equal(ev.puntos, 2);
@@ -88,6 +89,21 @@ test('borrador: errores del proveedor y respuestas mal formadas quedan como erro
   } finally { y.cerrar(); }
   assert.throws(() => leerBorrador('{"title":"x","bullets":[]}'), /inválido/);
   assert.throws(() => leerBorrador('{"title":"x","bullets":["1","2","3","4","5"]}'), /inválido/);
+});
+
+test('borrador: reintenta una vez el formato o número de viñetas y devuelve el borrador válido', async () => {
+  for (const inicial of ['sin JSON', JSON.stringify({ title: 'Caja', bullets: ['1', '2', '3', '4'] })]) {
+    const aceptable = { title: 'Caja', bullets: ['Cierre S/ 110', 'Conciliar', 'Seguimiento'] };
+    const respuestas = [inicial, JSON.stringify(aceptable)];
+    const x = await servidor(CFG, async () => ({ status: 200, ok: true, json: async () => ({ choices: [{ message: { content: respuestas.shift() } }] }) }));
+    try {
+      const r = await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'Usa exactamente tres viñetas.' });
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.json, aceptable);
+      const eventos = x.bit.consultar({ tipo: 'llamada_modelo' });
+      assert.deepEqual(eventos.map(e => [e.intento, e.ok]), [[1, false], [2, true]]);
+    } finally { x.cerrar(); }
+  }
 });
 
 test('sin .env completo el borrador explica qué falta; pedidos vacíos o enormes se rechazan', async () => {
