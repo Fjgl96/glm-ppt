@@ -1,4 +1,23 @@
-# Escenarios de PowerPoint · corte del 6 de diciembre de 2026
+# Escenarios de PowerPoint · 6 de diciembre de 2026
+
+## Medición comparativa reanudada · PowerPoint
+
+Se completaron los 51 casos con tres repeticiones por fase.
+
+Modelo glm-5.4. SHA256 de pedidos y expectativas `13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af`.
+
+| Alcance | Antes | Después |
+|---|---:|---:|
+| Banco | Sin medición | Sin medición |
+
+| Fase | Corridas medidas | Éxito bruto | Tokens acumulados | Evidencia |
+|---|---:|---:|---:|---|
+| Línea base | 153/153 | 152/153 (99,3 %) | 59,453 | [16fb1f4](2026-12-06-escenarios-2026-12-06T14-52-49-339Z.json) |
+| Solo ajuste de instrucción | 153/153 | 149/153 (97,4 %) | 68,879 | [a637141](2026-12-06-escenarios-2026-12-06T14-59-50-788Z.json) |
+| Validación y reintento | 153/153 | 153/153 (100,0 %) | 70,915 | [1aebcc0](2026-12-06-escenarios-2026-12-06T15-15-46-164Z.json) |
+
+
+## Corte previo por cuota
 
 Se completaron 153 corridas por versión con GLM-5.4. Se conservan las mismas expectativas para 51 casos y tres repeticiones.
 
@@ -887,3 +906,227 @@ Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-06-esc
 | Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
 |---|---:|---:|---:|---:|---|
 | caja-accion | 1 | — | 1027 | 0 | Proveedor HTTP 429 (código 1308). Reinicio anunciado por el proveedor: 2026-12-07 01:27:54. |
+## Corrida 2026-12-06T15:15:46.164Z
+
+Modelo: glm-5.4. Commit: 1aebcc0c62271b4c1ef912cd5bcb77a8da2be2e0. Expectativas SHA256: 13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af.
+Repeticiones previstas: 3; completadas 153/153. Tokens: 70915/900000. Éxito global: 100.0 %.
+Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-06-escenarios-2026-12-06T15-15-46-164Z.json](2026-12-06-escenarios-2026-12-06T15-15-46-164Z.json).
+
+| Categoría | Corridas | Éxito |
+|---|---:|---:|
+| accion | 30/30 | 100.0 % |
+| breve | 30/30 | 100.0 % |
+| directorio | 30/30 | 100.0 % |
+| revision | 30/30 | 100.0 % |
+| riesgo | 30/30 | 100.0 % |
+| decision | 3/3 | 100.0 % |
+
+| Caso | Corridas | Éxito |
+|---|---:|---:|
+| caja-accion | 3/3 | 100.0 % |
+| caja-breve | 3/3 | 100.0 % |
+| caja-directorio | 3/3 | 100.0 % |
+| caja-revision | 3/3 | 100.0 % |
+| caja-riesgo | 3/3 | 100.0 % |
+| capex-accion | 3/3 | 100.0 % |
+| capex-breve | 3/3 | 100.0 % |
+| capex-directorio | 3/3 | 100.0 % |
+| capex-revision | 3/3 | 100.0 % |
+| capex-riesgo | 3/3 | 100.0 % |
+| cierres-accion | 3/3 | 100.0 % |
+| cierres-breve | 3/3 | 100.0 % |
+| cierres-directorio | 3/3 | 100.0 % |
+| cierres-revision | 3/3 | 100.0 % |
+| cierres-riesgo | 3/3 | 100.0 % |
+| clientes-accion | 3/3 | 100.0 % |
+| clientes-breve | 3/3 | 100.0 % |
+| clientes-directorio | 3/3 | 100.0 % |
+| clientes-revision | 3/3 | 100.0 % |
+| clientes-riesgo | 3/3 | 100.0 % |
+| cobranza-accion | 3/3 | 100.0 % |
+| cobranza-breve | 3/3 | 100.0 % |
+| cobranza-directorio | 3/3 | 100.0 % |
+| cobranza-revision | 3/3 | 100.0 % |
+| cobranza-riesgo | 3/3 | 100.0 % |
+| decision-fondeo | 3/3 | 100.0 % |
+| deuda-accion | 3/3 | 100.0 % |
+| deuda-breve | 3/3 | 100.0 % |
+| deuda-directorio | 3/3 | 100.0 % |
+| deuda-revision | 3/3 | 100.0 % |
+| deuda-riesgo | 3/3 | 100.0 % |
+| inventario-accion | 3/3 | 100.0 % |
+| inventario-breve | 3/3 | 100.0 % |
+| inventario-directorio | 3/3 | 100.0 % |
+| inventario-revision | 3/3 | 100.0 % |
+| inventario-riesgo | 3/3 | 100.0 % |
+| margen-accion | 3/3 | 100.0 % |
+| margen-breve | 3/3 | 100.0 % |
+| margen-directorio | 3/3 | 100.0 % |
+| margen-revision | 3/3 | 100.0 % |
+| margen-riesgo | 3/3 | 100.0 % |
+| presupuesto-accion | 3/3 | 100.0 % |
+| presupuesto-breve | 3/3 | 100.0 % |
+| presupuesto-directorio | 3/3 | 100.0 % |
+| presupuesto-revision | 3/3 | 100.0 % |
+| presupuesto-riesgo | 3/3 | 100.0 % |
+| tipo-cambio-accion | 3/3 | 100.0 % |
+| tipo-cambio-breve | 3/3 | 100.0 % |
+| tipo-cambio-directorio | 3/3 | 100.0 % |
+| tipo-cambio-revision | 3/3 | 100.0 % |
+| tipo-cambio-riesgo | 3/3 | 100.0 % |
+
+| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
+|---|---:|---:|---:|---:|---|
+| caja-accion | 1 | 2 | 13077 | 547 | OK |
+| caja-accion | 2 | 2 | 6051 | 531 | OK |
+| caja-accion | 3 | 2 | 5001 | 486 | OK |
+| caja-breve | 1 | 2 | 3824 | 326 | OK |
+| caja-breve | 2 | 2 | 3839 | 330 | OK |
+| caja-breve | 3 | 2 | 3201 | 320 | OK |
+| caja-directorio | 1 | 2 | 5849 | 505 | OK |
+| caja-directorio | 2 | 2 | 4727 | 456 | OK |
+| caja-directorio | 3 | 2 | 12436 | 506 | OK |
+| caja-revision | 1 | 1 | 4344 | 440 | OK |
+| caja-revision | 2 | 1 | 4249 | 471 | OK |
+| caja-revision | 3 | 1 | 4609 | 497 | OK |
+| caja-riesgo | 1 | 2 | 6158 | 611 | OK |
+| caja-riesgo | 2 | 2 | 5150 | 541 | OK |
+| caja-riesgo | 3 | 2 | 5528 | 514 | OK |
+| capex-accion | 1 | 2 | 5957 | 509 | OK |
+| capex-accion | 2 | 2 | 5236 | 459 | OK |
+| capex-accion | 3 | 2 | 6264 | 519 | OK |
+| capex-breve | 1 | 2 | 3311 | 318 | OK |
+| capex-breve | 2 | 2 | 3264 | 325 | OK |
+| capex-breve | 3 | 2 | 3523 | 337 | OK |
+| capex-directorio | 1 | 2 | 5051 | 371 | OK |
+| capex-directorio | 2 | 2 | 6972 | 591 | OK |
+| capex-directorio | 3 | 2 | 4453 | 492 | OK |
+| capex-revision | 1 | 1 | 3674 | 433 | OK |
+| capex-revision | 2 | 1 | 5518 | 416 | OK |
+| capex-revision | 3 | 1 | 4156 | 457 | OK |
+| capex-riesgo | 1 | 2 | 6382 | 511 | OK |
+| capex-riesgo | 2 | 2 | 5897 | 501 | OK |
+| capex-riesgo | 3 | 2 | 5491 | 441 | OK |
+| cierres-accion | 1 | 2 | 4566 | 464 | OK |
+| cierres-accion | 2 | 2 | 5258 | 541 | OK |
+| cierres-accion | 3 | 2 | 5272 | 481 | OK |
+| cierres-breve | 1 | 2 | 3713 | 329 | OK |
+| cierres-breve | 2 | 2 | 2893 | 305 | OK |
+| cierres-breve | 3 | 2 | 4250 | 313 | OK |
+| cierres-directorio | 1 | 2 | 7541 | 672 | OK |
+| cierres-directorio | 2 | 2 | 6046 | 441 | OK |
+| cierres-directorio | 3 | 2 | 6879 | 539 | OK |
+| cierres-revision | 1 | 1 | 6543 | 594 | OK |
+| cierres-revision | 2 | 1 | 4006 | 343 | OK |
+| cierres-revision | 3 | 1 | 7747 | 463 | OK |
+| cierres-riesgo | 1 | 2 | 5337 | 488 | OK |
+| cierres-riesgo | 2 | 2 | 4891 | 461 | OK |
+| cierres-riesgo | 3 | 2 | 7472 | 534 | OK |
+| clientes-accion | 1 | 2 | 4984 | 490 | OK |
+| clientes-accion | 2 | 2 | 5870 | 435 | OK |
+| clientes-accion | 3 | 2 | 4919 | 404 | OK |
+| clientes-breve | 1 | 2 | 2774 | 306 | OK |
+| clientes-breve | 2 | 2 | 4348 | 352 | OK |
+| clientes-breve | 3 | 2 | 3385 | 249 | OK |
+| clientes-directorio | 1 | 2 | 5937 | 508 | OK |
+| clientes-directorio | 2 | 2 | 5754 | 449 | OK |
+| clientes-directorio | 3 | 2 | 4787 | 373 | OK |
+| clientes-revision | 1 | 1 | 9563 | 429 | OK |
+| clientes-revision | 2 | 1 | 5559 | 419 | OK |
+| clientes-revision | 3 | 1 | 5676 | 567 | OK |
+| clientes-riesgo | 1 | 2 | 13522 | 485 | OK |
+| clientes-riesgo | 2 | 2 | 5580 | 480 | OK |
+| clientes-riesgo | 3 | 2 | 4621 | 476 | OK |
+| cobranza-accion | 1 | 2 | 5898 | 460 | OK |
+| cobranza-accion | 2 | 2 | 5151 | 477 | OK |
+| cobranza-accion | 3 | 2 | 7772 | 445 | OK |
+| cobranza-breve | 1 | 2 | 3084 | 311 | OK |
+| cobranza-breve | 2 | 2 | 3779 | 328 | OK |
+| cobranza-breve | 3 | 2 | 4114 | 391 | OK |
+| cobranza-directorio | 1 | 2 | 8588 | 409 | OK |
+| cobranza-directorio | 2 | 2 | 4852 | 434 | OK |
+| cobranza-directorio | 3 | 2 | 6618 | 544 | OK |
+| cobranza-revision | 1 | 1 | 4515 | 422 | OK |
+| cobranza-revision | 2 | 1 | 5144 | 404 | OK |
+| cobranza-revision | 3 | 1 | 3803 | 381 | OK |
+| cobranza-riesgo | 1 | 2 | 5313 | 386 | OK |
+| cobranza-riesgo | 2 | 2 | 5975 | 505 | OK |
+| cobranza-riesgo | 3 | 2 | 4753 | 434 | OK |
+| decision-fondeo | 1 | 1 | 6322 | 618 | OK |
+| decision-fondeo | 2 | 1 | 6917 | 601 | OK |
+| decision-fondeo | 3 | 1 | 9894 | 844 | OK |
+| deuda-accion | 1 | 2 | 5967 | 571 | OK |
+| deuda-accion | 2 | 2 | 5367 | 555 | OK |
+| deuda-accion | 3 | 2 | 5836 | 423 | OK |
+| deuda-breve | 1 | 2 | 3777 | 403 | OK |
+| deuda-breve | 2 | 2 | 2755 | 347 | OK |
+| deuda-breve | 3 | 2 | 5688 | 461 | OK |
+| deuda-directorio | 1 | 2 | 13342 | 574 | OK |
+| deuda-directorio | 2 | 2 | 7260 | 564 | OK |
+| deuda-directorio | 3 | 2 | 7175 | 601 | OK |
+| deuda-revision | 1 | 1 | 5722 | 495 | OK |
+| deuda-revision | 2 | 1 | 6120 | 459 | OK |
+| deuda-revision | 3 | 1 | 3839 | 426 | OK |
+| deuda-riesgo | 1 | 2 | 4990 | 441 | OK |
+| deuda-riesgo | 2 | 2 | 8511 | 645 | OK |
+| deuda-riesgo | 3 | 2 | 4213 | 402 | OK |
+| inventario-accion | 1 | 2 | 4910 | 428 | OK |
+| inventario-accion | 2 | 2 | 4567 | 476 | OK |
+| inventario-accion | 3 | 2 | 5201 | 491 | OK |
+| inventario-breve | 1 | 2 | 3984 | 295 | OK |
+| inventario-breve | 2 | 2 | 10562 | 302 | OK |
+| inventario-breve | 3 | 2 | 3785 | 302 | OK |
+| inventario-directorio | 1 | 2 | 5113 | 500 | OK |
+| inventario-directorio | 2 | 2 | 5141 | 513 | OK |
+| inventario-directorio | 3 | 2 | 4274 | 343 | OK |
+| inventario-revision | 1 | 1 | 6734 | 403 | OK |
+| inventario-revision | 2 | 1 | 5087 | 467 | OK |
+| inventario-revision | 3 | 1 | 5370 | 335 | OK |
+| inventario-riesgo | 1 | 2 | 11522 | 867 | OK |
+| inventario-riesgo | 2 | 2 | 5266 | 471 | OK |
+| inventario-riesgo | 3 | 2 | 9120 | 446 | OK |
+| margen-accion | 1 | 2 | 5288 | 428 | OK |
+| margen-accion | 2 | 2 | 6731 | 563 | OK |
+| margen-accion | 3 | 2 | 5942 | 545 | OK |
+| margen-breve | 1 | 2 | 6522 | 354 | OK |
+| margen-breve | 2 | 2 | 10051 | 396 | OK |
+| margen-breve | 3 | 2 | 3676 | 293 | OK |
+| margen-directorio | 1 | 2 | 7650 | 588 | OK |
+| margen-directorio | 2 | 2 | 6384 | 582 | OK |
+| margen-directorio | 3 | 2 | 5735 | 464 | OK |
+| margen-revision | 1 | 1 | 5918 | 554 | OK |
+| margen-revision | 2 | 1 | 5303 | 496 | OK |
+| margen-revision | 3 | 1 | 6304 | 442 | OK |
+| margen-riesgo | 1 | 2 | 5060 | 480 | OK |
+| margen-riesgo | 2 | 2 | 5810 | 560 | OK |
+| margen-riesgo | 3 | 2 | 6794 | 574 | OK |
+| presupuesto-accion | 1 | 2 | 6912 | 508 | OK |
+| presupuesto-accion | 2 | 2 | 11251 | 524 | OK |
+| presupuesto-accion | 3 | 2 | 4773 | 483 | OK |
+| presupuesto-breve | 1 | 2 | 2986 | 324 | OK |
+| presupuesto-breve | 2 | 2 | 5684 | 324 | OK |
+| presupuesto-breve | 3 | 2 | 4372 | 442 | OK |
+| presupuesto-directorio | 1 | 2 | 7856 | 720 | OK |
+| presupuesto-directorio | 2 | 2 | 5840 | 533 | OK |
+| presupuesto-directorio | 3 | 2 | 5609 | 523 | OK |
+| presupuesto-revision | 1 | 1 | 6420 | 467 | OK |
+| presupuesto-revision | 2 | 1 | 9700 | 485 | OK |
+| presupuesto-revision | 3 | 1 | 5292 | 432 | OK |
+| presupuesto-riesgo | 1 | 2 | 4851 | 458 | OK |
+| presupuesto-riesgo | 2 | 2 | 4619 | 383 | OK |
+| presupuesto-riesgo | 3 | 2 | 5475 | 452 | OK |
+| tipo-cambio-accion | 1 | 2 | 5607 | 485 | OK |
+| tipo-cambio-accion | 2 | 2 | 4771 | 435 | OK |
+| tipo-cambio-accion | 3 | 2 | 7480 | 611 | OK |
+| tipo-cambio-breve | 1 | 2 | 3273 | 324 | OK |
+| tipo-cambio-breve | 2 | 2 | 3797 | 346 | OK |
+| tipo-cambio-breve | 3 | 2 | 3228 | 297 | OK |
+| tipo-cambio-directorio | 1 | 2 | 6622 | 556 | OK |
+| tipo-cambio-directorio | 2 | 2 | 6589 | 545 | OK |
+| tipo-cambio-directorio | 3 | 2 | 4565 | 463 | OK |
+| tipo-cambio-revision | 1 | 1 | 4480 | 463 | OK |
+| tipo-cambio-revision | 2 | 1 | 5819 | 596 | OK |
+| tipo-cambio-revision | 3 | 1 | 5165 | 532 | OK |
+| tipo-cambio-riesgo | 1 | 2 | 4084 | 455 | OK |
+| tipo-cambio-riesgo | 2 | 2 | 5103 | 451 | OK |
+| tipo-cambio-riesgo | 3 | 2 | 5140 | 428 | OK |
