@@ -12,3 +12,11 @@ npm start
 ```
 
 Completa el modelo, la URL base y la clave de tu proveedor en el archivo de configuración antes de iniciar. En otra terminal de esta carpeta ejecuta `npm run sideload` para cargar el complemento en PowerPoint. El servidor utiliza HTTPS local en el puerto 3011. Puedes mover la carpeta completa a otro proyecto.
+
+## Pruebas y logs
+- `npm test`: pruebas del servidor y del panel, sin PowerPoint ni modelo.
+- `npm run prueba-integral`: con los servidores de PowerPoint (3011) y Excel (3000) abiertos, revisa los dos y hace una llamada real al modelo. Con `-- --sin-modelo` no gasta tokens.
+- `npm run logs`: resumen de los logs de los dos complementos. Los logs están en `logs/` y no se suben a git.
+
+Para agentes de código (Zcode, OpenCode, Claude Code): ver `AGENTS.md`.
+

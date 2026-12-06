@@ -1,54 +1,140 @@
+// Servidor local de GLM para PowerPoint: sirve el panel por HTTPS (puerto 3011), redacta borradores con
+// el proveedor OpenAI-compatible (la key queda en .env) y escribe la bitácora en logs/ (ver AGENTS.md).
 import https from 'node:https';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { crearBitacora } from './bitacora.mjs';
 
-const cert = name => readFileSync(join(homedir(), '.office-addin-dev-certs', name));
-const origin = 'https://localhost:3011';
-const assets = new Map([['/', ['panel.html', 'text/html']], ['/panel.js', ['panel.js', 'text/javascript']]]);
-const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL } = process.env;
-if (!LLM_BASE_URL || !LLM_MODEL || !LLM_API_KEY) throw Error('Completa las variables LLM de .env.');
-https.createServer({ key: cert('localhost.key'), cert: cert('localhost.crt') }, async (req, res) => {
-  try {
-    // Office abre el panel con parámetros (?_host_Info=PowerPoint$Win32…): se compara solo la ruta.
-    const ruta = new URL(req.url, origin).pathname;
-    if (req.method === 'GET' && assets.has(ruta)) {
-      const [file, type] = assets.get(ruta);
-      res.setHeader('Content-Type', type + '; charset=utf-8');
-      return res.end(readFileSync(new URL(file, import.meta.url)));
+const ROOT = dirname(fileURLToPath(import.meta.url));
+export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+export const PUERTO = 3011;
+export const ORIGEN = 'https://localhost:' + PUERTO;
+const HOSTS = new Set(['localhost:' + PUERTO, '127.0.0.1:' + PUERTO]);
+const ARCHIVOS = new Map([['/', ['panel.html', 'text/html']], ['/panel.js', ['panel.js', 'text/javascript']]]);
+const SISTEMA = 'Redacta una diapositiva en el idioma del pedido. Devuelve solo JSON con title (texto breve) y bullets (1 a 4 textos breves). Conserva las cifras del usuario y evita inventar datos.';
+
+export function getConfig(env = process.env) {
+  return {
+    baseUrl: String(env.LLM_BASE_URL || '').replace(/\/+$/, ''), model: env.LLM_MODEL || '', apiKey: env.LLM_API_KEY || '',
+    logsDir: env.LOGS_DIR ? resolve(env.LOGS_DIR) : process.env.NODE_TEST_CONTEXT ? '' : join(ROOT, 'logs'),
+    logNivel: env.LOG_NIVEL || 'info',
+  };
+}
+const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { return ''; } };
+
+// Mismo origen: el host es este servidor y, si el navegador declara de dónde viene el pedido, es el panel.
+export function mismoOrigen(h = {}) {
+  if (!HOSTS.has(String(h.host || '').toLowerCase())) return false;
+  if (h.origin !== undefined && h.origin !== ORIGEN) return false;
+  const sitio = h['sec-fetch-site'];
+  return !sitio || sitio === 'same-origin' || sitio === 'none';
+}
+
+// Extrae el JSON del borrador (acepta ```json … ```) y valida su forma.
+export function leerBorrador(content) {
+  const draft = JSON.parse(String(content || '').trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ''));
+  if (typeof draft.title !== 'string' || !draft.title.trim() || !Array.isArray(draft.bullets) || draft.bullets.length < 1 || draft.bullets.length > 4 ||
+    !draft.bullets.every(x => typeof x === 'string' && x.trim())) throw Error('Formato de borrador inválido');
+  return { title: draft.title, bullets: draft.bullets };
+}
+
+async function leerCuerpo(req, max) {
+  let input = '';
+  req.setEncoding('utf8');
+  for await (const chunk of req) { input += chunk; if (input.length > max) return null; }
+  return input;
+}
+
+export function createHandler(cfg, fetchImpl = globalThis.fetch) {
+  const bit = cfg.bitacora || crearBitacora({ dir: cfg.logsDir, app: 'glm-ppt', version: VERSION, nivel: cfg.logNivel });
+  const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
+  async function handler(req, res) {
+    let ruta = '/';
+    try {
+      // Office abre el panel con parámetros (?_host_Info=PowerPoint$Win32…): se compara solo la ruta.
+      const url = new URL(req.url, ORIGEN);
+      ruta = url.pathname;
+      if (req.method === 'GET' && ARCHIVOS.has(ruta)) {
+        const [file, type] = ARCHIVOS.get(ruta);
+        res.setHeader('Content-Type', type + '; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.end(readFileSync(join(ROOT, file)));
+      }
+      if (!mismoOrigen(req.headers)) {
+        bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, origen_pedido: String(req.headers.origin || req.headers.host || '?').slice(0, 80) });
+        res.writeHead(403); return res.end();
+      }
+      if (req.method === 'GET' && ruta === '/api/salud') {
+        return json(res, 200, { app: 'glm-ppt', version: VERSION, modelo: cfg.model, proveedor: proveedor(cfg), key: !!cfg.apiKey, sesion: bit.sesion });
+      }
+      if (req.method === 'GET' && ruta === '/api/logs') {
+        return json(res, 200, { app: 'glm-ppt', version: VERSION, sesion: bit.sesion, nivel: bit.nivel, carpeta: bit.dir || null, eventos: bit.consultar(Object.fromEntries(url.searchParams)) });
+      }
+      if (req.method === 'POST' && ruta === '/api/log') {
+        const t = await leerCuerpo(req, 500000);
+        let cuerpo; try { cuerpo = JSON.parse(t || '{}'); } catch { return json(res, 400, { error: 'JSON inválido' }); }
+        return json(res, 200, { ok: true, registrados: bit.desdePanel(cuerpo) });
+      }
+      // El borrador solo lo pide el panel (el navegador siempre declara el origen en un POST).
+      if (req.method !== 'POST' || ruta !== '/draft' || req.headers.origin !== ORIGEN) {
+        bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, metodo: req.method });
+        res.writeHead(403); return res.end();
+      }
+      const input = await leerCuerpo(req, 16000);
+      if (input === null) { res.writeHead(413); return res.end(); }
+      if (!input.trim()) { res.writeHead(400); return res.end(); }
+      if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) { res.writeHead(500); return res.end('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env y reinicia «npm start».'); }
+      const t0 = Date.now();
+      let status = 0, usage;
+      try {
+        const response = await fetchImpl(cfg.baseUrl + '/chat/completions', {
+          method: 'POST', signal: AbortSignal.timeout(120000),
+          headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: cfg.model, messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: input }] }),
+        });
+        status = response.status;
+        if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
+        const j = await response.json();
+        usage = j.usage;
+        const draft = leerBorrador(j.choices?.[0]?.message?.content);
+        bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+          caracteres_pedido: input.length, puntos: draft.bullets.length, pedido: bit.debug ? input.slice(0, 500) : undefined });
+        return json(res, 200, draft);
+      } catch (error) {
+        bit.escribir({ tipo: 'llamada_modelo', nivel: 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, error: String(error.message).slice(0, 300),
+          tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
+        res.writeHead(502);
+        return res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
+      }
+    } catch (error) {
+      bit.escribir({ tipo: 'error_servidor', nivel: 'error', ruta, error: String(error.stack || error.message).slice(0, 800) });
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
     }
-    if (req.method !== 'POST' || ruta !== '/draft' || req.headers.origin !== origin || req.headers.host !== 'localhost:3011') {
-      res.writeHead(403);
-      return res.end();
-    }
-    let input = '';
-    req.setEncoding('utf8');
-    for await (const chunk of req) {
-      input += chunk;
-      if (input.length > 16000) { res.writeHead(413); return res.end(); }
-    }
-    if (!input.trim()) { res.writeHead(400); return res.end(); }
-    const response = await fetch(LLM_BASE_URL.replace(/\/$/, '') + '/chat/completions', {
-      method: 'POST', signal: AbortSignal.timeout(120000),
-      headers: { Authorization: 'Bearer ' + LLM_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: LLM_MODEL, messages: [
-        {role:'system', content:'Redacta una diapositiva en el idioma del pedido. Devuelve solo JSON con title (texto breve) y bullets (1 a 4 textos breves). Conserva las cifras del usuario y evita inventar datos.'},
-        {role:'user', content:input}
-      ]})
-    });
-    if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
-    const content = (await response.json()).choices?.[0]?.message?.content;
-    const draft = JSON.parse(content.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ''));
-    if (typeof draft.title !== 'string' || !draft.title.trim() || !Array.isArray(draft.bullets) || draft.bullets.length < 1 || draft.bullets.length > 4 || !draft.bullets.every(x => typeof x === 'string' && x.trim())) throw Error('Formato de borrador inválido');
-    res.setHeader('Content-Type','application/json');
-    res.end(JSON.stringify(draft));
-  } catch (error) {
-    res.writeHead(502);
-    res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
   }
-}).on('error', error => {
-  if (error.code !== 'EADDRINUSE') throw error;
-  console.error('El puerto 3011 ya está en uso: probablemente GLM para PowerPoint ya está corriendo en otra ventana.\n' +
-    'Ciérrala (Ctrl+C) o, en PowerShell: Get-NetTCPConnection -LocalPort 3011 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }');
-  process.exit(1);
-}).listen(3011, 'localhost', () => console.log('GLM para PowerPoint listo en ' + origin));
+  handler.bitacora = bit;
+  return handler;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const cfg = getConfig();
+  if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) { console.error('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env.'); process.exit(1); }
+  const dirCerts = join(homedir(), '.office-addin-dev-certs');
+  if (!existsSync(join(dirCerts, 'localhost.key'))) { console.error('Faltan los certificados HTTPS de desarrollo. Ejecuta «npm run certs».'); process.exit(1); }
+  const handler = createHandler(cfg);
+  https.createServer({ key: readFileSync(join(dirCerts, 'localhost.key')), cert: readFileSync(join(dirCerts, 'localhost.crt')) }, handler)
+    .on('error', error => {
+      if (error.code !== 'EADDRINUSE') throw error;
+      console.error('El puerto 3011 ya está en uso: probablemente GLM para PowerPoint ya está corriendo en otra ventana.\n' +
+        'Ciérrala (Ctrl+C) o, en PowerShell: Get-NetTCPConnection -LocalPort 3011 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }');
+      process.exit(1);
+    })
+    .listen(PUERTO, 'localhost', () => {
+      console.log(`GLM para PowerPoint v${VERSION} listo en ${ORIGEN}`);
+      console.log(`Proveedor: ${proveedor(cfg)} · modelo: ${cfg.model}`);
+      if (handler.bitacora.dir) console.log(`Logs: ${handler.bitacora.dir} (nivel ${handler.bitacora.nivel}; resumen con «npm run logs»)`);
+      handler.bitacora.escribir({ tipo: 'inicio', puerto: PUERTO, proveedor: proveedor(cfg), modelo: cfg.model, key: true, node: process.version, plataforma: process.platform });
+    });
+}

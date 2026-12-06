@@ -1,0 +1,204 @@
+// Pruebas de GLM para PowerPoint sin PowerPoint ni modelo: servidor (rutas, seguridad, borrador, bitácora)
+// y panel (panel.js con un PowerPoint y una página simulados).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { createHandler, getConfig, leerBorrador, mismoOrigen, ORIGEN } from '../server.mjs';
+import { crearBitacora, leerLogs } from '../bitacora.mjs';
+import { resumir, normalizarError } from '../scripts/ver-logs.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CFG = { ...getConfig({ LLM_BASE_URL: 'https://prov.test/v1', LLM_MODEL: 'glm-prueba', LLM_API_KEY: 'k-secreta' }) };
+
+function proveedor(respuesta, status = 200) {
+  const llamadas = [];
+  const f = async (url, init) => { llamadas.push({ url, init }); return { ok: status < 400, status, json: async () => respuesta }; };
+  f.llamadas = llamadas;
+  return f;
+}
+async function servidor(cfg, fetchImpl) {
+  const handler = createHandler(cfg, fetchImpl);
+  const s = await new Promise(ok => { const x = http.createServer(handler); x.listen(0, '127.0.0.1', () => ok(x)); });
+  const pedir = (ruta, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, mal) => {
+    const req = http.request({ host: '127.0.0.1', port: s.address().port, path: ruta, method, headers: { host: 'localhost:3011', ...headers } }, res => {
+      let d = ''; res.setEncoding('utf8'); res.on('data', c => d += c); res.on('end', () => ok({ status: res.statusCode, texto: d, json: (() => { try { return JSON.parse(d); } catch { return null; } })() }));
+    });
+    req.on('error', mal); if (body) req.write(body); req.end();
+  });
+  return { s, pedir, bit: handler.bitacora, cerrar: () => s.close() };
+}
+
+test('sirve el panel aunque Office agregue ?_host_Info, y bloquea lo demás', async () => {
+  const x = await servidor(CFG, proveedor({}));
+  try {
+    assert.equal((await x.pedir('/')).status, 200);
+    assert.equal((await x.pedir('/?_host_Info=PowerPoint$Win32$16.01$es-ES$$$$0')).status, 200);
+    assert.equal((await x.pedir('/panel.js?v=2')).status, 200);
+    assert.equal((await x.pedir('/otra')).status, 403);
+    assert.equal((await x.pedir('/api/salud', { headers: { origin: 'https://otra-pagina.com' } })).status, 403);
+    assert.equal((await x.pedir('/api/salud', { headers: { host: 'evil.com:3011' } })).status, 403);
+    assert.equal((await x.pedir('/draft', { method: 'POST', body: 'x' })).status, 403, 'el borrador exige el origen del panel');
+    assert.ok(x.bit.consultar({ tipo: 'bloqueado' }).length >= 3);
+  } finally { x.cerrar(); }
+});
+
+test('/api/salud informa versión, modelo y si hay key, sin mostrar la key', async () => {
+  const x = await servidor(CFG, proveedor({}));
+  try {
+    const r = await x.pedir('/api/salud');
+    assert.equal(r.json.app, 'glm-ppt');
+    assert.equal(r.json.modelo, 'glm-prueba');
+    assert.equal(r.json.key, true);
+    assert.ok(!r.texto.includes('k-secreta'));
+  } finally { x.cerrar(); }
+});
+
+test('borrador: llama al proveedor, valida el JSON y registra la llamada sin el texto del pedido', async () => {
+  const prov = proveedor({ choices: [{ message: { content: '```json\n{"title":"Ventas 2027","bullets":["S/ 1,2 millones","Margen 35 %"]}\n```' } }], usage: { prompt_tokens: 120, completion_tokens: 40 } });
+  const x = await servidor(CFG, prov);
+  try {
+    const r = await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'ventas 2027: S/ 1,2 millones, margen 35 %' });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json, { title: 'Ventas 2027', bullets: ['S/ 1,2 millones', 'Margen 35 %'] });
+    assert.equal(prov.llamadas[0].url, 'https://prov.test/v1/chat/completions');
+    assert.equal(prov.llamadas[0].init.headers.Authorization, 'Bearer k-secreta');
+    const ev = x.bit.consultar({ tipo: 'llamada_modelo' })[0];
+    assert.equal(ev.ok, true); assert.equal(ev.tokens_entrada, 120); assert.equal(ev.puntos, 2);
+    assert.equal(ev.pedido, undefined, 'sin texto del usuario con el nivel info');
+    assert.ok(!JSON.stringify(x.bit.consultar()).includes('k-secreta'));
+  } finally { x.cerrar(); }
+});
+
+test('borrador: errores del proveedor y respuestas mal formadas quedan como error en la bitácora', async () => {
+  const x = await servidor(CFG, proveedor({ error: 'x' }, 401));
+  try {
+    const r = await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'hola' });
+    assert.equal(r.status, 502); assert.match(r.texto, /HTTP 401/);
+    assert.equal(x.bit.consultar({ nivel: 'error' })[0].status, 401);
+  } finally { x.cerrar(); }
+  const y = await servidor(CFG, proveedor({ choices: [{ message: { content: 'no es json' } }] }));
+  try {
+    const r = await y.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'hola' });
+    assert.equal(r.status, 502); assert.match(r.texto, /No se pudo obtener el borrador/);
+  } finally { y.cerrar(); }
+  assert.throws(() => leerBorrador('{"title":"x","bullets":[]}'), /inválido/);
+  assert.throws(() => leerBorrador('{"title":"x","bullets":["1","2","3","4","5"]}'), /inválido/);
+});
+
+test('sin .env completo el borrador explica qué falta; pedidos vacíos o enormes se rechazan', async () => {
+  const x = await servidor(getConfig({}), proveedor({}));
+  try {
+    const r = await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'hola' });
+    assert.equal(r.status, 500); assert.match(r.texto, /LLM_API_KEY/);
+    assert.equal((await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: '   ' })).status, 400);
+    assert.equal((await x.pedir('/draft', { method: 'POST', headers: { origin: ORIGEN }, body: 'x'.repeat(20000) })).status, 413);
+  } finally { x.cerrar(); }
+});
+
+test('bitácora: el panel manda eventos; se guardan en JSONL sin secretos y sin textos salvo en debug', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'glm-ppt-logs-'));
+  const x = await servidor({ ...CFG, logsDir: dir }, proveedor({}));
+  try {
+    const r = await x.pedir('/api/log', { method: 'POST', headers: { origin: ORIGEN, 'content-type': 'application/json' },
+      body: JSON.stringify({ eventos: [{ tipo: 'borrador', ok: true, ms: 900, pedido: 'texto privado', api_key: 'no' }, { tipo: 'mal tipo!' }, { tipo: 'insertar', ok: false, error: 'GeneralException' }] }) });
+    assert.equal(r.json.registrados, 2);
+    const ev = leerLogs(dir);
+    assert.equal(ev.length, 2);
+    assert.deepEqual(ev.map(e => [e.app, e.origen, e.tipo]), [['glm-ppt', 'panel', 'borrador'], ['glm-ppt', 'panel', 'insertar']]);
+    assert.equal(ev[0].pedido, undefined); assert.equal(ev[0].api_key, undefined);
+    const l = await x.pedir('/api/logs?tipo=insertar');
+    assert.equal(l.json.eventos.length, 1);
+  } finally { x.cerrar(); }
+  const d = crearBitacora({ app: 'glm-ppt', version: '0', nivel: 'debug' });
+  d.desdePanel({ eventos: [{ tipo: 'borrador', pedido: 'visible en debug' }] });
+  assert.equal(d.consultar()[0].pedido, 'visible en debug');
+  assert.equal(crearBitacora({ app: 'x', nivel: 'off' }).escribir({ tipo: 'y' }), null);
+});
+
+test('mismoOrigen: solo el host del servidor y el origen del panel', () => {
+  assert.equal(mismoOrigen({ host: 'localhost:3011' }), true);
+  assert.equal(mismoOrigen({ host: 'localhost:3011', origin: ORIGEN, 'sec-fetch-site': 'same-origin' }), true);
+  assert.equal(mismoOrigen({ host: 'localhost:3011', origin: 'https://localhost:3000' }), false);
+  assert.equal(mismoOrigen({ host: 'localhost:3011', 'sec-fetch-site': 'cross-site' }), false);
+  assert.equal(mismoOrigen({ host: 'otro:3011' }), false);
+});
+
+// ---------- Panel (panel.js) con PowerPoint y página simulados ----------
+function panelSimulado({ respuesta, fallaPowerPoint } = {}) {
+  const nodos = {}, eventos = [], llamadasPP = [];
+  const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null });
+  const fetchFalso = async (url, init) => {
+    if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
+    if (url === '/draft') return respuesta.ok ? { ok: true, json: async () => respuesta.json } : { ok: false, text: async () => respuesta.texto };
+    throw Error('ruta inesperada ' + url);
+  };
+  const PowerPoint = { run: async fn => {
+    if (fallaPowerPoint) { const e = Error(fallaPowerPoint); e.code = 'GeneralException'; throw e; }
+    const ctx = { presentation: { slides: { add: () => ({ shapes: { addTextBox: (texto, pos) => { llamadasPP.push({ texto, pos }); return { textFrame: { textRange: { font: {} } } }; } } }) } }, sync: async () => {} };
+    return fn(ctx);
+  } };
+  let listo;
+  const Office = { HostType: { PowerPoint: 'PowerPoint' }, onReady: f => { listo = f; }, context: { requirements: { isSetSupported: () => true }, diagnostics: { platform: 'PC', version: '16.0' } } };
+  const timers = [];
+  const ctx = { document: { getElementById: el }, Office, PowerPoint, fetch: fetchFalso, navigator: {}, Blob, JSON, Date, Math, String, Error, Promise,
+    setTimeout: f => { timers.push(f); return timers.length; }, clearTimeout: () => {}, addEventListener: () => {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'panel.js'), 'utf8'), ctx);
+  listo({ host: 'PowerPoint' });
+  const vaciar = async () => { while (timers.length) timers.shift()(); await new Promise(r => setTimeout(r, 0)); };
+  return { el, eventos, llamadasPP, vaciar };
+}
+
+test('panel: borrador, edición e inserción como diapositiva, con sus eventos en la bitácora', async () => {
+  const p = panelSimulado({ respuesta: { ok: true, json: { title: 'Ventas 2027', bullets: ['S/ 1,2 millones', 'Margen 35 %'] } } });
+  assert.equal(p.el('insert').disabled, false);
+  p.el('prompt').value = 'ventas 2027';
+  await p.el('generate').onclick();
+  assert.equal(p.el('title').value, 'Ventas 2027');
+  assert.equal(p.el('preview').hidden, false);
+  p.el('body').value = 'S/ 1,2 millones\n\nMargen 35 %\nTres tiendas nuevas';
+  await p.el('insert').onclick();
+  assert.equal(p.llamadasPP[0].texto, 'Ventas 2027');
+  assert.equal(p.llamadasPP[1].texto, '• S/ 1,2 millones\n• Margen 35 %\n• Tres tiendas nuevas');
+  assert.match(p.el('status').textContent, /agregada/);
+  await p.vaciar();
+  assert.deepEqual(p.eventos.map(e => [e.tipo, e.ok]), [['panel_abierto', undefined], ['borrador', true], ['insertar', true]]);
+  assert.equal(p.eventos[2].puntos, 3);
+});
+
+test('panel: errores del servidor y de PowerPoint se muestran y se registran', async () => {
+  const p = panelSimulado({ respuesta: { ok: false, texto: 'El proveedor respondió con HTTP 401' } });
+  p.el('prompt').value = 'x';
+  await p.el('generate').onclick();
+  assert.match(p.el('status').textContent, /HTTP 401/);
+  const q = panelSimulado({ respuesta: { ok: true, json: {} }, fallaPowerPoint: 'La API no está disponible' });
+  q.el('title').value = 'T'; q.el('body').value = 'uno';
+  await q.el('insert').onclick();
+  assert.match(q.el('status').textContent, /^PowerPoint: La API/);
+  await p.vaciar(); await q.vaciar();
+  assert.equal(p.eventos.find(e => e.tipo === 'borrador').ok, false);
+  const ins = q.eventos.find(e => e.tipo === 'insertar');
+  assert.equal(ins.ok, false); assert.equal(ins.codigo, 'GeneralException'); assert.equal(ins.nivel, 'error');
+});
+
+test('resumen de logs (npm run logs): agrupa errores y genera señales', () => {
+  const base = { app: 'glm-ppt', version: '0.2.0', sesion: 's1', origen: 'panel', nivel: 'info' };
+  const ev = [
+    { ...base, ts: '2026-12-06T10:00:00Z', tipo: 'borrador', ok: true, ms: 900 },
+    { ...base, ts: '2026-12-06T10:01:00Z', tipo: 'insertar', ok: false, nivel: 'error', error: 'GeneralException en A1' },
+    { ...base, ts: '2026-12-06T10:02:00Z', app: 'glm-excel', tipo: 'herramienta', nombre: 'dar_formato', ok: false, error: 'InvalidArgument 12' },
+    { ...base, ts: '2026-12-06T10:03:00Z', app: 'glm-excel', tipo: 'herramienta', nombre: 'dar_formato', ok: false, error: 'InvalidArgument 13' },
+    { ...base, ts: '2026-12-06T10:04:00Z', app: 'glm-excel', tipo: 'herramienta', nombre: 'dar_formato', ok: true },
+  ];
+  const r = resumir(ev);
+  assert.equal(r.ppt.insertar.n - r.ppt.insertar.ok, 1);
+  assert.equal(r.herramientas[0].nombre, 'dar_formato'); assert.equal(r.herramientas[0].pct_falla, 67);
+  assert.deepEqual(r.herramientas[0].errores_frecuentes, ['2× InvalidArgument N']);
+  assert.ok(r.senales.some(s => /dar_formato falla 67/.test(s)));
+  assert.ok(r.senales.some(s => /PowerPoint: 1 de 1 «insertar»/.test(s)));
+  assert.equal(normalizarError('No existe la hoja «Ventas» en B12:C40'), 'No existe la hoja «…» en <celda>');
+});

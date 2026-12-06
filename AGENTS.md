@@ -1,0 +1,52 @@
+# AGENTS.md: guía para agentes de código (Zcode, OpenCode, Claude Code…)
+
+Este repositorio es **GLM para PowerPoint** (glm-ppt): un complemento de PowerPoint que redacta un borrador de diapositiva con un modelo GLM, u otro compatible con la API de OpenAI, y lo inserta como diapositiva editable. Su repositorio hermano es **glm-excel** (`../glm-excel`), que es el proyecto principal: su `AGENTS.md` trae la arquitectura completa, las reglas y el ciclo de mejora. **Léelo también.** Aquí está solo lo propio de PowerPoint.
+
+Todo se escribe en español. La persona usa Windows con PowerShell.
+
+## Archivos
+| Archivo | Qué hace |
+|---|---|
+| `server.mjs` | Servidor HTTPS local en el puerto 3011. Sirve el panel y responde `POST /draft` (borrador con el modelo, solo desde el panel), `GET /api/salud` (versión, modelo, si hay key), `POST /api/log` y `GET /api/logs` (bitácora). `createHandler(cfg, fetch)` se puede probar sin red. |
+| `panel.html`, `panel.js` | Panel: pedido → borrador (título y 1 a 4 puntos) → edición → inserción con `PowerPoint.run` (PowerPointApi 1.4). Manda sus eventos a la bitácora. |
+| `manifest.xml` | Manifiesto del complemento (apunta a `https://localhost:3011/`). |
+| `bitacora.mjs`, `scripts/prueba-integral.mjs`, `scripts/ver-logs.mjs` | **Son los mismos archivos en glm-excel.** Si cambias uno, copia el cambio al otro repositorio. |
+| `tests/test.mjs` | Pruebas del servidor (rutas, seguridad, borrador, bitácora) y del panel con un PowerPoint simulado. |
+
+## Comandos
+| Comando | Para qué |
+|---|---|
+| `npm test` | Pruebas sin PowerPoint ni modelo. **Deben pasar siempre.** |
+| `npm start` | Servidor real (necesita `.env` y `npm run certs`). |
+| `npm run sideload` | Carga el complemento en PowerPoint de escritorio. |
+| `npm run prueba-integral` | Revisa los dos servidores reales y hace una llamada real al modelo. Opciones: `-- --sin-modelo`, `-- --solo ppt`, `-- --guardar`. |
+| `npm run logs` | Resumen de los logs de los dos complementos. Opciones: `-- --dias 7`, `-- --json`, `-- --guardar`. |
+
+## Logs
+Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que glm-excel (ver la tabla en su `AGENTS.md`). Tipos propios:
+
+| tipo | origen | Campos |
+|---|---|---|
+| `inicio` | servidor | puerto, proveedor, modelo, node |
+| `llamada_modelo` | servidor | modelo, ms, status, ok, tokens, caracteres_pedido, puntos, error |
+| `bloqueado` | servidor | ruta y origen del pedido rechazado (`de_prueba` si lo provocó la prueba integral) |
+| `panel_abierto` | panel | host, plataforma, version_office, powerpoint_api_1_4 |
+| `borrador` | panel | ok, ms, caracteres, puntos, error |
+| `insertar` | panel | ok, ms, puntos, error y código del error de PowerPoint |
+| `error_panel` | panel | error de JavaScript y dónde ocurrió |
+
+## Prueba manual en PowerPoint (lo que los scripts no pueden hacer)
+1. Arranca `npm start` y abre el panel en PowerPoint.
+2. Pide un borrador con cifras, edítalo e insértalo.
+3. Pide un borrador vacío, y otro con el servidor apagado.
+4. Corre `npm run logs`: deben aparecer `panel_abierto`, `borrador` e `insertar`, con sus errores si los hubo.
+
+## Reglas propias
+- `/draft` solo acepta pedidos con `Origin: https://localhost:3011`. El resto de las rutas de API exige el mismo origen (`mismoOrigen`). No se relaja.
+- El panel nunca inserta sin que la persona revise el borrador. Las cifras del usuario se conservan: si el modelo las cambia, es un error.
+- Las propuestas que afecten solo a PowerPoint van en `docs/propuestas/` de este repositorio; las que afecten a los dos, en glm-excel. La plantilla está en `../glm-excel/docs/propuestas/README.md`.
+
+## Pendientes
+1. Registrarse en el relevo de glm-excel (`/api/paneles`, `app: "powerpoint"`) para recibir «crea una diapositiva con…» desde Excel, con confirmación.
+2. Más diseños: tabla, gráfico, dos columnas. Hoy solo hay título y viñetas.
+3. Un solo servidor para los dos complementos.
