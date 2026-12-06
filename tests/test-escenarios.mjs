@@ -25,3 +25,13 @@ test('la recomendación debe escoger la alternativa correcta y conservar el borr
     assert.equal(resultado.pasos, 1);
   }
 });
+
+test('el múltiplo se compara por valor y acepta 3.0x y 3,0x', async () => {
+  const caso = JSON.parse(readFileSync(new URL('./escenarios/deuda-breve.json', import.meta.url)));
+  const cfg = getConfig({LLM_API_KEY:'simulada', LLM_MODEL:'guion', LLM_BASE_URL:'https://simulado.invalid'});
+  for (const cifra of ['3.0', '3,0', '2.9', '-3']) {
+    const content = JSON.stringify({title:'Apalancamiento', bullets:[`Deuda neta / EBITDA de ${cifra}x`]});
+    const resultado = await turno(caso, async () => Response.json({choices:[{message:{content}}]}), cfg);
+    assert.equal(resultado.fallas.length===0, cifra==='3.0'||cifra==='3,0', resultado.fallas.join('\n'));
+  }
+});

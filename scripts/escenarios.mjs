@@ -37,8 +37,10 @@ export async function turno(caso, proveedor, cfg) {
   const duro = caso.esperado.duro;
   const puntos = panel.el('body').value.split('\n').filter(Boolean);
   const texto = [panel.el('title').value, ...puntos].join(' ');
-  const cifras = texto.match(/\d+(?:[.,]\d+)*/g) || [];
-  if (!cifras.includes(String(duro.cifra))) fallas.push('Cifra esperada ' + duro.cifra + ', observadas ' + cifras.join(', '));
+  const cifras = texto.match(/[-+]?\d+(?:[.,]\d+)*/g) || [];
+  if (!cifras.some(cifra => Number(cifra.replace(',', '.')) === Number(duro.cifra))) {
+    fallas.push('Cifra esperada ' + duro.cifra + ', observadas ' + cifras.join(', '));
+  }
   if (duro.decisionEnTitulo && !new RegExp(duro.decisionEnTitulo, 'iu').test(panel.el('title').value)) {
     fallas.push('Decisión esperada en el título: ' + duro.decisionEnTitulo + '. Título observado: ' + panel.el('title').value);
   }
