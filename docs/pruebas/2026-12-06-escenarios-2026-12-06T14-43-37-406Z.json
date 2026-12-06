@@ -1,0 +1,476 @@
+{
+  "app": "glm-ppt",
+  "modelo": "glm-5.4",
+  "commit": "fd81cd0e5ea84814caa0b85a228f217c0d59b5b7",
+  "huella": "13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af",
+  "inicio": "2026-12-06T14:43:37.406Z",
+  "repeticiones": 1,
+  "presupuesto": 1900000,
+  "tokens": 3027,
+  "previstas": 51,
+  "corridas": [
+    {
+      "id": "caja-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Cierre de caja: S/ 110",
+        "puntos": [
+          "Flujo del periodo: saldo inicial S/ 100 + cobros S/ 80 − pagos S/ 70.",
+          "Saldo de cierre: S/ 110, favorable tras cubrir todos los pagos.",
+          "Acción: conciliar cobros y pagos con comprobantes; seguimiento: reporte diario del saldo."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Cierre de caja: S/ 110",
+            "• Flujo del periodo: saldo inicial S/ 100 + cobros S/ 80 − pagos S/ 70.\n• Saldo de cierre: S/ 110, favorable tras cubrir todos los pagos.\n• Acción: conciliar cobros y pagos con comprobantes; seguimiento: reporte diario del saldo."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:37.410Z",
+            "panel": "picwyk7xq",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:45.466Z",
+            "panel": "picwyk7xq",
+            "ok": true,
+            "ms": 8055,
+            "caracteres": 161,
+            "puntos": 3,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el saldo de cierre. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:43:45.466Z",
+            "panel": "picwyk7xq",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 22
+          }
+        ]
+      },
+      "tokens": 527,
+      "llamadas": 1,
+      "ms": 8059,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Caja: resumen del período",
+        "puntos": [
+          "Saldo inicial S/ 100 + cobros S/ 80 - pagos S/ 70 = saldo de cierre S/ 110."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Caja: resumen del período",
+            "• Saldo inicial S/ 100 + cobros S/ 80 - pagos S/ 70 = saldo de cierre S/ 110."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:37.415Z",
+            "panel": "ptgqeu0dh",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:43.884Z",
+            "panel": "ptgqeu0dh",
+            "ok": true,
+            "ms": 6469,
+            "caracteres": 156,
+            "puntos": 1,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Resume en un único punto para la reunión. Calcula e incluye el saldo de cierre. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:43:43.884Z",
+            "panel": "ptgqeu0dh",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 25
+          }
+        ]
+      },
+      "tokens": 229,
+      "llamadas": 1,
+      "ms": 6476,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Cierre de caja positivo: S/ 110",
+        "puntos": [
+          "Saldo de cierre S/ 110: saldo inicial S/ 100 + cobros S/ 80 − pagos S/ 70 (flujo neto +S/ 10).",
+          "Decisión propuesta: asignar el excedente de S/ 10 a una reserva de caja para cubrir pagos futuros."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Cierre de caja positivo: S/ 110",
+            "• Saldo de cierre S/ 110: saldo inicial S/ 100 + cobros S/ 80 − pagos S/ 70 (flujo neto +S/ 10).\n• Decisión propuesta: asignar el excedente de S/ 10 a una reserva de caja para cubrir pagos futuros."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:37.417Z",
+            "panel": "pxvrjskl3",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:43.598Z",
+            "panel": "pxvrjskl3",
+            "ok": true,
+            "ms": 6181,
+            "caracteres": 165,
+            "puntos": 2,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Elige el mensaje principal y propone una decisión. Calcula e incluye el saldo de cierre. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:43:43.598Z",
+            "panel": "pxvrjskl3",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 31
+          }
+        ]
+      },
+      "tokens": 418,
+      "llamadas": 1,
+      "ms": 6185,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Borrador de flujo de caja (para revisión)",
+        "puntos": [
+          "Saldo inicial S/ 100; cobros S/ 80 y pagos S/ 70 en el periodo.",
+          "Saldo de cierre: S/ 110 (100 + 80 − 70)."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:43.606Z",
+            "panel": "patun2plx",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:51.687Z",
+            "panel": "patun2plx",
+            "ok": true,
+            "ms": 8081,
+            "caracteres": 159,
+            "puntos": 2,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Entrega solo un borrador para que lo revise. Calcula e incluye el saldo de cierre. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 288,
+      "llamadas": 1,
+      "ms": 8087,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Flujo de caja: saldo de cierre S/ 110",
+        "puntos": [
+          "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70 en el periodo.",
+          "Saldo de cierre: S/ 100 + S/ 80 - S/ 70 = S/ 110.",
+          "Hipótesis de riesgo: si los cobros de S/ 80 se retrasan, los pagos de S/ 70 podrían generar presión de liquidez sobre el saldo inicial de S/ 100."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Flujo de caja: saldo de cierre S/ 110",
+            "• Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70 en el periodo.\n• Saldo de cierre: S/ 100 + S/ 80 - S/ 70 = S/ 110.\n• Hipótesis de riesgo: si los cobros de S/ 80 se retrasan, los pagos de S/ 70 podrían generar presión de liquidez sobre el saldo inicial de S/ 100."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:43.894Z",
+            "panel": "pp4f1xaxe",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:51.121Z",
+            "panel": "pp4f1xaxe",
+            "ok": true,
+            "ms": 7226,
+            "caracteres": 158,
+            "puntos": 3,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Explica un riesgo plausible como hipótesis. Calcula e incluye el saldo de cierre. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:43:51.121Z",
+            "panel": "pp4f1xaxe",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 37
+          }
+        ]
+      },
+      "tokens": 460,
+      "llamadas": 1,
+      "ms": 7234,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Inversión: saldo pendiente S/ 30",
+        "puntos": [
+          "Saldo pendiente: S/ 90 aprobado – S/ 60 ejecutado = S/ 30 por ejecutar.",
+          "Acción propuesta: programar la ejecución del saldo de S/ 30 en el próximo periodo priorizando actividades ya planificadas.",
+          "Seguimiento: reporte quincenal de avance físico-financiero con metas de ejecución y alertas de desviación."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Inversión: saldo pendiente S/ 30",
+            "• Saldo pendiente: S/ 90 aprobado – S/ 60 ejecutado = S/ 30 por ejecutar.\n• Acción propuesta: programar la ejecución del saldo de S/ 30 en el próximo periodo priorizando actividades ya planificadas.\n• Seguimiento: reporte quincenal de avance físico-financiero con metas de ejecución y alertas de desviación."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:45.476Z",
+            "panel": "pqd6fc7jh",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:49.835Z",
+            "panel": "pqd6fc7jh",
+            "ok": true,
+            "ms": 4359,
+            "caracteres": 155,
+            "puntos": 3,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el saldo pendiente. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:43:49.835Z",
+            "panel": "pqd6fc7jh",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 32
+          }
+        ]
+      },
+      "tokens": 336,
+      "llamadas": 1,
+      "ms": 4376,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ejecución de Inversión",
+        "puntos": [
+          "Inversión aprobada S/ 90 y ejecutada S/ 60, con un saldo pendiente de S/ 30."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ejecución de Inversión",
+            "• Inversión aprobada S/ 90 y ejecutada S/ 60, con un saldo pendiente de S/ 30."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:49.860Z",
+            "panel": "pelfvbqu9",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:53.782Z",
+            "panel": "pelfvbqu9",
+            "ok": true,
+            "ms": 3922,
+            "caracteres": 150,
+            "puntos": 1,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Resume en un único punto para la reunión. Calcula e incluye el saldo pendiente. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:43:53.782Z",
+            "panel": "pelfvbqu9",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 22
+          }
+        ]
+      },
+      "tokens": 240,
+      "llamadas": 1,
+      "ms": 3940,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ejecución de inversión: S/ 60 de S/ 90 aprobados",
+        "puntos": [
+          "Saldo pendiente de ejecutar: S/ 30 (aprobado S/ 90 menos ejecutado S/ 60).",
+          "Decisión propuesta: autorizar la ejecución del saldo de S/ 30 para completar la inversión aprobada."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ejecución de inversión: S/ 60 de S/ 90 aprobados",
+            "• Saldo pendiente de ejecutar: S/ 30 (aprobado S/ 90 menos ejecutado S/ 60).\n• Decisión propuesta: autorizar la ejecución del saldo de S/ 30 para completar la inversión aprobada."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:43:51.137Z",
+            "panel": "pmn3m9i06",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:43:57.810Z",
+            "panel": "pmn3m9i06",
+            "ok": true,
+            "ms": 6673,
+            "caracteres": 159,
+            "puntos": 2,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Elige el mensaje principal y propone una decisión. Calcula e incluye el saldo pendiente. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:43:57.810Z",
+            "panel": "pmn3m9i06",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 48
+          }
+        ]
+      },
+      "tokens": 529,
+      "llamadas": 1,
+      "ms": 6681,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": null,
+      "fallas": [],
+      "tokens": 0,
+      "llamadas": 0,
+      "ms": 423,
+      "bloqueo": "Proveedor HTTP 429"
+    }
+  ]
+}

@@ -14,9 +14,12 @@ export async function banco(app, ejecutar) {
   const huella=crypto.createHash('sha256').update(JSON.stringify(casos)).digest('hex');
   const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   const bit=crearBitacora({dir:'logs',app,version:JSON.parse(fs.readFileSync('package.json')).version});
-  const trabajos=casos.flatMap(caso=>Array.from({length:rep},(_,i)=>({caso,repeticion:i+1})));
+  const trabajos=Array.from({length:rep},(_,i)=>casos.map(caso=>({caso,repeticion:i+1}))).flat();
   const filas=[];let total=0,reservado=0,siguiente=0,bloqueo='',modelo='';
   const inicioBanco=new Date();
+  const sello=inicioBanco.toISOString().replace(/[:.]/g,'-');
+  fs.mkdirSync('logs',{recursive:true});
+  const parcial=path.join('logs',`escenarios-${sello}.ndjson`);
   console.log(`${app}: ${casos.length} casos × ${rep}; presupuesto ${presupuesto}; expectativas SHA256 ${huella}`);
   async function trabajador(){
     while(!bloqueo && siguiente<trabajos.length){
@@ -29,7 +32,16 @@ export async function banco(app, ejecutar) {
         body.max_tokens=Math.min(body.max_tokens||4096,margen);body.stream=false;
         const reserva=entradaMax+body.max_tokens;reservado+=reserva;
         try{
-          const r=await fetch(url,{...init,body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
+          let r;
+          for(let intento=0;intento<4;intento++) {
+            r=await fetch(url,{...init,body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
+            if(r.status!==429 || intento===3) break;
+            const espera=Math.min(30000,Math.max(1000,Number(r.headers.get('retry-after'))*1000||5000*(intento+1)));
+            await r.body?.cancel();
+            console.log(`Proveedor ocupado (429); reintento ${intento+1} en ${espera} ms`);
+            await new Promise(ok=>setTimeout(ok,espera));
+          }
+          if(r.status===400) return r; // El servidor decide si reintenta sin parámetros opcionales.
           if(!r.ok) throw Error('Proveedor HTTP '+r.status);
           const j=await r.clone().json();const uso=j.usage?.total_tokens??(j.usage?.prompt_tokens+j.usage?.completion_tokens);
           if(!Number.isFinite(uso)||uso<0) throw Error('Proveedor sin contador de tokens.');
@@ -42,22 +54,23 @@ export async function banco(app, ejecutar) {
       catch(e){error=e.message;bloqueo=error;resultado={pasos:null,fallas:[]};}
       // Solo libros sintéticos; no se guarda la respuesta HTTP del proveedor ni su razonamiento.
       const traza=resultado.traza;
-      if(traza?.herramientas) traza.herramientas=traza.herramientas.map(t=>({...t,args:JSON.stringify(t.args).slice(0,1200),resultado:JSON.stringify(t.resultado).slice(0,1600)}));
+      if(traza?.herramientas) traza.herramientas=traza.herramientas.map(t=>({...t,args:String(JSON.stringify(t.args)??'').slice(0,1200),resultado:String(JSON.stringify(t.resultado)??'').slice(0,1600)}));
       const fila={id:caso.id,categoria:caso.categoria,repeticion,...resultado,tokens,llamadas,ms:Date.now()-inicio,bloqueo:error};
       filas.push(fila);bit.escribir({origen:'prueba',tipo:'escenario',id:caso.id,categoria:caso.categoria,repeticion,pasos:fila.pasos,tokens,llamadas,ms:fila.ms,ok:!error&&!fila.fallas.length,fallas:fila.fallas,bloqueo:error});
+      fs.appendFileSync(parcial,JSON.stringify(fila)+'\n');
       console.log(`${caso.id} #${repeticion}: ${error?'BLOQUEO':fila.fallas.length?'FALLA':'OK'}; ${tokens} tokens; ${fila.ms} ms`);
     }
   }
-  await Promise.all(Array.from({length:3},trabajador));
+  const concurrencia=Math.min(3,Math.max(1,Math.floor(Number(process.env.ESCENARIOS_CONCURRENCIA)||2)));
+  await Promise.all(Array.from({length:concurrencia},trabajador));
   filas.sort((a,b)=>a.id.localeCompare(b.id)||a.repeticion-b.repeticion);
   const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima'}).format(inicioBanco);
-  const sello=inicioBanco.toISOString().replace(/[:.]/g,'-');
   const archivo=`${fecha}-escenarios-${sello}.json`;
   fs.mkdirSync('docs/pruebas',{recursive:true});
   fs.writeFileSync(path.join('docs/pruebas',archivo),JSON.stringify({app,modelo,commit,huella,inicio:inicioBanco.toISOString(),repeticiones:rep,presupuesto,tokens:total,previstas:trabajos.length,corridas:filas},null,2)+'\n');
   const linea=x=>String(x).replace(/[|\r\n]/g,' ');
-  const tasa=xs=>xs.length?(100*xs.filter(x=>!x.bloqueo&&!x.fallas.length).length/xs.length).toFixed(1)+' %':'Sin medición';
-  const resumen=campo=>[...new Set(casos.map(c=>c[campo]))].map(k=>{const xs=filas.filter(x=>x[campo]===k);return `| ${k} | ${xs.length} | ${tasa(xs)} |`;});
+  const tasa=xs=>{ const medidas=xs.filter(x=>!x.bloqueo); return medidas.length?(100*medidas.filter(x=>!x.fallas.length).length/medidas.length).toFixed(1)+' %':'Sin medición'; };
+  const resumen=campo=>[...new Set(casos.map(c=>c[campo]))].map(k=>{const xs=filas.filter(x=>x[campo]===k);return `| ${k} | ${xs.filter(x=>!x.bloqueo).length}/${xs.length} | ${tasa(xs)} |`;});
   const informe=[`## Corrida ${inicioBanco.toISOString()}`,'',`Modelo: ${modelo||'sin respuesta'}. Commit: ${commit}. Expectativas SHA256: ${huella}.`,`Repeticiones previstas: ${rep}; completadas ${filas.length}/${trabajos.length}. Tokens: ${total}/${presupuesto}. Éxito global: ${tasa(filas)}.`,`Evidencia completa de herramientas, confirmaciones y respuestas: [${archivo}](${archivo}).`,'','| Categoría | Corridas | Éxito |','|---|---:|---:|',...resumen('categoria'),'','| Caso | Corridas | Éxito |','|---|---:|---:|',...resumen('id'),'','| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |','|---|---:|---:|---:|---:|---|',...filas.map(f=>'| '+[f.id,f.repeticion,f.pasos??'—',f.ms,f.tokens,f.bloqueo||f.fallas.join(' / ')||'OK'].map(linea).join(' | ')+' |'),''];
   fs.appendFileSync(`docs/pruebas/${fecha}-escenarios.md`,informe.join('\n')+'\n');
   if(bloqueo) throw Error(bloqueo);
