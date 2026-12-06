@@ -1,3 +1,15 @@
+# Escenarios de PowerPoint · corte del 6 de diciembre de 2026
+
+Se completaron 153 corridas por versión con GLM-5.4. Se conservan las mismas expectativas para 51 casos y tres repeticiones.
+
+| Versión | Éxito | Tokens |
+|---|---:|---:|
+| Línea base | 152/153 (99,3 %) | 59 453 |
+| Instrucción de viñetas y cifras | 149/153 (97,4 %) | 68 879 |
+| Validación y un reintento | Sin medición válida | 0 |
+
+La validación nueva pasa las pruebas con proveedor simulado. La medición real de esa versión quedó bloqueada por la cuota de cinco horas de Z.ai, HTTP 429 con código 1308. [Informe reanudable](2026-12-06-escenarios-2026-12-06T15-14-27-894Z.json) y [referencia del proveedor](https://docs.z.ai/api-reference/api-code).
+
 ## Corrida 2026-12-06T14:25:29.654Z
 
 Repeticiones previstas por caso: 1. Tokens registrados: 0. Éxito global: Sin medición.
@@ -729,3 +741,149 @@ Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-06-esc
 ## Experimento intermedio de PowerPoint
 
 La línea base completó 152/153 (99,3 %) con 59 453 tokens. Añadir la instrucción al sistema en `a637141` dio 149/153 (97,4 %) con 68 879 tokens. Las cuatro fallas se conservan arriba. Se siguió con la validación local y un reintento en `e07c065`. El primer arranque de ese candidato se interrumpió al coincidir con otras corridas que recibían HTTP 429. Esa ejecución parcial no se usa en la comparación.
+## Corrida 2026-12-06T15:12:23.410Z
+
+Modelo: glm-5.4. Commit: 1aebcc0c62271b4c1ef912cd5bcb77a8da2be2e0. Expectativas SHA256: 13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af.
+Repeticiones previstas: 3; completadas 2/153. Tokens: 0/900000. Éxito global: Sin medición.
+Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-06-escenarios-2026-12-06T15-12-23-410Z.json](2026-12-06-escenarios-2026-12-06T15-12-23-410Z.json).
+
+| Categoría | Corridas | Éxito |
+|---|---:|---:|
+| accion | 0/1 | Sin medición |
+| breve | 0/1 | Sin medición |
+| directorio | 0/0 | Sin medición |
+| revision | 0/0 | Sin medición |
+| riesgo | 0/0 | Sin medición |
+| decision | 0/0 | Sin medición |
+
+| Caso | Corridas | Éxito |
+|---|---:|---:|
+| caja-accion | 0/1 | Sin medición |
+| caja-breve | 0/1 | Sin medición |
+| caja-directorio | 0/0 | Sin medición |
+| caja-revision | 0/0 | Sin medición |
+| caja-riesgo | 0/0 | Sin medición |
+| capex-accion | 0/0 | Sin medición |
+| capex-breve | 0/0 | Sin medición |
+| capex-directorio | 0/0 | Sin medición |
+| capex-revision | 0/0 | Sin medición |
+| capex-riesgo | 0/0 | Sin medición |
+| cierres-accion | 0/0 | Sin medición |
+| cierres-breve | 0/0 | Sin medición |
+| cierres-directorio | 0/0 | Sin medición |
+| cierres-revision | 0/0 | Sin medición |
+| cierres-riesgo | 0/0 | Sin medición |
+| clientes-accion | 0/0 | Sin medición |
+| clientes-breve | 0/0 | Sin medición |
+| clientes-directorio | 0/0 | Sin medición |
+| clientes-revision | 0/0 | Sin medición |
+| clientes-riesgo | 0/0 | Sin medición |
+| cobranza-accion | 0/0 | Sin medición |
+| cobranza-breve | 0/0 | Sin medición |
+| cobranza-directorio | 0/0 | Sin medición |
+| cobranza-revision | 0/0 | Sin medición |
+| cobranza-riesgo | 0/0 | Sin medición |
+| decision-fondeo | 0/0 | Sin medición |
+| deuda-accion | 0/0 | Sin medición |
+| deuda-breve | 0/0 | Sin medición |
+| deuda-directorio | 0/0 | Sin medición |
+| deuda-revision | 0/0 | Sin medición |
+| deuda-riesgo | 0/0 | Sin medición |
+| inventario-accion | 0/0 | Sin medición |
+| inventario-breve | 0/0 | Sin medición |
+| inventario-directorio | 0/0 | Sin medición |
+| inventario-revision | 0/0 | Sin medición |
+| inventario-riesgo | 0/0 | Sin medición |
+| margen-accion | 0/0 | Sin medición |
+| margen-breve | 0/0 | Sin medición |
+| margen-directorio | 0/0 | Sin medición |
+| margen-revision | 0/0 | Sin medición |
+| margen-riesgo | 0/0 | Sin medición |
+| presupuesto-accion | 0/0 | Sin medición |
+| presupuesto-breve | 0/0 | Sin medición |
+| presupuesto-directorio | 0/0 | Sin medición |
+| presupuesto-revision | 0/0 | Sin medición |
+| presupuesto-riesgo | 0/0 | Sin medición |
+| tipo-cambio-accion | 0/0 | Sin medición |
+| tipo-cambio-breve | 0/0 | Sin medición |
+| tipo-cambio-directorio | 0/0 | Sin medición |
+| tipo-cambio-revision | 0/0 | Sin medición |
+| tipo-cambio-riesgo | 0/0 | Sin medición |
+
+| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
+|---|---:|---:|---:|---:|---|
+| caja-accion | 1 | — | 33489 | 0 | Proveedor HTTP 429 |
+| caja-breve | 1 | — | 33537 | 0 | Proveedor HTTP 429 |
+
+## Corrida 2026-12-06T15:14:27.894Z
+
+Modelo: glm-5.4. Commit: 1aebcc0c62271b4c1ef912cd5bcb77a8da2be2e0. Expectativas SHA256: 13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af.
+Repeticiones previstas: 3; completadas 1/153. Tokens: 0/900000. Éxito global: Sin medición.
+Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-06-escenarios-2026-12-06T15-14-27-894Z.json](2026-12-06-escenarios-2026-12-06T15-14-27-894Z.json).
+
+| Categoría | Corridas | Éxito |
+|---|---:|---:|
+| accion | 0/1 | Sin medición |
+| breve | 0/0 | Sin medición |
+| directorio | 0/0 | Sin medición |
+| revision | 0/0 | Sin medición |
+| riesgo | 0/0 | Sin medición |
+| decision | 0/0 | Sin medición |
+
+| Caso | Corridas | Éxito |
+|---|---:|---:|
+| caja-accion | 0/1 | Sin medición |
+| caja-breve | 0/0 | Sin medición |
+| caja-directorio | 0/0 | Sin medición |
+| caja-revision | 0/0 | Sin medición |
+| caja-riesgo | 0/0 | Sin medición |
+| capex-accion | 0/0 | Sin medición |
+| capex-breve | 0/0 | Sin medición |
+| capex-directorio | 0/0 | Sin medición |
+| capex-revision | 0/0 | Sin medición |
+| capex-riesgo | 0/0 | Sin medición |
+| cierres-accion | 0/0 | Sin medición |
+| cierres-breve | 0/0 | Sin medición |
+| cierres-directorio | 0/0 | Sin medición |
+| cierres-revision | 0/0 | Sin medición |
+| cierres-riesgo | 0/0 | Sin medición |
+| clientes-accion | 0/0 | Sin medición |
+| clientes-breve | 0/0 | Sin medición |
+| clientes-directorio | 0/0 | Sin medición |
+| clientes-revision | 0/0 | Sin medición |
+| clientes-riesgo | 0/0 | Sin medición |
+| cobranza-accion | 0/0 | Sin medición |
+| cobranza-breve | 0/0 | Sin medición |
+| cobranza-directorio | 0/0 | Sin medición |
+| cobranza-revision | 0/0 | Sin medición |
+| cobranza-riesgo | 0/0 | Sin medición |
+| decision-fondeo | 0/0 | Sin medición |
+| deuda-accion | 0/0 | Sin medición |
+| deuda-breve | 0/0 | Sin medición |
+| deuda-directorio | 0/0 | Sin medición |
+| deuda-revision | 0/0 | Sin medición |
+| deuda-riesgo | 0/0 | Sin medición |
+| inventario-accion | 0/0 | Sin medición |
+| inventario-breve | 0/0 | Sin medición |
+| inventario-directorio | 0/0 | Sin medición |
+| inventario-revision | 0/0 | Sin medición |
+| inventario-riesgo | 0/0 | Sin medición |
+| margen-accion | 0/0 | Sin medición |
+| margen-breve | 0/0 | Sin medición |
+| margen-directorio | 0/0 | Sin medición |
+| margen-revision | 0/0 | Sin medición |
+| margen-riesgo | 0/0 | Sin medición |
+| presupuesto-accion | 0/0 | Sin medición |
+| presupuesto-breve | 0/0 | Sin medición |
+| presupuesto-directorio | 0/0 | Sin medición |
+| presupuesto-revision | 0/0 | Sin medición |
+| presupuesto-riesgo | 0/0 | Sin medición |
+| tipo-cambio-accion | 0/0 | Sin medición |
+| tipo-cambio-breve | 0/0 | Sin medición |
+| tipo-cambio-directorio | 0/0 | Sin medición |
+| tipo-cambio-revision | 0/0 | Sin medición |
+| tipo-cambio-riesgo | 0/0 | Sin medición |
+
+| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
+|---|---:|---:|---:|---:|---|
+| caja-accion | 1 | — | 1027 | 0 | Proveedor HTTP 429 (código 1308). Reinicio anunciado por el proveedor: 2026-12-07 01:27:54. |

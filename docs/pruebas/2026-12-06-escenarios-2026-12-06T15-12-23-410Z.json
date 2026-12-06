@@ -1,0 +1,35 @@
+{
+  "app": "glm-ppt",
+  "modelo": "glm-5.4",
+  "commit": "1aebcc0c62271b4c1ef912cd5bcb77a8da2be2e0",
+  "huella": "13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af",
+  "inicio": "2026-12-06T15:12:23.410Z",
+  "repeticiones": 3,
+  "presupuesto": 900000,
+  "tokens": 0,
+  "previstas": 153,
+  "corridas": [
+    {
+      "id": "caja-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": null,
+      "fallas": [],
+      "tokens": 0,
+      "llamadas": 0,
+      "ms": 33489,
+      "bloqueo": "Proveedor HTTP 429"
+    },
+    {
+      "id": "caja-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": null,
+      "fallas": [],
+      "tokens": 0,
+      "llamadas": 0,
+      "ms": 33537,
+      "bloqueo": "Proveedor HTTP 429"
+    }
+  ]
+}
