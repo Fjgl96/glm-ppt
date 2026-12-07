@@ -1,0 +1,124 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Readable } from 'node:stream';
+import { createHandler, getConfig, ORIGEN } from '../server.mjs';
+import { PERFILES, leerPaquete, leerPresentacion } from '../presentacion.mjs';
+import { panelSimulado } from './panel-falso.mjs';
+
+const CFG = getConfig({ LLM_BASE_URL: 'https://proveedor.test/v1', LLM_MODEL: 'simulado', LLM_API_KEY: 'clave-de-prueba' });
+const paquete = {
+  version: 1, libro: 'Modelo sintético.xlsx', corte: '2028-12-31',
+  metricas: [
+    { id: 'margen_a', nombre: 'Margen operativo', periodo: '2027', escenario: 'Base', unidad: '%', valor: 20.5, fuente: "'Estado de resultados'!$B$4" },
+    { id: 'margen_b', nombre: 'Margen operativo', periodo: '2028', escenario: 'Base', unidad: '%', valor: 25.75, fuente: "'Estado de resultados'!C4" },
+    { id: 'caja', nombre: 'Caja final', periodo: '2028', escenario: 'Base', unidad: 'PEN', valor: -11, fuente: 'Caja!B9' },
+  ],
+  pendientes: ['Conciliar deuda con el cronograma.'],
+};
+
+function plan(perfil, conEvidencia = true) {
+  return { diapositivas: Object.keys(PERFILES[perfil].secciones).map((seccion, i) => ({
+    seccion, titulo: 'El margen mejora, pero el saldo de caja exige seguimiento',
+    lectura: 'La evolución del margen apoya revisar la hipótesis operativa.',
+    riesgo: 'La liquidez puede limitar el avance.',
+    paso: 'Contrastar la caja con el cronograma antes del comité.',
+    evidencia: !conEvidencia ? [] : i === 0 ? ['margen_a', 'margen_b'] : i === 1 ? ['caja'] : [],
+  })) };
+}
+
+function proveedor(contenido) {
+  return Response.json({ choices: [{ message: { content: JSON.stringify(contenido) } }], usage: { prompt_tokens: 20, completion_tokens: 15 } });
+}
+
+async function pedir(handler, body, headers = { origin: ORIGEN }) {
+  const req = Object.assign(Readable.from([body]), {
+    url: '/presentacion', method: 'POST', headers: { host: new URL(ORIGEN).host, ...headers },
+  });
+  let status, contenido;
+  await handler(req, { writeHead(codigo) { status = codigo; }, end(texto) { contenido = texto; } });
+  return new Response(contenido, { status });
+}
+
+test('los paquetes admiten celdas locales citables y rechazan duplicados, enlaces externos o texto en lugar de cifras', () => {
+  assert.deepEqual(leerPaquete(paquete), paquete);
+  const conMetrica = m => ({ ...paquete, metricas: [{ ...paquete.metricas[0], ...m }] });
+  assert.throws(() => leerPaquete(conMetrica({ fuente: '[Otro.xlsx]Datos!B2' })), /fuente/);
+  assert.throws(() => leerPaquete(conMetrica({ fuente: 'Modelo!XFE2' })), /límites/);
+  assert.throws(() => leerPaquete(conMetrica({ fuente: 'Modelo!B2:B3' })), /fuente/);
+  assert.throws(() => leerPaquete(conMetrica({ valor: '20,5' })), /numérico/);
+  assert.throws(() => leerPaquete({ ...paquete, metricas: [paquete.metricas[0], paquete.metricas[0]] }), /repetido/);
+});
+
+test('la ruta financiera rechaza llamadas ajenas, nunca transmite localizadores y reintenta ante cifras inventadas', async () => {
+  const llamadas = [];
+  const inventado = plan('ma');
+  inventado.diapositivas[0].titulo = 'Comprar por S/ 999';
+  const handler = createHandler(CFG, async (_url, init) => {
+    llamadas.push(JSON.parse(init.body));
+    return proveedor(llamadas.length === 1 ? inventado : plan('ma'));
+  });
+  const body = JSON.stringify({ objetivo: 'ma', pedido: 'Revisar estructura para el comité', paquete });
+  assert.equal((await pedir(handler, body, {})).status, 403);
+  assert.equal((await pedir(handler, body, { origin: 'https://localhost:3000' })).status, 403);
+  const erroneo = await pedir(handler, JSON.stringify({ objetivo: 'auditoria', pedido: 'X' }));
+  assert.equal(erroneo.status, 400);
+  assert.equal(llamadas.length, 0);
+  const r = await pedir(handler, body);
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(llamadas.length, 2);
+  const entrada = JSON.stringify(llamadas);
+  assert.match(entrada, /margen_a/);
+  assert.match(entrada, /20\.5/);
+  assert.doesNotMatch(entrada, /Modelo sintético|Estado de resultados/);
+  assert.equal(d.diapositivas[0].diseno, 'barras');
+  assert.deepEqual(d.diapositivas[0].evidencia, paquete.metricas.slice(0, 2));
+  assert.equal(d.diapositivas[1].diseno, 'cuadro');
+  assert.equal(d.diapositivas[2].diseno, 'analisis');
+  const eventos = handler.bitacora.consultar({ tipo: 'llamada_modelo' });
+  assert.deepEqual(eventos.map(e => e.ok), [false, true]);
+  assert.doesNotMatch(JSON.stringify(eventos), /999|Modelo sintético|Conciliar deuda/);
+});
+
+test('el servidor descarta IDs ajenos y permite un análisis sin paquete con sus vacíos explícitos', () => {
+  const resultado = plan('estados', false);
+  const salida = leerPresentacion(JSON.stringify(resultado), { perfil: 'estados', paquete: null });
+  assert.equal(salida.libro, null);
+  assert.equal(salida.diapositivas.length, 5);
+  assert.ok(salida.diapositivas.every(d => d.evidencia.length === 0));
+  resultado.diapositivas[0].evidencia = ['ajeno'];
+  assert.throws(() => leerPresentacion(JSON.stringify(resultado), { perfil: 'estados', paquete }), /evidencia ajena/);
+});
+
+test('el panel conserva la colección hasta confirmar y agrega páginas, anexos y cifras editables', async () => {
+  const handler = createHandler(CFG, async () => proveedor(plan('ma')));
+  const panel = panelSimulado({ inicial: [['Diapositiva que ya existía']], presentacion: body => pedir(handler, body) });
+  panel.el('modo').value = 'ma';
+  panel.el('modo').onchange();
+  panel.el('prompt').value = 'Proponer alternativas para el comité';
+  panel.el('paquete').files = [new Blob([JSON.stringify(paquete)])];
+  panel.el('preview-deck').hidden = true;
+  await panel.el('insert-deck').onclick();
+  assert.equal(panel.diapositivas.length, 1);
+
+  await panel.el('generate').onclick();
+  assert.equal(panel.el('preview-deck').hidden, false);
+  assert.equal(panel.diapositivas.length, 1);
+  assert.match(panel.el('evidencia').textContent, /Estado de resultados/);
+  assert.match(panel.el('estado-deck').textContent, /7 diapositivas/);
+  panel.el('titulo-deck').value = 'Decisión revisada por la persona';
+  panel.el('siguiente').onclick();
+  panel.el('anterior').onclick();
+  assert.equal(panel.el('titulo-deck').value, 'Decisión revisada por la persona');
+  await panel.el('insert-deck').onclick();
+  assert.deepEqual(panel.diapositivas[0], ['Diapositiva que ya existía']);
+  assert.equal(panel.diapositivas.length, 8);
+  assert.ok(panel.diapositivas[1].includes('Decisión revisada por la persona'));
+  assert.ok(panel.diapositivas[1].some(t => /25[,.]75 %/.test(t)));
+  assert.ok(panel.diapositivas[6].some(t => /Estado de resultados.*B\$4/.test(t)));
+  assert.ok(panel.diapositivas[7].includes(paquete.pendientes[0]));
+  assert.ok(panel.llamadasPP.some(c => c.tipo === 'Rectangle' && c.pos.width < 168 && c.pos.height === 7));
+  for (const { pos } of panel.llamadasPP) {
+    assert.ok(pos.top >= 0 && pos.top + pos.height <= 405 && pos.left >= 0 && pos.left + pos.width <= 720);
+  }
+});

@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crearBitacora } from './bitacora.mjs';
+import { leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
@@ -62,6 +63,50 @@ async function leerCuerpo(req, max) {
 export function createHandler(cfg, fetchImpl = globalThis.fetch) {
   const bit = cfg.bitacora || crearBitacora({ dir: cfg.logsDir, app: 'glm-ppt', version: VERSION, nivel: cfg.logNivel });
   const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
+  const listo = () => cfg.baseUrl && cfg.model && cfg.apiKey;
+  const pedirModelo = mensajes => fetchImpl(cfg.baseUrl + '/chat/completions', {
+    method: 'POST', signal: AbortSignal.timeout(120000),
+    headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: cfg.model, messages: mensajes }),
+  });
+
+  async function presentacion(req, res) {
+    const texto = await leerCuerpo(req, 65536);
+    if (texto === null) return json(res, 413, { error: 'El paquete supera el tamaño permitido.' });
+    let solicitud;
+    try { solicitud = leerSolicitudPresentacion(texto); }
+    catch (error) { return json(res, 400, { error: error.message }); }
+    if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el Asistente GLM.' });
+    for (let intento = 1; intento <= 2; intento++) {
+      const t0 = Date.now();
+      let status = 0, usage, validar = false;
+      try {
+        const response = await pedirModelo(mensajesPresentacion(solicitud, intento === 2));
+        status = response.status;
+        if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
+        validar = true;
+        const j = await response.json();
+        usage = j.usage;
+        const draft = leerPresentacion(j.choices?.[0]?.message?.content, solicitud);
+        bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento,
+          tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+          modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length });
+        return json(res, 200, draft);
+      } catch (error) {
+        const reintenta = validar && intento === 1;
+        // Las etiquetas, las cifras y el contenido del paquete no se escriben en la bitácora.
+        const motivo = validar ? 'Borrador de presentación fuera del contrato' : 'Error de comunicación con el proveedor';
+        bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0,
+          status, ok: false, intento, error: motivo, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+          modo: 'presentacion', perfil: solicitud.perfil });
+        if (reintenta) continue;
+        const detalle = validar ? 'El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar.'
+          : status ? `El proveedor respondió con HTTP ${status}.` : 'No se pudo conectar con el proveedor.';
+        return json(res, 502, { error: detalle });
+      }
+    }
+  }
+
   async function handler(req, res) {
     let ruta = '/';
     try {
@@ -90,14 +135,15 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         return json(res, 200, { ok: true, registrados: bit.desdePanel(cuerpo) });
       }
       // El borrador solo lo pide el panel (el navegador siempre declara el origen en un POST).
-      if (req.method !== 'POST' || ruta !== '/draft' || req.headers.origin !== ORIGEN) {
+      if (req.method !== 'POST' || !['/draft', '/presentacion'].includes(ruta) || req.headers.origin !== ORIGEN) {
         bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, metodo: req.method });
         res.writeHead(403); return res.end();
       }
+      if (ruta === '/presentacion') return await presentacion(req, res);
       const input = await leerCuerpo(req, 16000);
       if (input === null) { res.writeHead(413); return res.end(); }
       if (!input.trim()) { res.writeHead(400); return res.end(); }
-      if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) { res.writeHead(500); return res.end('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env y reinicia «npm start».'); }
+      if (!listo()) { res.writeHead(500); return res.end('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env y reinicia «npm start».'); }
       const cantidad = cantidadSolicitada(input);
       const exacta = cantidad ? ` El arreglo bullets debe contener exactamente ${cantidad} elementos.` : '';
       for (let intento = 1; intento <= 2; intento++) {
@@ -105,11 +151,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         let status = 0, usage, revisarBorrador = false;
         try {
           const sistema = SISTEMA + exacta + (intento === 2 ? ' La respuesta anterior no cumplió el formato. Genera de nuevo solo el objeto JSON con title y bullets.' : '');
-          const response = await fetchImpl(cfg.baseUrl + '/chat/completions', {
-            method: 'POST', signal: AbortSignal.timeout(120000),
-            headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: cfg.model, messages: [{ role: 'system', content: sistema }, { role: 'user', content: input }] }),
-          });
+          const response = await pedirModelo([{ role: 'system', content: sistema }, { role: 'user', content: input }]);
           status = response.status;
           if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
           revisarBorrador = true;

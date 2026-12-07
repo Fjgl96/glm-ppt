@@ -28,3 +28,7 @@ Para agentes de código (Zcode, OpenCode, Claude Code): ver `AGENTS.md`.
 Cada JSON fija el pedido, estado inicial, respuestas humanas y expectativas duras/de proceso antes de medir. El informe acumulativo de Lima queda en `docs/pruebas/AAAA-MM-DD-escenarios.md`, con trazas sintéticas JSON, hash de expectativas y commit. Cada corrida escribe `origen: prueba`, `tipo: escenario` en la bitácora. Un fallo de expectativa termina con código 1; una interrupción del proveedor o presupuesto se identifica separadamente y deja informe parcial. No es una medición del Office real: usa sus interfaces simuladas y el servidor y modelo reales.
 
 Al restablecerse el proveedor, `--reanudar docs/pruebas/<detalle-de-corrida>.json` conserva aciertos y fallos ya medidos y ejecuta las repeticiones pendientes. Usa el mismo código del agente, modelo, filtros y cantidad de repeticiones. El presupuesto sigue incluyendo los tokens ya registrados.
+
+## Presentaciones financieras
+
+Elige una diapositiva, una propuesta de M&A o un análisis de estados financieros. Los dos perfiles financieros crean un borrador de cinco secciones con evidencia del paquete de Excel, anexos de fuentes y pendientes. Revisa y edita el borrador antes de insertar. [Criterios y pasos](docs/referencias-presentaciones.md).

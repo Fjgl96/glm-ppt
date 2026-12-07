@@ -3,19 +3,26 @@ import vm from 'node:vm';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export function panelSimulado({ respuesta, fallaPowerPoint, draft, inicial = [] } = {}) {
+export function panelSimulado({ respuesta, fallaPowerPoint, draft, presentacion, inicial = [] } = {}) {
   const diapositivas = structuredClone(inicial);
   const nodos = {}, eventos = [], llamadasPP = [];
   const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null });
   const fetchFalso = async (url, init) => {
     if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
+    if (url === '/presentacion' && presentacion) return presentacion(init.body);
     if (url === '/draft' && draft) return draft(init.body);
     if (url === '/draft') return respuesta.ok ? { ok: true, json: async () => respuesta.json } : { ok: false, text: async () => respuesta.texto };
     throw Error('ruta inesperada ' + url);
   };
   const PowerPoint = { run: async fn => {
     if (fallaPowerPoint) { const e = Error(fallaPowerPoint); e.code = 'GeneralException'; throw e; }
-    const ctx = { presentation: { slides: { add: () => { const slide = []; diapositivas.push(slide); return { shapes: { addTextBox: (texto, pos) => { slide.push(texto); llamadasPP.push({ texto, pos }); return { textFrame: { textRange: { font: {} } } }; } } }; } } }, sync: async () => {} };
+    const ctx = { presentation: { slides: { add: () => {
+      const slide = []; diapositivas.push(slide);
+      return { shapes: {
+        addTextBox(texto, pos) { slide.push(texto); llamadasPP.push({ texto, pos }); return { textFrame: { textRange: { font: {} } } }; },
+        addGeometricShape(tipo, pos) { llamadasPP.push({ tipo, pos }); return { fill: { setSolidColor() {} }, lineFormat: {} }; },
+      } };
+    } } }, sync: async () => {} };
     return fn(ctx);
   } };
   let listo;
