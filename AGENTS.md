@@ -10,7 +10,7 @@ Todo se escribe en español. La persona usa Windows con PowerShell.
 | `server.mjs` | Servidor HTTPS local en el puerto 3011. Sirve el panel y responde `POST /draft` (borrador con el modelo, solo desde el panel), `GET /api/salud` (versión, modelo, si hay key), `POST /api/log` y `GET /api/logs` (bitácora). `createHandler(cfg, fetch)` se puede probar sin red. |
 | `panel.html`, `panel.js` | Panel: pedido → borrador (título y 1 a 4 puntos) → edición → inserción con `PowerPoint.run` (PowerPointApi 1.4). Manda sus eventos a la bitácora. |
 | `manifest.xml` | Manifiesto del complemento (apunta a `https://localhost:3011/`). |
-| `bitacora.mjs`, `scripts/prueba-integral.mjs`, `scripts/ver-logs.mjs` | **Son los mismos archivos en glm-excel.** Si cambias uno, copia el cambio al otro repositorio. |
+| `bitacora.mjs`, `scripts/prueba-integral.mjs`, `scripts/ver-logs.mjs` | **Son los mismos archivos en glm-excel.** Si cambias uno, copia el cambio al otro repositorio. La última prueba de `tests/test.mjs` lo comprueba cuando glm-excel está en la carpeta de al lado. |
 | `tests/test.mjs` | Pruebas del servidor (rutas, seguridad, borrador, bitácora) y del panel con un PowerPoint simulado. |
 
 ## Comandos
