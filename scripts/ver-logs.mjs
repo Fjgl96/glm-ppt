@@ -1,3 +1,4 @@
+// Errores y avisos excluyen eventos de_prueba; estos se cuentan por separado.
 // Resumen de los logs de glm-excel y glm-ppt juntos, para pruebas integrales y para que un agente
 // (Zcode, OpenCode, Claude) proponga mejoras con evidencia.
 // MISMO ARCHIVO EN AMBOS REPOSITORIOS. Lee logs/ de este repo y de la carpeta hermana (../glm-excel, ../glm-ppt).
@@ -29,10 +30,11 @@ export function resumir(eventos, { soloUltimaSesion = false } = {}) {
   const num = (xs) => xs.filter((x) => typeof x === "number" && isFinite(x));
   const r = { desde: eventos[0]?.ts, hasta: eventos.at(-1)?.ts, total: eventos.length, apps: {}, modelo: {}, turnos: {}, herramientas: [], ppt: {}, entre_libros: {}, errores: [], senales: [] };
   for (const e of eventos) {
-    const a = (r.apps[e.app] ||= { eventos: 0, sesiones: new Set(), versiones: new Set(), errores: 0, avisos: 0 });
+    const a = (r.apps[e.app] ||= { eventos: 0, sesiones: new Set(), versiones: new Set(), errores: 0, avisos: 0, de_prueba: 0 });
     a.eventos++; a.sesiones.add(e.sesion); a.versiones.add(e.version);
-    if (e.nivel === "error") a.errores++;
-    if (e.nivel === "aviso") a.avisos++;
+    if (e.de_prueba) a.de_prueba++;
+    else if (e.nivel === "error") a.errores++;
+    else if (e.nivel === "aviso") a.avisos++;
   }
   for (const k of Object.keys(r.apps)) { r.apps[k].sesiones = r.apps[k].sesiones.size; r.apps[k].versiones = [...r.apps[k].versiones]; }
 
@@ -44,7 +46,7 @@ export function resumir(eventos, { soloUltimaSesion = false } = {}) {
       llamadas: ll.length, errores: ll.filter((e) => e.nivel === "error").length, cortadas: ll.filter((e) => e.cortado).length,
       ms_promedio: prom(ms), ms_p90: p90(ms), mas_de_60s: ms.filter((x) => x > 60000).length,
       tokens_entrada: num(ll.map((e) => e.tokens_entrada)).reduce((a, b) => a + b, 0), tokens_salida: num(ll.map((e) => e.tokens_salida)).reduce((a, b) => a + b, 0),
-      modelos: [...new Set(ll.map((e) => e.modelo).filter(Boolean))], status_error: [...new Set(ll.filter((e) => e.status).map((e) => e.status))],
+      modelos: [...new Set(ll.map((e) => e.modelo).filter(Boolean))], status_error: [...new Set(ll.filter((e) => e.nivel === "error" && e.status).map((e) => e.status))],
     };
   }
   const turnos = eventos.filter((e) => e.tipo === "turno");
@@ -111,8 +113,8 @@ function texto(r) {
   const L = [];
   L.push(`# Resumen de logs (${r.desde ? r.desde.slice(0, 16).replace("T", " ") : "—"} → ${r.hasta ? r.hasta.slice(0, 16).replace("T", " ") : "—"} UTC)`, "");
   if (!r.total) { L.push("Sin eventos. Usa los complementos (o corre «npm run prueba-integral») y vuelve a intentar."); return L.join("\n"); }
-  L.push("## Aplicaciones", "| App | Versión | Sesiones | Eventos | Errores | Avisos |", "|---|---|---|---|---|---|");
-  for (const [k, a] of Object.entries(r.apps)) L.push(`| ${k} | ${a.versiones.join(", ")} | ${a.sesiones} | ${a.eventos} | ${a.errores} | ${a.avisos} |`);
+  L.push("## Aplicaciones", "| App | Versión | Sesiones | Eventos | Errores | Avisos | De prueba |", "|---|---|---|---|---|---|---|");
+  for (const [k, a] of Object.entries(r.apps)) L.push(`| ${k} | ${a.versiones.join(", ")} | ${a.sesiones} | ${a.eventos} | ${a.errores} | ${a.avisos} | ${a.de_prueba} |`);
   L.push("", "## Señales para mejorar");
   L.push(...(r.senales.length ? r.senales.map((s) => "- " + s) : ["- Ninguna señal automática."]));
   if (Object.keys(r.modelo).length) {
