@@ -23,12 +23,15 @@
     pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: #234361; margin: 8px 0 14px }
     #seccion { color: #11605f; font-weight: 650; margin-bottom: 10px }
     #status { min-height: 1em }
+    #excel { color: #11605f; font-size: 12px; margin: -8px 0 12px }
+    #recibido { margin: 0 0 12px }
   </style>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <script defer src="/panel.js"></script>
 </head>
 <body>
   <h1>GLM para PowerPoint</h1>
+  <p id="excel" hidden>Conectado con GLM para Excel: el paquete que envíes desde Excel llega aquí para revisión.</p>
   <label for="modo">Qué quieres preparar</label>
   <select id="modo">
     <option value="slide">Una diapositiva</option>
@@ -38,6 +41,7 @@
   <div id="entrada-paquete" hidden>
     <label for="paquete">Paquete de indicadores de GLM para Excel (opcional)</label>
     <input type="file" id="paquete" accept=".json,application/json">
+    <div id="recibido" hidden><p id="recibido-texto"></p><button class="secundario" id="quitar-paquete">Quitar paquete</button></div>
     <small>Al generar, se envían el pedido y los datos del paquete al proveedor configurado. El nombre del libro y las celdas se mantienen en el complemento.</small>
   </div>
   <label for="prompt">Objetivo, audiencia o contenido</label>

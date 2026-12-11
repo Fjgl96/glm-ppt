@@ -26,12 +26,71 @@ let soportado = false;
 let deck = null;
 let pagina = 0;
 let ocupado = false;
+let paqueteExcel = null;
 Office.onReady(info => {
   soportado = info.host === Office.HostType.PowerPoint && Office.context.requirements.isSetSupported('PowerPointApi', '1.4');
   el('insert').disabled = !soportado;
   const d = Office.context?.diagnostics || {};
   bitacora('panel_abierto', { nivel: soportado ? 'info' : 'aviso', host: String(info.host || ''), plataforma: d.platform, version_office: d.version, powerpoint_api_1_4: soportado });
+  if (info.host === Office.HostType.PowerPoint) escucharExcel();
 });
+
+// Relevo con GLM para Excel: el servidor local registra este panel como «powerpoint» y le pasa solo paquetes
+// ya validados. El paquete queda para revisión: nunca se genera ni se inserta nada sin que la persona lo pida.
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+function marcarExcel(conectado) { el('excel').hidden = !conectado; }
+function mostrarPaqueteExcel() {
+  el('recibido').hidden = !paqueteExcel;
+  el('recibido-texto').textContent = paqueteExcel ? 'Paquete recibido de Excel: ' + paqueteExcel.libro + ' · corte ' + paqueteExcel.corte +
+    ' · ' + paqueteExcel.metricas.length + (paqueteExcel.metricas.length === 1 ? ' cifra.' : ' cifras.') : '';
+}
+el('quitar-paquete').onclick = () => { paqueteExcel = null; mostrarPaqueteExcel(); };
+el('paquete').onchange = () => { if (el('paquete').files?.length) { paqueteExcel = null; mostrarPaqueteExcel(); } };
+
+async function recibirPaquete(pedido) {
+  paqueteExcel = pedido.paquete;
+  el('paquete').value = '';
+  if (!ocupado && !deck && el('preview').hidden && !esPresentacion(el('modo').value)) {
+    el('modo').value = 'ma';
+    el('modo').onchange();
+  }
+  mostrarPaqueteExcel();
+  statusText(esPresentacion(el('modo').value)
+    ? 'Llegó el paquete de Excel. Escribe el objetivo y genera el borrador: nada se inserta sin tu revisión.'
+    : 'Llegó un paquete de Excel. Elige una propuesta o un análisis para usarlo cuando termines esta diapositiva.');
+  await fetch('/api/excel/respuesta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: panelId, pedido: pedido.id, cargado: true }) });
+}
+
+async function escucharExcel() {
+  let fallos = 0, vueltas = 0;
+  for (;;) {
+    const t0 = Date.now();
+    try {
+      if (vueltas++ % 10 === 0) {
+        const r = await fetch('/api/excel/registrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: panelId }) });
+        const j = r.ok ? await r.json() : {};
+        marcarExcel(Boolean(j.conectado));
+        if (!j.conectado) throw Error('Excel cerrado');
+      }
+      const r = await fetch('/api/excel/pedidos?id=' + panelId);
+      if (r.status === 404) vueltas = 0; // Excel se reinició: volver a registrarse
+      else if (!r.ok) throw Error('HTTP ' + r.status);
+      else {
+        const j = await r.json();
+        if (j.pedido) await recibirPaquete(j.pedido);
+      }
+      fallos = 0;
+    } catch {
+      fallos++;
+      vueltas = 0;
+      marcarExcel(false);
+    }
+    // Sin Excel se reintenta con calma; con Excel, el servidor retiene cada consulta hasta que hay un pedido.
+    if (fallos) await pausa(Math.min(30000, 2000 * 2 ** Math.min(fallos, 4)));
+    else if (Date.now() - t0 < 1000) await pausa(1000);
+  }
+}
 
 const esPresentacion = modo => modo === 'ma' || modo === 'estados';
 const delimitado = (t, max) => t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
@@ -59,7 +118,7 @@ el('modo').onchange = () => {
 
 async function leerPaqueteLocal() {
   const file = el('paquete').files?.[0];
-  if (!file) return null;
+  if (!file) return paqueteExcel;
   if (file.size > 65536) throw Error('El paquete de Excel supera el tamaño permitido.');
   try { return JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
   catch { throw Error('Elige un paquete JSON exportado desde GLM para Excel.'); }

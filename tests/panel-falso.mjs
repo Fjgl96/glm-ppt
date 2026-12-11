@@ -3,12 +3,16 @@ import vm from 'node:vm';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export function panelSimulado({ respuesta, fallaPowerPoint, draft, presentacion, inicial = [] } = {}) {
+export function panelSimulado({ respuesta, fallaPowerPoint, draft, presentacion, excel, inicial = [] } = {}) {
   const diapositivas = structuredClone(inicial);
   const nodos = {}, eventos = [], llamadasPP = [];
   const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null });
   const fetchFalso = async (url, init) => {
     if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
+    if (String(url).startsWith('/api/excel/')) {
+      if (excel) return excel(url, init);
+      return { ok: true, status: 200, json: async () => ({ conectado: false }) };
+    }
     if (url === '/presentacion' && presentacion) return presentacion(init.body);
     if (url === '/draft' && draft) return draft(init.body);
     if (url === '/draft') return respuesta.ok ? { ok: true, json: async () => respuesta.json } : { ok: false, text: async () => respuesta.texto };

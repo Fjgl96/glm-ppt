@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crearBitacora } from './bitacora.mjs';
-import { leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
+import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
@@ -28,6 +28,36 @@ export function getConfig(env = process.env) {
   };
 }
 const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { return ''; } };
+
+// Relevo con GLM para Excel (https://localhost:3000/api/paneles). Este servidor se registra en nombre del panel
+// como «powerpoint» y solo acepta el pedido recibir_paquete. La conexión es de servidor a servidor: el panel
+// nunca habla con el puerto 3000 y la regla de origen de Excel no se relaja.
+export const LIBRO_PPT = 'Presentación de PowerPoint';
+const RECIBIDO = 'El paquete quedó en GLM para PowerPoint para revisión. No se insertó nada: la persona elige las cifras y genera el borrador.';
+let certsExcel;
+export function pedirExcel(ruta, { method = 'GET', body, signal } = {}) {
+  if (certsExcel === undefined) {
+    const dir = join(homedir(), '.office-addin-dev-certs');
+    certsExcel = ['ca.crt', 'localhost.crt'].map(f => join(dir, f)).filter(f => existsSync(f)).map(f => readFileSync(f));
+  }
+  const datos = body === undefined ? undefined : JSON.stringify(body);
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+      host: 'localhost', port: 3000, path: ruta, method, signal, timeout: 40000, ca: certsExcel.length ? certsExcel : undefined,
+      headers: datos ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(datos) } : {},
+    }, res => {
+      let texto = '';
+      res.setEncoding('utf8');
+      res.on('data', c => { texto += c; if (texto.length > 1000000) req.destroy(Error('Respuesta de Excel demasiado grande')); });
+      res.on('end', () => { let j = null; try { j = JSON.parse(texto || 'null'); } catch { /* sin JSON */ } resolve({ status: res.statusCode, datos: j }); });
+    });
+    req.on('timeout', () => req.destroy(Error('Excel no respondió a tiempo')));
+    req.on('error', reject);
+    if (datos) req.write(datos);
+    req.end();
+  });
+}
+const idRelevo = s => { const id = String(s || '').replace(/[^\w-]/g, '').slice(0, 40); return id ? 'ppt-' + id : ''; };
 
 // Mismo origen: el host es este servidor y, si el navegador declara de dónde viene el pedido, es el panel.
 export function mismoOrigen(h = {}) {
@@ -107,6 +137,65 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     }
   }
 
+  const excel = cfg.excel || pedirExcel;
+  // Revisa el pedido que llegó del relevo: solo pasa un paquete válido; lo demás se responde aquí mismo.
+  async function pedidoDeExcel(id, p) {
+    const responder = resultado => excel('/api/paneles/' + id + '/respuesta', { method: 'POST', body: { pedido: p.id, resultado } }).catch(() => {});
+    if (p.herramienta !== 'recibir_paquete') {
+      bit.escribir({ tipo: 'paquete_excel', nivel: 'aviso', ok: false, herramienta: String(p.herramienta || '').slice(0, 40), error: 'Pedido no admitido' });
+      await responder({ error: 'GLM para PowerPoint solo recibe paquetes de cifras de Excel.' });
+      return null;
+    }
+    try {
+      const paquete = leerPaquete(p.argumentos?.paquete);
+      bit.escribir({ tipo: 'paquete_excel', ok: true, metricas: paquete.metricas.length, pendientes: paquete.pendientes.length });
+      return { id: String(p.id), paquete };
+    } catch (error) {
+      // El contenido del paquete no se escribe en la bitácora.
+      bit.escribir({ tipo: 'paquete_excel', nivel: 'aviso', ok: false, error: 'Paquete fuera del contrato' });
+      await responder({ error: 'GLM para PowerPoint no aceptó el paquete: ' + error.message });
+      return null;
+    }
+  }
+
+  async function relevo(req, res, ruta, url) {
+    if (req.method === 'POST' && ruta === '/api/excel/registrar') {
+      let cuerpo; try { cuerpo = JSON.parse((await leerCuerpo(req, 2000)) || '{}'); } catch { return json(res, 400, { error: 'JSON inválido' }); }
+      const id = idRelevo(cuerpo?.id);
+      if (!id) return json(res, 400, { error: 'Falta el id del panel.' });
+      try {
+        const r = await excel('/api/paneles', { method: 'POST', body: { id, app: 'powerpoint', libro: LIBRO_PPT } });
+        return json(res, 200, { conectado: r.status === 200 });
+      } catch { return json(res, 200, { conectado: false }); }
+    }
+    if (req.method === 'GET' && ruta === '/api/excel/pedidos') {
+      const id = idRelevo(url.searchParams.get('id'));
+      if (!id) return json(res, 400, { error: 'Falta el id del panel.' });
+      const corte = new AbortController();
+      res.on?.('close', () => corte.abort());
+      let r;
+      try { r = await excel('/api/paneles/' + id + '/pedidos', { signal: corte.signal }); }
+      catch { if (res.destroyed || res.writableEnded) return; return json(res, 502, { error: 'GLM para Excel no responde.' }); }
+      if (res.destroyed || res.writableEnded) return;
+      if (r.status === 404) return json(res, 404, { desconocido: true });
+      if (r.status !== 200) return json(res, 502, { error: 'GLM para Excel respondió con HTTP ' + r.status + '.' });
+      const p = r.datos?.pedido;
+      return json(res, 200, { pedido: p ? await pedidoDeExcel(id, p) : null });
+    }
+    if (req.method === 'POST' && ruta === '/api/excel/respuesta') {
+      let cuerpo; try { cuerpo = JSON.parse((await leerCuerpo(req, 2000)) || '{}'); } catch { return json(res, 400, { error: 'JSON inválido' }); }
+      const id = idRelevo(cuerpo?.id);
+      if (!id || typeof cuerpo.pedido !== 'string') return json(res, 400, { error: 'Falta el pedido.' });
+      // El texto de la respuesta lo arma el servidor: el panel solo dice si cargó el paquete.
+      const resultado = cuerpo.cargado === true ? { ok: true, estado: RECIBIDO } : { error: 'El panel de PowerPoint no pudo cargar el paquete.' };
+      try {
+        const r = await excel('/api/paneles/' + id + '/respuesta', { method: 'POST', body: { pedido: cuerpo.pedido.slice(0, 80), resultado } });
+        return json(res, 200, { ok: r.status === 200 });
+      } catch { return json(res, 200, { ok: false }); }
+    }
+    res.writeHead(404); return res.end();
+  }
+
   async function handler(req, res) {
     let ruta = '/';
     try {
@@ -134,6 +223,8 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         let cuerpo; try { cuerpo = JSON.parse(t || '{}'); } catch { return json(res, 400, { error: 'JSON inválido' }); }
         return json(res, 200, { ok: true, registrados: bit.desdePanel(cuerpo) });
       }
+      // Relevo con Excel: GET con la regla de mismo origen; un POST además declara el origen del panel.
+      if (ruta.startsWith('/api/excel/') && (req.method === 'GET' || req.headers.origin === ORIGEN)) return await relevo(req, res, ruta, url);
       // El borrador solo lo pide el panel (el navegador siempre declara el origen en un POST).
       if (req.method !== 'POST' || !['/draft', '/presentacion'].includes(ruta) || req.headers.origin !== ORIGEN) {
         bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, metodo: req.method });
