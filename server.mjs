@@ -20,11 +20,43 @@ const SISTEMA = [
   'Conserva las cifras del usuario. Si pide un cálculo, verifica la operación y expresa el resultado con su unidad. Identifica las hipótesis como tales y evita inventar datos.',
 ].join(' ');
 
-export function getConfig(env = process.env) {
+// Configuración: el entorno manda; luego el .env de esta carpeta; y si aquí no hay key, el .env de glm-excel
+// en la carpeta de al lado, así los dos complementos usan la misma key sin copiarla. Del .env de Excel solo se
+// toman el proveedor y su puerto. La key nunca sale del servidor ni se escribe en la bitácora.
+export function leerEnv(archivo) {
+  const out = {};
+  if (!existsSync(archivo)) return out;
+  for (const linea of readFileSync(archivo, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const m = /^\s*([\w.]+)\s*=\s*(.*?)\s*$/.exec(linea);
+    if (m && !linea.trim().startsWith('#')) out[m[1]] = m[2].replace(/^(["'])(.*)\1$/, '$2');
+  }
+  return out;
+}
+export function cargarEntorno({ raiz = ROOT, entorno = process.env } = {}) {
+  const propio = leerEnv(join(raiz, '.env'));
+  const deExcel = leerEnv(join(raiz, '..', 'glm-excel', '.env'));
+  const base = {};
+  if (deExcel.PORT) base.EXCEL_PORT = deExcel.PORT;
+  let fuente = propio.LLM_API_KEY || entorno.LLM_API_KEY ? 'propio' : '';
+  if (!fuente && deExcel.LLM_API_KEY) {
+    // Mismos valores por defecto que GLM para Excel cuando su .env no fija la URL o el modelo.
+    const url = deExcel.LLM_BASE_URL || 'https://api.z.ai/api/paas/v4';
+    let zai = false; try { zai = /(^|\.)z\.ai$|bigmodel\.cn$/.test(new URL(url).host); } catch { /* URL inválida */ }
+    Object.assign(base, { LLM_BASE_URL: url, LLM_API_KEY: deExcel.LLM_API_KEY, LLM_MODEL: deExcel.LLM_MODEL || (zai ? 'glm-5.4' : '') });
+    fuente = 'glm-excel';
+  }
+  const env = { ...base, ...propio, ...entorno };
+  Object.defineProperty(env, 'fuenteKey', { value: fuente, enumerable: false });
+  return env;
+}
+
+export function getConfig(env = cargarEntorno()) {
   return {
     baseUrl: String(env.LLM_BASE_URL || '').replace(/\/+$/, ''), model: env.LLM_MODEL || '', apiKey: env.LLM_API_KEY || '',
     logsDir: env.LOGS_DIR ? resolve(env.LOGS_DIR) : process.env.NODE_TEST_CONTEXT ? '' : join(ROOT, 'logs'),
     logNivel: env.LOG_NIVEL || 'info',
+    excelPuerto: Number(env.EXCEL_PORT) || 3000,
+    fuenteKey: env.fuenteKey || '',
   };
 }
 const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { return ''; } };
@@ -35,7 +67,7 @@ const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { ret
 export const LIBRO_PPT = 'Presentación de PowerPoint';
 const RECIBIDO = 'El paquete quedó en GLM para PowerPoint para revisión. No se insertó nada: la persona elige las cifras y genera el borrador.';
 let certsExcel;
-export function pedirExcel(ruta, { method = 'GET', body, signal } = {}) {
+export function pedirExcel(ruta, { method = 'GET', body, signal, puerto = 3000 } = {}) {
   if (certsExcel === undefined) {
     const dir = join(homedir(), '.office-addin-dev-certs');
     certsExcel = ['ca.crt', 'localhost.crt'].map(f => join(dir, f)).filter(f => existsSync(f)).map(f => readFileSync(f));
@@ -43,7 +75,7 @@ export function pedirExcel(ruta, { method = 'GET', body, signal } = {}) {
   const datos = body === undefined ? undefined : JSON.stringify(body);
   return new Promise((resolve, reject) => {
     const req = https.request({
-      host: 'localhost', port: 3000, path: ruta, method, signal, timeout: 40000, ca: certsExcel.length ? certsExcel : undefined,
+      host: 'localhost', port: puerto, path: ruta, method, signal, timeout: 40000, ca: certsExcel.length ? certsExcel : undefined,
       headers: datos ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(datos) } : {},
     }, res => {
       let texto = '';
@@ -137,7 +169,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     }
   }
 
-  const excel = cfg.excel || pedirExcel;
+  const excel = cfg.excel || ((ruta, o = {}) => pedirExcel(ruta, { ...o, puerto: cfg.excelPuerto || 3000 }));
   // Revisa el pedido que llegó del relevo: solo pasa un paquete válido; lo demás se responde aquí mismo.
   async function pedidoDeExcel(id, p) {
     const responder = resultado => excel('/api/paneles/' + id + '/respuesta', { method: 'POST', body: { pedido: p.id, resultado } }).catch(() => {});
@@ -274,7 +306,11 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const cfg = getConfig();
-  if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) { console.error('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env.'); process.exit(1); }
+  if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) {
+    console.error('Falta la configuración del proveedor. Si ya usas GLM para Excel en la carpeta de al lado (../glm-excel), su .env basta.\n' +
+      'Si no, copia .env.example como .env y completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY.');
+    process.exit(1);
+  }
   const dirCerts = join(homedir(), '.office-addin-dev-certs');
   if (!existsSync(join(dirCerts, 'localhost.key'))) { console.error('Faltan los certificados HTTPS de desarrollo. Ejecuta «npm run certs».'); process.exit(1); }
   const handler = createHandler(cfg);
@@ -288,7 +324,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     .listen(PUERTO, 'localhost', () => {
       console.log(`GLM para PowerPoint v${VERSION} listo en ${ORIGEN}`);
       console.log(`Proveedor: ${proveedor(cfg)} · modelo: ${cfg.model}`);
+      if (cfg.fuenteKey === 'glm-excel') console.log('Configuración: la misma de GLM para Excel (../glm-excel/.env).');
+      pedirExcel('/api/paneles', { puerto: cfg.excelPuerto })
+        .then(r => console.log(r.status === 200 ? 'GLM para Excel: conectado. Los paquetes que envíes desde Excel llegan al panel.'
+          : `GLM para Excel respondió con HTTP ${r.status}. Actualízalo a la v0.11 o posterior para enviar paquetes.`))
+        .catch(e => console.log(e.code === 'ECONNREFUSED' ? 'GLM para Excel no está abierto. Cuando lo abras, el panel se conecta solo.'
+          : `No pude conectar con GLM para Excel (${e.code || e.message}). Si es por el certificado, ejecuta «npm run certs».`));
       if (handler.bitacora.dir) console.log(`Logs: ${handler.bitacora.dir} (nivel ${handler.bitacora.nivel}; resumen con «npm run logs»)`);
-      handler.bitacora.escribir({ tipo: 'inicio', puerto: PUERTO, proveedor: proveedor(cfg), modelo: cfg.model, key: true, node: process.version, plataforma: process.platform });
+      handler.bitacora.escribir({ tipo: 'inicio', puerto: PUERTO, proveedor: proveedor(cfg), modelo: cfg.model, key: true, fuente_key: cfg.fuenteKey || undefined, node: process.version, plataforma: process.platform });
     });
 }

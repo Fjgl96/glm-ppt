@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
-  <Id>666f9203-4013-4c2e-be8f-276d33914134</Id><Version>0.1.0.0</Version><ProviderName>GLM</ProviderName><DefaultLocale>es-PE</DefaultLocale>
+  <Id>666f9203-4013-4c2e-be8f-276d33914134</Id><Version>0.4.0.0</Version><ProviderName>GLM</ProviderName><DefaultLocale>es-PE</DefaultLocale>
   <DisplayName DefaultValue="GLM para PowerPoint"/><Description DefaultValue="Prepara e inserta diapositivas editables."/>
   <Hosts><Host Name="Presentation"/></Hosts><Requirements><Sets><Set Name="PowerPointApi" MinVersion="1.4"/></Sets></Requirements>
   <DefaultSettings><SourceLocation DefaultValue="https://localhost:3011/"/></DefaultSettings><Permissions>ReadWriteDocument</Permissions>
