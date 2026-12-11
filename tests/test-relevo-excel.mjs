@@ -148,3 +148,31 @@ test('el panel carga el paquete de Excel para revisión y no inserta nada', asyn
   await panel.el('generate').onclick();
   assert.equal(enviadoAlModelo.paquete, null);
 });
+
+test('una sola configuración: sin key propia usa la de glm-excel de la carpeta de al lado', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { cargarEntorno } = await import('../server.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'glm-config-'));
+  const ppt = join(dir, 'glm-ppt'), xl = join(dir, 'glm-excel');
+  mkdirSync(ppt); mkdirSync(xl);
+  writeFileSync(join(xl, '.env'), '﻿# comentario\r\nLLM_API_KEY="clave-excel"\r\nPORT=3005\r\nLLM_MAX_TOKENS=999\r\n');
+  let env = cargarEntorno({ raiz: ppt, entorno: {} });
+  let cfg = getConfig(env);
+  assert.equal(cfg.apiKey, 'clave-excel');
+  assert.equal(cfg.baseUrl, 'https://api.z.ai/api/paas/v4');
+  assert.equal(cfg.model, 'glm-5.4');
+  assert.equal(cfg.excelPuerto, 3005);
+  assert.equal(cfg.fuenteKey, 'glm-excel');
+  assert.equal(env.LLM_MAX_TOKENS, undefined, 'de Excel solo se toman el proveedor y su puerto');
+
+  writeFileSync(join(ppt, '.env'), 'LLM_BASE_URL=https://otro.test/v1\nLLM_MODEL=propio\nLLM_API_KEY=clave-ppt\n');
+  cfg = getConfig(cargarEntorno({ raiz: ppt, entorno: {} }));
+  assert.deepEqual([cfg.apiKey, cfg.model, cfg.baseUrl, cfg.fuenteKey], ['clave-ppt', 'propio', 'https://otro.test/v1', 'propio']);
+  cfg = getConfig(cargarEntorno({ raiz: ppt, entorno: { LLM_MODEL: 'del-entorno' } }));
+  assert.equal(cfg.model, 'del-entorno');
+  const solo = join(mkdtempSync(join(tmpdir(), 'glm-solo-')), 'glm-ppt');
+  mkdirSync(solo);
+  assert.equal(getConfig(cargarEntorno({ raiz: solo, entorno: {} })).apiKey, '');
+});

@@ -18,7 +18,7 @@ Todo se escribe en español. La persona usa Windows con PowerShell.
 | Comando | Para qué |
 |---|---|
 | `npm test` | Pruebas sin PowerPoint ni modelo. **Deben pasar siempre.** |
-| `npm start` | Servidor real (necesita `.env` y `npm run certs`). |
+| `npm start` | Servidor real (necesita `npm run certs` y una key: el `.env` propio o, si no hay, el de `../glm-excel`). |
 | `npm run sideload` | Carga el complemento en PowerPoint de escritorio. |
 | `npm run prueba-integral` | Revisa los dos servidores reales y hace una llamada real al modelo. Opciones: `-- --sin-modelo`, `-- --solo ppt`, `-- --guardar`. |
 | `npm run logs` | Resumen de los logs de los dos complementos. Opciones: `-- --dias 7`, `-- --json`, `-- --guardar`. |
@@ -28,7 +28,7 @@ Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que
 
 | tipo | origen | Campos |
 |---|---|---|
-| `inicio` | servidor | puerto, proveedor, modelo, node |
+| `inicio` | servidor | puerto, proveedor, modelo, node, fuente_key (`propio` o `glm-excel`, nunca la key) |
 | `llamada_modelo` | servidor | modelo, ms, status, ok, tokens, caracteres_pedido, puntos, error |
 | `bloqueado` | servidor | ruta y origen del pedido rechazado (`de_prueba` si lo provocó la prueba integral) |
 | `panel_abierto` | panel | host, plataforma, version_office, powerpoint_api_1_4 |

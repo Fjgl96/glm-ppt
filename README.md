@@ -2,16 +2,16 @@
 Complemento local para generar un borrador, editar su título y puntos e insertarlo como diapositiva editable. Solo la instrucción escrita en el panel se envía al proveedor.
 
 ## Inicio en Windows
-Con Node.js 20.6 o posterior y PowerPoint de escritorio con PowerPointApi 1.4, abre PowerShell en esta carpeta y ejecuta:
+Con Node.js 20.6 o posterior y PowerPoint de escritorio con PowerPointApi 1.4, la forma corta es hacer doble clic en `Abrir-GLM-PowerPoint.cmd`: arranca el servidor si no está corriendo y carga el complemento en PowerPoint. La primera vez ejecuta antes `npm run certs` en PowerShell, en esta carpeta.
+
+Una sola configuración: si `glm-excel` está en la carpeta de al lado y ya tiene su `.env`, el servidor usa esa misma key, URL y modelo, y no hace falta otro `.env`. Si quieres una configuración distinta para PowerPoint, crea la tuya:
 
 ```powershell
 Copy-Item .env.example .env
 notepad .env
-npm run certs
-npm start
 ```
 
-Completa el modelo, la URL base y la clave de tu proveedor en el archivo de configuración antes de iniciar. En otra terminal de esta carpeta ejecuta `npm run sideload` para cargar el complemento en PowerPoint. El servidor utiliza HTTPS local en el puerto 3011. Puedes mover la carpeta completa a otro proyecto.
+Lo que pongas en el `.env` propio (o en las variables de entorno) manda sobre lo de `glm-excel`. Al arrancar, el servidor dice de dónde tomó la configuración y si el servidor de Excel (puerto 3000, o el `PORT` del `.env` de `glm-excel`) está abierto. A mano: `npm start` en una terminal y `npm run sideload` en otra. El servidor utiliza HTTPS local en el puerto 3011.
 
 ## Pruebas y logs
 - `npm test`: pruebas del servidor y del panel, sin PowerPoint ni modelo.
