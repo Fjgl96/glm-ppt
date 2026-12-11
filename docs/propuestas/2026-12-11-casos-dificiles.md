@@ -42,3 +42,12 @@ vuelve a medir solo ese caso.
 | presentacion | 1 de 12 | el servidor rechaza 11 de 12 borradores tras el reintento |
 
 En presentación, los tokens son casi idénticos entre repeticiones (unos 4 950 por llamada). Eso apunta a que la respuesta se corta en el límite de salida por omisión del proveedor antes de cerrar el JSON de cinco secciones. Se corrige en esta misma rama: `max_tokens` explícito para ese modo, registro de `finish_reason` en la bitácora y un mensaje claro cuando la respuesta se corta. El evaluador acepta las constantes de fórmula 100, 1000 y 1 000 000.
+
+## Primera corrección (11 de diciembre de 2026, GLM-5.4, `2390922`)
+
+12 corridas de presentación, 134 771 tokens: **7 de 12** (antes 1 de 12).
+
+- 4 corridas se cortaron dos veces aun con 8192 tokens de salida: el razonamiento del modelo consume parte del límite. Ahora el error lo dice claro.
+- 1 falla real del modelo: en `ma-concentracion`, la sección de riesgos no cita `cliente_top` ni `conversion`.
+
+Segunda corrección en esta misma rama: si la respuesta se corta, el reintento pide el doble de salida (16 384), y el límite se puede cambiar con `LLM_MAX_SALIDA` para proveedores que aceptan menos o más.

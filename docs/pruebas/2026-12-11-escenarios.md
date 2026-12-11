@@ -274,3 +274,35 @@ Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-11-esc
 | tipo-cambio-riesgo | 2 | 2 | 3449 | 485 | OK |
 | tipo-cambio-riesgo | 3 | 2 | 3813 | 472 | OK |
 
+## Corrida 2026-12-11T22:59:47.771Z
+
+Modelo: glm-5.4. Commit: 23909225417628e09c9bbae0e7a8c9f3fed92399. Expectativas SHA256: fe8014a58ae6fe017a2d9bab148d1db62c4312dc2224b9f3be0f6cbf2b59a3dc.
+Repeticiones previstas: 3; completadas 12/12. Tokens: 134771/900000. Éxito global: 58.3 %.
+Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-11-escenarios-2026-12-11T22-59-47-771Z.json](2026-12-11-escenarios-2026-12-11T22-59-47-771Z.json).
+
+| Categoría | Corridas | Éxito |
+|---|---:|---:|
+| presentacion | 12/12 | 58.3 % |
+
+| Caso | Corridas | Éxito |
+|---|---:|---:|
+| estados-caja | 3/3 | 66.7 % |
+| estados-sin-paquete | 3/3 | 100.0 % |
+| ma-concentracion | 3/3 | 33.3 % |
+| ma-valoracion | 3/3 | 33.3 % |
+
+| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
+|---|---:|---:|---:|---:|---|
+| estados-caja | 1 | 1 | 65255 | 8628 | OK |
+| estados-caja | 2 | 2 | 137741 | 18102 | Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida. |
+| estados-caja | 3 | 1 | 54828 | 7461 | OK |
+| estados-sin-paquete | 1 | 1 | 45992 | 5840 | OK |
+| estados-sin-paquete | 2 | 2 | 101427 | 13385 | OK |
+| estados-sin-paquete | 3 | 1 | 50921 | 6212 | OK |
+| ma-concentracion | 1 | 1 | 54981 | 7789 | OK |
+| ma-concentracion | 2 | 2 | 131075 | 18068 | Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida. |
+| ma-concentracion | 3 | 1 | 35657 | 4713 | La sección riesgos no cita cliente_top ni conversion; cita equity, deuda_neta, ebitda_norm |
+| ma-valoracion | 1 | 2 | 133764 | 18062 | Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida. |
+| ma-valoracion | 2 | 1 | 63242 | 8449 | OK |
+| ma-valoracion | 3 | 2 | 135562 | 18062 | Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida. |
+

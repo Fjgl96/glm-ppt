@@ -131,7 +131,9 @@ test('el modo presentación pide espacio de salida explícito y avisa cuando la 
   assert.equal(res.status, 502);
   assert.match((await res.json()).error, /se cortó por largo/);
   assert.equal(cuerpos.length, 2);
-  assert.ok(cuerpos.every(c => c.max_tokens === 8192));
+  assert.deepEqual(cuerpos.map(c => c.max_tokens), [8192, 16384]);
+  assert.equal(getConfig({ LLM_MAX_SALIDA: '12000' }).salidaPresentacion, 12000);
+  assert.equal(getConfig({ LLM_MAX_SALIDA: 'abc' }).salidaPresentacion, 8192);
 
   let n = 0;
   const recupera = createHandler(CFG, async () => (++n === 1 ? cortada() : proveedor(plan('estados'))));

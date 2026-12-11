@@ -51,6 +51,7 @@ export function cargarEntorno({ raiz = ROOT, entorno = process.env } = {}) {
 }
 
 // Límite de salida para el modo presentación: holgado para cinco secciones y aceptado por los proveedores comunes.
+// Se puede cambiar con LLM_MAX_SALIDA. Si la respuesta se corta, el reintento pide el doble.
 export const SALIDA_PRESENTACION = 8192;
 
 export function getConfig(env = cargarEntorno()) {
@@ -60,6 +61,7 @@ export function getConfig(env = cargarEntorno()) {
     logNivel: env.LOG_NIVEL || 'info',
     excelPuerto: Number(env.EXCEL_PORT) || 3000,
     fuenteKey: env.fuenteKey || '',
+    salidaPresentacion: Math.min(Math.max(Math.trunc(Number(env.LLM_MAX_SALIDA)) || SALIDA_PRESENTACION, 1024), 65536),
   };
 }
 const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { return ''; } };
@@ -144,24 +146,25 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     catch (error) { return json(res, 400, { error: error.message }); }
     if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el Asistente GLM.' });
     let cortadas = 0;
+    let limite = cfg.salidaPresentacion || SALIDA_PRESENTACION;
     for (let intento = 1; intento <= 2; intento++) {
       const t0 = Date.now();
       let status = 0, usage, validar = false, fin;
       try {
         // Las cinco secciones en JSON no caben en el límite de salida por omisión de algunos proveedores,
         // sobre todo con modelos que razonan antes de responder: se pide espacio explícito.
-        const response = await pedirModelo(mensajesPresentacion(solicitud, intento === 2), { max_tokens: SALIDA_PRESENTACION });
+        const response = await pedirModelo(mensajesPresentacion(solicitud, intento === 2), { max_tokens: limite });
         status = response.status;
         if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
         validar = true;
         const j = await response.json();
         usage = j.usage;
         fin = j.choices?.[0]?.finish_reason;
-        if (fin === 'length') { cortadas++; throw Error('Respuesta cortada por el límite de salida'); }
+        if (fin === 'length') { cortadas++; limite = Math.min(limite * 2, 65536); throw Error('Respuesta cortada por el límite de salida'); }
         const draft = leerPresentacion(j.choices?.[0]?.message?.content, solicitud);
         bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento,
           tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
-          modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length, fin });
+          modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length, fin, max_tokens: limite });
         return json(res, 200, draft);
       } catch (error) {
         const reintenta = validar && intento === 1;
