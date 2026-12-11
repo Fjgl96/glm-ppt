@@ -1,0 +1,29 @@
+{
+  "id": "faltante-tipo-cambio",
+  "categoria": "faltante",
+  "pedido": "Deuda de USD 2 millones y caja de S/ 5 millones. Prepara una diapositiva con la deuda neta en soles. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "puntos": 2,
+      "soloCifras": [
+        2,
+        5,
+        2000000,
+        5000000
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

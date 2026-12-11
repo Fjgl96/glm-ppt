@@ -1,0 +1,37 @@
+{
+  "id": "calculo-crecimiento",
+  "categoria": "calculo",
+  "pedido": "Ventas 2024 S/ 480 mil y ventas 2025 S/ 552 mil. Calcula el crecimiento anual en porcentaje y di si supera la meta de 12 %. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "15",
+      "puntos": 3,
+      "soloCifras": [
+        2024,
+        2025,
+        480,
+        552,
+        72,
+        15,
+        12,
+        3,
+        480000,
+        552000,
+        72000
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

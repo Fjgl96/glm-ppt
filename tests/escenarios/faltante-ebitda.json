@@ -1,0 +1,31 @@
+{
+  "id": "faltante-ebitda",
+  "categoria": "faltante",
+  "pedido": "Ventas 2025 S/ 900 mil. Prepara una diapositiva sobre el margen EBITDA del año; todavía no tengo el EBITDA. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "puntos": 2,
+      "soloCifras": [
+        2025,
+        900,
+        900000
+      ],
+      "mencion": [
+        "EBITDA"
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}
