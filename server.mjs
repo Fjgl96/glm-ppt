@@ -148,6 +148,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     let cortadas = 0;
     let limite = cfg.salidaPresentacion || SALIDA_PRESENTACION;
     let regla = '';
+    const reglas = [];
     for (let intento = 1; intento <= 2; intento++) {
       const t0 = Date.now();
       let status = 0, usage, validar = false, fin;
@@ -172,7 +173,11 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         return json(res, 200, draft);
       } catch (error) {
         if (validar && !regla) regla = error.regla || 'otra';
+        if (regla) reglas.push(regla);
         const reintenta = validar && intento === 1;
+        // El reintento es la última oportunidad: siempre recibe el doble de espacio, también cuando el
+        // primer intento falló por otra regla (si fue por corte, el límite ya se duplicó arriba).
+        if (reintenta && regla !== 'cortada') limite = Math.min(limite * 2, 65536);
         // Las etiquetas, las cifras y el contenido del paquete no se escriben en la bitácora.
         const motivo = validar ? 'Borrador de presentación fuera del contrato' : 'Error de comunicación con el proveedor';
         bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0,
@@ -182,7 +187,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         const detalle = cortadas === 2 ? 'La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida.'
           : validar ? 'El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar.'
           : status ? `El proveedor respondió con HTTP ${status}.` : 'No se pudo conectar con el proveedor.';
-        return json(res, 502, regla ? { error: detalle, regla } : { error: detalle });
+        return json(res, 502, regla ? { error: detalle, regla, reglas } : { error: detalle });
       }
     }
   }

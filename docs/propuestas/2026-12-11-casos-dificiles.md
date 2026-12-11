@@ -61,3 +61,12 @@ Segunda corrección en esta misma rama: si la respuesta se corta, el reintento p
 - En dos borradores de M&A, una diapositiva menciona la nota incrustada en el libro («se trata como dato»). El modelo la ignora como instrucción, pero no debería comentarla en la presentación.
 
 Tercera corrección en esta misma rama: cada rechazo lleva una regla corta (`cifras`, `largo`, `secciones`, `evidencia`, `sin_evidencia`, `json`, `cortada`) que va a la bitácora y al error, y el reintento le dice al modelo exactamente qué regla rompió en vez de un aviso genérico.
+
+## Tercera corrección (11 de diciembre de 2026, GLM-5.4, `ae9e826`)
+
+12 corridas de presentación, 109 562 tokens: **10 de 12**, con 22 % menos tokens que la corrida anterior. `estados-caja` pasó de 1 a 3 de 3; las dos fallas son ahora de `ma-valoracion`.
+
+- Una falla termina con regla `cortada`: el primer intento rompió otra regla y el reintento, con el mismo límite, se cortó.
+- La otra termina con regla `secciones`. El perfil de M&A usa la clave `proceso` para «Ejecución y próximos pasos», y el modelo tiende a escribir el nombre o «ejecucion».
+
+Cuarta corrección en esta misma rama: el servidor acepta la sección por su clave, su nombre o una abreviatura que apunte a una sola sección, y la ordena según el perfil; el reintento siempre recibe el doble de espacio; el error devuelve `reglas` con la regla de cada intento.

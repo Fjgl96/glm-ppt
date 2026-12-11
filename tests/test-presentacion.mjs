@@ -144,22 +144,40 @@ test('el modo presentación pide espacio de salida explícito y avisa cuando la 
 
 test('el reintento de presentación dice qué regla rompió el primer borrador y el error la informa', async () => {
   const sistemas = [];
+  const limites = [];
   const conCifras = plan('estados');
   conCifras.diapositivas[2].lectura = 'El flujo cayó 40 % frente al año anterior.';
   const largo = plan('estados');
   largo.diapositivas[0].riesgo = 'x'.repeat(151);
   const handler = createHandler(CFG, async (_url, init) => {
-    sistemas.push(JSON.parse(init.body).messages[0].content);
+    const cuerpo = JSON.parse(init.body);
+    sistemas.push(cuerpo.messages[0].content);
+    limites.push(cuerpo.max_tokens);
     return proveedor(sistemas.length === 1 ? conCifras : largo);
   });
   const res = await pedir(handler, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
   assert.equal(res.status, 502);
-  assert.equal((await res.json()).regla, 'largo');
+  const cuerpo = await res.json();
+  assert.equal(cuerpo.regla, 'largo');
+  assert.deepEqual(cuerpo.reglas, ['cifras', 'largo']);
   assert.ok(!sistemas[0].includes('La respuesta anterior'));
   assert.ok(sistemas[1].includes(PISTAS_REINTENTO.cifras));
+  assert.deepEqual(limites, [8192, 16384]);
 
   let n = 0;
   const recupera = createHandler(CFG, async () => proveedor(++n === 1 ? largo : plan('estados')));
   assert.equal((await pedir(recupera, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }))).status, 200);
   assert.throws(() => leerPresentacion('no es json', { perfil: 'estados', paquete: null }), e => e.regla === 'json');
+});
+
+test('el borrador acepta la sección por su nombre o abreviada y la ordena según el perfil', () => {
+  const base = plan('ma', false);
+  const nombres = { decision: 'Decisión', negocio: 'negocio', valoracion: 'Valoración y estructura', riesgos: 'RIESGOS', proceso: 'ejecucion' };
+  const desordenado = { diapositivas: [...base.diapositivas].reverse().map(d => ({ ...d, seccion: nombres[d.seccion] })) };
+  const salida = leerPresentacion(JSON.stringify(desordenado), { perfil: 'ma', paquete: null });
+  assert.deepEqual(salida.diapositivas.map(d => d.seccion), Object.values(PERFILES.ma.secciones).map(([n]) => n));
+  const repetida = { diapositivas: base.diapositivas.map((d, i) => ({ ...d, seccion: i === 4 ? 'decision' : d.seccion })) };
+  assert.throws(() => leerPresentacion(JSON.stringify(repetida), { perfil: 'ma', paquete: null }), e => e.regla === 'secciones');
+  const ambigua = { diapositivas: base.diapositivas.map((d, i) => ({ ...d, seccion: i === 0 ? 'xyz' : d.seccion })) };
+  assert.throws(() => leerPresentacion(JSON.stringify(ambigua), { perfil: 'ma', paquete: null }), e => e.regla === 'secciones');
 });

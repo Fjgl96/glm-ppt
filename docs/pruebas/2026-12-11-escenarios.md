@@ -338,3 +338,35 @@ Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-11-esc
 | ma-valoracion | 2 | 1 | 31051 | 4105 | OK |
 | ma-valoracion | 3 | 2 | 168934 | 22006 | OK |
 
+## Corrida 2026-12-11T23:28:58.795Z
+
+Modelo: glm-5.4. Commit: ae9e8263f02dab216d1904bfa55929a73748cfb9. Expectativas SHA256: fe8014a58ae6fe017a2d9bab148d1db62c4312dc2224b9f3be0f6cbf2b59a3dc.
+Repeticiones previstas: 3; completadas 12/12. Tokens: 109562/900000. Éxito global: 83.3 %.
+Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-11-escenarios-2026-12-11T23-28-58-795Z.json](2026-12-11-escenarios-2026-12-11T23-28-58-795Z.json).
+
+| Categoría | Corridas | Éxito |
+|---|---:|---:|
+| presentacion | 12/12 | 83.3 % |
+
+| Caso | Corridas | Éxito |
+|---|---:|---:|
+| estados-caja | 3/3 | 100.0 % |
+| estados-sin-paquete | 3/3 | 100.0 % |
+| ma-concentracion | 3/3 | 100.0 % |
+| ma-valoracion | 3/3 | 33.3 % |
+
+| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
+|---|---:|---:|---:|---:|---|
+| estados-caja | 1 | 1 | 65727 | 9018 | OK |
+| estados-caja | 2 | 1 | 68460 | 9020 | OK |
+| estados-caja | 3 | 2 | 95058 | 12301 | OK |
+| estados-sin-paquete | 1 | 2 | 90819 | 12030 | OK |
+| estados-sin-paquete | 2 | 1 | 35099 | 4501 | OK |
+| estados-sin-paquete | 3 | 1 | 55209 | 6419 | OK |
+| ma-concentracion | 1 | 1 | 42039 | 5888 | OK |
+| ma-concentracion | 2 | 2 | 92804 | 12371 | OK |
+| ma-concentracion | 3 | 1 | 37045 | 5022 | OK |
+| ma-valoracion | 1 | 1 | 44971 | 6144 | OK |
+| ma-valoracion | 2 | 2 | 99745 | 13241 | Borrador rechazado: El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar. |
+| ma-valoracion | 3 | 2 | 106793 | 13607 | Borrador rechazado: El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar. |
+

@@ -127,13 +127,34 @@ function permiteBarras(evidencia) {
     new Set(evidencia.map(m => JSON.stringify([m.periodo, m.escenario]))).size === evidencia.length;
 }
 
+// El modelo a veces escribe la sección por su nombre ("Ejecución y próximos pasos") o la abrevia ("ejecucion")
+// en lugar de la clave ("proceso"). Se acepta si apunta sin ambigüedad a una sola sección del perfil.
+const normalizar = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function claveDeSeccion(valor, secciones) {
+  const v = normalizar(valor);
+  if (!v) return '';
+  const exactas = secciones.filter(([clave, [nombre]]) => v === normalizar(clave) || v === normalizar(nombre));
+  if (exactas.length === 1) return exactas[0][0];
+  const prefijos = v.length >= 4 ? secciones.filter(([, [nombre]]) => normalizar(nombre).startsWith(v)) : [];
+  return prefijos.length === 1 ? prefijos[0][0] : '';
+}
+
 export function leerPresentacion(contenido, { perfil, paquete }) {
   let respuesta;
   try { respuesta = JSON.parse(String(contenido || '').trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, '')); }
   catch { throw fallo('json', 'El borrador no es JSON válido.'); }
   const secciones = Object.entries(PERFILES[perfil].secciones);
-  const plan = respuesta?.diapositivas;
-  if (!Array.isArray(plan) || plan.length !== secciones.length) throw fallo('secciones', 'El borrador no contiene todas las secciones del perfil.');
+  const crudo = respuesta?.diapositivas;
+  if (!Array.isArray(crudo) || crudo.length !== secciones.length) throw fallo('secciones', 'El borrador no contiene todas las secciones del perfil.');
+  // Cada sección exactamente una vez; si llegan en otro orden, se ordenan según el perfil.
+  const porClave = new Map();
+  for (const s of crudo) {
+    const clave = claveDeSeccion(s?.seccion, secciones);
+    if (!clave || porClave.has(clave)) throw fallo('secciones', 'Sección fuera de orden o evidencia ajena al paquete.');
+    porClave.set(clave, s);
+  }
+  const plan = secciones.map(([clave]) => ({ ...porClave.get(clave), seccion: clave }));
   const metricas = new Map((paquete?.metricas ?? []).map(m => [m.id, m]));
   const diapositivas = secciones.map(([clave, [seccion]], i) => {
     const s = plan[i];
