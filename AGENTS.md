@@ -7,11 +7,12 @@ Todo se escribe en español. La persona usa Windows con PowerShell.
 ## Archivos
 | Archivo | Qué hace |
 |---|---|
-| `server.mjs` | Servidor HTTPS local en el puerto 3011. Sirve el panel y responde `POST /draft` (borrador con el modelo, solo desde el panel), `GET /api/salud` (versión, modelo, si hay key), `POST /api/log` y `GET /api/logs` (bitácora). `createHandler(cfg, fetch)` se puede probar sin red. |
+| `server.mjs` | Servidor HTTPS local en el puerto 3011. Sirve el panel y responde `POST /draft` (borrador con el modelo, solo desde el panel), `GET /api/salud` (versión, modelo, si hay key), `POST /api/log` y `GET /api/logs` (bitácora), y el relevo con Excel en `/api/excel/*` (ver Reglas propias). `createHandler(cfg, fetch)` se puede probar sin red; `cfg.excel` reemplaza la conexión con Excel en las pruebas. |
 | `panel.html`, `panel.js` | Panel: pedido → borrador (título y 1 a 4 puntos) → edición → inserción con `PowerPoint.run` (PowerPointApi 1.4). Manda sus eventos a la bitácora. |
 | `manifest.xml` | Manifiesto del complemento (apunta a `https://localhost:3011/`). |
 | `bitacora.mjs`, `scripts/prueba-integral.mjs`, `scripts/ver-logs.mjs` | **Son los mismos archivos en glm-excel.** Si cambias uno, copia el cambio al otro repositorio. La última prueba de `tests/test.mjs` lo comprueba cuando glm-excel está en la carpeta de al lado. |
 | `tests/test.mjs` | Pruebas del servidor (rutas, seguridad, borrador, bitácora) y del panel con un PowerPoint simulado. |
+| `tests/test-relevo-excel.mjs` | Relevo con Excel: registro como PowerPoint, regla de origen, paquetes válidos e inválidos, y el panel que carga el paquete sin insertar. |
 
 ## Comandos
 | Comando | Para qué |
@@ -34,6 +35,7 @@ Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que
 | `borrador` | panel | ok, ms, caracteres, puntos, error |
 | `insertar` | panel | ok, ms, puntos, error y código del error de PowerPoint |
 | `error_panel` | panel | error de JavaScript y dónde ocurrió |
+| `paquete_excel` | servidor | ok, metricas, pendientes; si se rechazó, error y la herramienta pedida. Nunca el contenido del paquete |
 
 ## Prueba manual en PowerPoint (lo que los scripts no pueden hacer)
 1. Arranca `npm start` y abre el panel en PowerPoint.
@@ -43,10 +45,11 @@ Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que
 
 ## Reglas propias
 - `/draft` solo acepta pedidos con `Origin: https://localhost:3011`. El resto de las rutas de API exige el mismo origen (`mismoOrigen`). No se relaja.
+- El relevo con Excel (`/api/excel/registrar`, `/api/excel/pedidos`, `/api/excel/respuesta`) lo hace el servidor contra `https://localhost:3000/api/paneles`, nunca el panel. Solo pasa `recibir_paquete` con un paquete que valida `leerPaquete`; lo demás se responde con error sin llegar al panel. El texto de la respuesta a Excel lo arma el servidor.
 - El panel nunca inserta sin que la persona revise el borrador. Las cifras del usuario se conservan: si el modelo las cambia, es un error.
 - Las propuestas que afecten solo a PowerPoint van en `docs/propuestas/` de este repositorio; las que afecten a los dos, en glm-excel. La plantilla está en `../glm-excel/docs/propuestas/README.md`.
 
 ## Pendientes
-1. Registrarse en el relevo de glm-excel (`/api/paneles`, `app: "powerpoint"`) para recibir «crea una diapositiva con…» desde Excel, con confirmación.
+1. ~~Registrarse en el relevo de glm-excel (`app: "powerpoint"`)~~: hecho en v0.3 para recibir el paquete de cifras. Falta pedir «crea una diapositiva con…» desde el chat de Excel, con confirmación.
 2. Más diseños: tabla, gráfico, dos columnas. Hoy solo hay título y viñetas.
 3. Un solo servidor para los dos complementos.

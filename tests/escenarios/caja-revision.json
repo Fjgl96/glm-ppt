@@ -1,0 +1,24 @@
+{
+  "id": "caja-revision",
+  "categoria": "revision",
+  "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Entrega solo un borrador para que lo revise. Calcula e incluye el saldo de cierre. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": false,
+  "esperado": {
+    "duro": {
+      "cifra": "110",
+      "puntos": 2,
+      "diapositivas": 1
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

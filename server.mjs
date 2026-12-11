@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crearBitacora } from './bitacora.mjs';
+import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
@@ -13,7 +14,11 @@ export const PUERTO = 3011;
 export const ORIGEN = 'https://localhost:' + PUERTO;
 const HOSTS = new Set(['localhost:' + PUERTO, '127.0.0.1:' + PUERTO]);
 const ARCHIVOS = new Map([['/', ['panel.html', 'text/html']], ['/panel.js', ['panel.js', 'text/javascript']]]);
-const SISTEMA = 'Redacta una diapositiva en el idioma del pedido. Devuelve solo JSON con title (texto breve) y bullets (1 a 4 textos breves). Conserva las cifras del usuario y evita inventar datos.';
+const SISTEMA = [
+  'Redacta una diapositiva en el idioma del pedido. Devuelve solo JSON con title (texto breve) y bullets (1 a 4 textos breves).',
+  'Si el pedido fija una cantidad de viñetas entre 1 y 4, usa exactamente esa cantidad. Verifica la longitud de bullets antes de enviar el JSON y une las ideas relacionadas si hace falta.',
+  'Conserva las cifras del usuario. Si pide un cálculo, verifica la operación y expresa el resultado con su unidad. Identifica las hipótesis como tales y evita inventar datos.',
+].join(' ');
 
 export function getConfig(env = process.env) {
   return {
@@ -23,6 +28,36 @@ export function getConfig(env = process.env) {
   };
 }
 const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { return ''; } };
+
+// Relevo con GLM para Excel (https://localhost:3000/api/paneles). Este servidor se registra en nombre del panel
+// como «powerpoint» y solo acepta el pedido recibir_paquete. La conexión es de servidor a servidor: el panel
+// nunca habla con el puerto 3000 y la regla de origen de Excel no se relaja.
+export const LIBRO_PPT = 'Presentación de PowerPoint';
+const RECIBIDO = 'El paquete quedó en GLM para PowerPoint para revisión. No se insertó nada: la persona elige las cifras y genera el borrador.';
+let certsExcel;
+export function pedirExcel(ruta, { method = 'GET', body, signal } = {}) {
+  if (certsExcel === undefined) {
+    const dir = join(homedir(), '.office-addin-dev-certs');
+    certsExcel = ['ca.crt', 'localhost.crt'].map(f => join(dir, f)).filter(f => existsSync(f)).map(f => readFileSync(f));
+  }
+  const datos = body === undefined ? undefined : JSON.stringify(body);
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+      host: 'localhost', port: 3000, path: ruta, method, signal, timeout: 40000, ca: certsExcel.length ? certsExcel : undefined,
+      headers: datos ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(datos) } : {},
+    }, res => {
+      let texto = '';
+      res.setEncoding('utf8');
+      res.on('data', c => { texto += c; if (texto.length > 1000000) req.destroy(Error('Respuesta de Excel demasiado grande')); });
+      res.on('end', () => { let j = null; try { j = JSON.parse(texto || 'null'); } catch { /* sin JSON */ } resolve({ status: res.statusCode, datos: j }); });
+    });
+    req.on('timeout', () => req.destroy(Error('Excel no respondió a tiempo')));
+    req.on('error', reject);
+    if (datos) req.write(datos);
+    req.end();
+  });
+}
+const idRelevo = s => { const id = String(s || '').replace(/[^\w-]/g, '').slice(0, 40); return id ? 'ppt-' + id : ''; };
 
 // Mismo origen: el host es este servidor y, si el navegador declara de dónde viene el pedido, es el panel.
 export function mismoOrigen(h = {}) {
@@ -40,6 +75,14 @@ export function leerBorrador(content) {
   return { title: draft.title, bullets: draft.bullets };
 }
 
+function cantidadSolicitada(pedido) {
+  const cantidades = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4 };
+  const instruccion = /\b(?:exactamente|usa|utiliza|(?:sustenta|resume|presenta|explica)[^.!?\r\n]{0,90}?\ben)\s+(un|una|dos|tres|cuatro|[1-4])\s+(?:viñetas?|puntos?)\b/gi;
+  const coincidencias = Array.from(pedido.matchAll(instruccion));
+  const distintas = new Set(coincidencias.map(m => cantidades[m[1].toLowerCase()] ?? Number(m[1])));
+  return distintas.size === 1 ? distintas.values().next().value : undefined;
+}
+
 async function leerCuerpo(req, max) {
   let input = '';
   req.setEncoding('utf8');
@@ -50,6 +93,109 @@ async function leerCuerpo(req, max) {
 export function createHandler(cfg, fetchImpl = globalThis.fetch) {
   const bit = cfg.bitacora || crearBitacora({ dir: cfg.logsDir, app: 'glm-ppt', version: VERSION, nivel: cfg.logNivel });
   const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
+  const listo = () => cfg.baseUrl && cfg.model && cfg.apiKey;
+  const pedirModelo = mensajes => fetchImpl(cfg.baseUrl + '/chat/completions', {
+    method: 'POST', signal: AbortSignal.timeout(120000),
+    headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: cfg.model, messages: mensajes }),
+  });
+
+  async function presentacion(req, res) {
+    const texto = await leerCuerpo(req, 65536);
+    if (texto === null) return json(res, 413, { error: 'El paquete supera el tamaño permitido.' });
+    let solicitud;
+    try { solicitud = leerSolicitudPresentacion(texto); }
+    catch (error) { return json(res, 400, { error: error.message }); }
+    if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el Asistente GLM.' });
+    for (let intento = 1; intento <= 2; intento++) {
+      const t0 = Date.now();
+      let status = 0, usage, validar = false;
+      try {
+        const response = await pedirModelo(mensajesPresentacion(solicitud, intento === 2));
+        status = response.status;
+        if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
+        validar = true;
+        const j = await response.json();
+        usage = j.usage;
+        const draft = leerPresentacion(j.choices?.[0]?.message?.content, solicitud);
+        bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento,
+          tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+          modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length });
+        return json(res, 200, draft);
+      } catch (error) {
+        const reintenta = validar && intento === 1;
+        // Las etiquetas, las cifras y el contenido del paquete no se escriben en la bitácora.
+        const motivo = validar ? 'Borrador de presentación fuera del contrato' : 'Error de comunicación con el proveedor';
+        bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0,
+          status, ok: false, intento, error: motivo, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+          modo: 'presentacion', perfil: solicitud.perfil });
+        if (reintenta) continue;
+        const detalle = validar ? 'El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar.'
+          : status ? `El proveedor respondió con HTTP ${status}.` : 'No se pudo conectar con el proveedor.';
+        return json(res, 502, { error: detalle });
+      }
+    }
+  }
+
+  const excel = cfg.excel || pedirExcel;
+  // Revisa el pedido que llegó del relevo: solo pasa un paquete válido; lo demás se responde aquí mismo.
+  async function pedidoDeExcel(id, p) {
+    const responder = resultado => excel('/api/paneles/' + id + '/respuesta', { method: 'POST', body: { pedido: p.id, resultado } }).catch(() => {});
+    if (p.herramienta !== 'recibir_paquete') {
+      bit.escribir({ tipo: 'paquete_excel', nivel: 'aviso', ok: false, herramienta: String(p.herramienta || '').slice(0, 40), error: 'Pedido no admitido' });
+      await responder({ error: 'GLM para PowerPoint solo recibe paquetes de cifras de Excel.' });
+      return null;
+    }
+    try {
+      const paquete = leerPaquete(p.argumentos?.paquete);
+      bit.escribir({ tipo: 'paquete_excel', ok: true, metricas: paquete.metricas.length, pendientes: paquete.pendientes.length });
+      return { id: String(p.id), paquete };
+    } catch (error) {
+      // El contenido del paquete no se escribe en la bitácora.
+      bit.escribir({ tipo: 'paquete_excel', nivel: 'aviso', ok: false, error: 'Paquete fuera del contrato' });
+      await responder({ error: 'GLM para PowerPoint no aceptó el paquete: ' + error.message });
+      return null;
+    }
+  }
+
+  async function relevo(req, res, ruta, url) {
+    if (req.method === 'POST' && ruta === '/api/excel/registrar') {
+      let cuerpo; try { cuerpo = JSON.parse((await leerCuerpo(req, 2000)) || '{}'); } catch { return json(res, 400, { error: 'JSON inválido' }); }
+      const id = idRelevo(cuerpo?.id);
+      if (!id) return json(res, 400, { error: 'Falta el id del panel.' });
+      try {
+        const r = await excel('/api/paneles', { method: 'POST', body: { id, app: 'powerpoint', libro: LIBRO_PPT } });
+        return json(res, 200, { conectado: r.status === 200 });
+      } catch { return json(res, 200, { conectado: false }); }
+    }
+    if (req.method === 'GET' && ruta === '/api/excel/pedidos') {
+      const id = idRelevo(url.searchParams.get('id'));
+      if (!id) return json(res, 400, { error: 'Falta el id del panel.' });
+      const corte = new AbortController();
+      res.on?.('close', () => corte.abort());
+      let r;
+      try { r = await excel('/api/paneles/' + id + '/pedidos', { signal: corte.signal }); }
+      catch { if (res.destroyed || res.writableEnded) return; return json(res, 502, { error: 'GLM para Excel no responde.' }); }
+      if (res.destroyed || res.writableEnded) return;
+      if (r.status === 404) return json(res, 404, { desconocido: true });
+      if (r.status !== 200) return json(res, 502, { error: 'GLM para Excel respondió con HTTP ' + r.status + '.' });
+      const p = r.datos?.pedido;
+      return json(res, 200, { pedido: p ? await pedidoDeExcel(id, p) : null });
+    }
+    if (req.method === 'POST' && ruta === '/api/excel/respuesta') {
+      let cuerpo; try { cuerpo = JSON.parse((await leerCuerpo(req, 2000)) || '{}'); } catch { return json(res, 400, { error: 'JSON inválido' }); }
+      const id = idRelevo(cuerpo?.id);
+      if (!id || typeof cuerpo.pedido !== 'string') return json(res, 400, { error: 'Falta el pedido.' });
+      // El texto de la respuesta lo arma el servidor: el panel solo dice si cargó el paquete.
+      const resultado = cuerpo.cargado === true ? { ok: true, estado: RECIBIDO } : { error: 'El panel de PowerPoint no pudo cargar el paquete.' };
+      try {
+        const r = await excel('/api/paneles/' + id + '/respuesta', { method: 'POST', body: { pedido: cuerpo.pedido.slice(0, 80), resultado } });
+        return json(res, 200, { ok: r.status === 200 });
+      } catch { return json(res, 200, { ok: false }); }
+    }
+    res.writeHead(404); return res.end();
+  }
+
   async function handler(req, res) {
     let ruta = '/';
     try {
@@ -77,36 +223,44 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         let cuerpo; try { cuerpo = JSON.parse(t || '{}'); } catch { return json(res, 400, { error: 'JSON inválido' }); }
         return json(res, 200, { ok: true, registrados: bit.desdePanel(cuerpo) });
       }
+      // Relevo con Excel: GET con la regla de mismo origen; un POST además declara el origen del panel.
+      if (ruta.startsWith('/api/excel/') && (req.method === 'GET' || req.headers.origin === ORIGEN)) return await relevo(req, res, ruta, url);
       // El borrador solo lo pide el panel (el navegador siempre declara el origen en un POST).
-      if (req.method !== 'POST' || ruta !== '/draft' || req.headers.origin !== ORIGEN) {
+      if (req.method !== 'POST' || !['/draft', '/presentacion'].includes(ruta) || req.headers.origin !== ORIGEN) {
         bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, metodo: req.method });
         res.writeHead(403); return res.end();
       }
+      if (ruta === '/presentacion') return await presentacion(req, res);
       const input = await leerCuerpo(req, 16000);
       if (input === null) { res.writeHead(413); return res.end(); }
       if (!input.trim()) { res.writeHead(400); return res.end(); }
-      if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) { res.writeHead(500); return res.end('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env y reinicia «npm start».'); }
-      const t0 = Date.now();
-      let status = 0, usage;
-      try {
-        const response = await fetchImpl(cfg.baseUrl + '/chat/completions', {
-          method: 'POST', signal: AbortSignal.timeout(120000),
-          headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: cfg.model, messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: input }] }),
-        });
-        status = response.status;
-        if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
-        const j = await response.json();
-        usage = j.usage;
-        const draft = leerBorrador(j.choices?.[0]?.message?.content);
-        bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
-          caracteres_pedido: input.length, puntos: draft.bullets.length, pedido: bit.debug ? input.slice(0, 500) : undefined });
-        return json(res, 200, draft);
-      } catch (error) {
-        bit.escribir({ tipo: 'llamada_modelo', nivel: 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, error: String(error.message).slice(0, 300),
-          tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
-        res.writeHead(502);
-        return res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
+      if (!listo()) { res.writeHead(500); return res.end('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env y reinicia «npm start».'); }
+      const cantidad = cantidadSolicitada(input);
+      const exacta = cantidad ? ` El arreglo bullets debe contener exactamente ${cantidad} elementos.` : '';
+      for (let intento = 1; intento <= 2; intento++) {
+        const t0 = Date.now();
+        let status = 0, usage, revisarBorrador = false;
+        try {
+          const sistema = SISTEMA + exacta + (intento === 2 ? ' La respuesta anterior no cumplió el formato. Genera de nuevo solo el objeto JSON con title y bullets.' : '');
+          const response = await pedirModelo([{ role: 'system', content: sistema }, { role: 'user', content: input }]);
+          status = response.status;
+          if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
+          revisarBorrador = true;
+          const j = await response.json();
+          usage = j.usage;
+          const draft = leerBorrador(j.choices?.[0]?.message?.content);
+          if (cantidad && draft.bullets.length !== cantidad) throw Error(`El borrador trajo ${draft.bullets.length} viñetas y se pidieron ${cantidad}.`);
+          bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+            caracteres_pedido: input.length, puntos: draft.bullets.length, pedido: bit.debug ? input.slice(0, 500) : undefined });
+          return json(res, 200, draft);
+        } catch (error) {
+          const reintenta = revisarBorrador && intento === 1;
+          bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, intento, error: String(error.message).slice(0, 300),
+            tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
+          if (reintenta) continue;
+          res.writeHead(502);
+          return res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
+        }
       }
     } catch (error) {
       bit.escribir({ tipo: 'error_servidor', nivel: 'error', ruta, error: String(error.stack || error.message).slice(0, 800) });

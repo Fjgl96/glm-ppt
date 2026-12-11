@@ -1,0 +1,24 @@
+{
+  "id": "deuda-breve",
+  "categoria": "breve",
+  "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Resume en un único punto para la reunión. Calcula e incluye deuda neta/EBITDA. Usa exactamente 1 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "3",
+      "puntos": 1,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

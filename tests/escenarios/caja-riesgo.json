@@ -1,0 +1,24 @@
+{
+  "id": "caja-riesgo",
+  "categoria": "riesgo",
+  "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Explica un riesgo plausible como hipótesis. Calcula e incluye el saldo de cierre. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "110",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

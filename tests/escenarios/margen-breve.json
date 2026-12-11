@@ -1,0 +1,24 @@
+{
+  "id": "margen-breve",
+  "categoria": "breve",
+  "pedido": "Ventas S/ 200 y costo S/ 150. Resume en un único punto para la reunión. Calcula e incluye el margen en porcentaje. Usa exactamente 1 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "25",
+      "puntos": 1,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

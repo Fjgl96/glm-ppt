@@ -1,0 +1,24 @@
+{
+  "id": "margen-riesgo",
+  "categoria": "riesgo",
+  "pedido": "Ventas S/ 200 y costo S/ 150. Explica un riesgo plausible como hipótesis. Calcula e incluye el margen en porcentaje. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "25",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

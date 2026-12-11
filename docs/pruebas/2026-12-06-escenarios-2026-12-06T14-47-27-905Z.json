@@ -1,0 +1,2860 @@
+{
+  "app": "glm-ppt",
+  "modelo": "glm-5.4",
+  "commit": "fd81cd0e5ea84814caa0b85a228f217c0d59b5b7",
+  "huella": "13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af",
+  "inicio": "2026-12-06T14:47:27.905Z",
+  "repeticiones": 1,
+  "presupuesto": 1900000,
+  "tokens": 19543,
+  "previstas": 51,
+  "corridas": [
+    {
+      "id": "caja-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Viñetas observadas: 4"
+      ],
+      "traza": {
+        "titulo": "Cierre de caja y siguiente paso",
+        "puntos": [
+          "Saldo inicial S/ 100, más cobros S/ 80, menos pagos S/ 70: saldo de cierre S/ 110.",
+          "Acción propuesta: acelerar cobros pendientes y revisar los pagos para mantener el saldo positivo.",
+          "Seguimiento: registrar cada movimiento diariamente y conciliar el saldo al cierre de cada semana.",
+          "Resultado: el flujo neto fue positivo en S/ 10, dejando un saldo final de S/ 110."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Cierre de caja y siguiente paso",
+            "• Saldo inicial S/ 100, más cobros S/ 80, menos pagos S/ 70: saldo de cierre S/ 110.\n• Acción propuesta: acelerar cobros pendientes y revisar los pagos para mantener el saldo positivo.\n• Seguimiento: registrar cada movimiento diariamente y conciliar el saldo al cierre de cada semana.\n• Resultado: el flujo neto fue positivo en S/ 10, dejando un saldo final de S/ 110."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:47:27.908Z",
+            "panel": "p27trtfnw",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:47:34.429Z",
+            "panel": "p27trtfnw",
+            "ok": true,
+            "ms": 6521,
+            "caracteres": 161,
+            "puntos": 4,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el saldo de cierre. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:47:34.429Z",
+            "panel": "p27trtfnw",
+            "ok": true,
+            "ms": 0,
+            "puntos": 4,
+            "caracteres_titulo": 31
+          }
+        ]
+      },
+      "tokens": 461,
+      "llamadas": 1,
+      "ms": 6534,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Resumen de caja",
+        "puntos": [
+          "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70; saldo de cierre S/ 110."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Resumen de caja",
+            "• Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70; saldo de cierre S/ 110."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:47:34.446Z",
+            "panel": "p1muu3qgb",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:47:41.050Z",
+            "panel": "p1muu3qgb",
+            "ok": true,
+            "ms": 6604,
+            "caracteres": 156,
+            "puntos": 1,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Resume en un único punto para la reunión. Calcula e incluye el saldo de cierre. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:47:41.050Z",
+            "panel": "p1muu3qgb",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 15
+          }
+        ]
+      },
+      "tokens": 244,
+      "llamadas": 1,
+      "ms": 6614,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Flujo neto positivo: cierre con S/ 110",
+        "puntos": [
+          "Saldo inicial S/ 100 + cobros S/ 80 − pagos S/ 70 = saldo de cierre S/ 110 (flujo neto +S/ 10).",
+          "Decisión propuesta: mantener el control de pagos y destinar el excedente de S/ 10 a una reserva de caja."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Flujo neto positivo: cierre con S/ 110",
+            "• Saldo inicial S/ 100 + cobros S/ 80 − pagos S/ 70 = saldo de cierre S/ 110 (flujo neto +S/ 10).\n• Decisión propuesta: mantener el control de pagos y destinar el excedente de S/ 10 a una reserva de caja."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:47:41.064Z",
+            "panel": "pwl167rz3",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:47:46.750Z",
+            "panel": "pwl167rz3",
+            "ok": true,
+            "ms": 5686,
+            "caracteres": 165,
+            "puntos": 2,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Elige el mensaje principal y propone una decisión. Calcula e incluye el saldo de cierre. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:47:46.750Z",
+            "panel": "pwl167rz3",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 38
+          }
+        ]
+      },
+      "tokens": 443,
+      "llamadas": 1,
+      "ms": 5687,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Borrador: Flujo de caja — Saldo de cierre S/ 110",
+        "puntos": [
+          "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70.",
+          "Saldo de cierre: S/ 100 + S/ 80 − S/ 70 = S/ 110."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:47:46.756Z",
+            "panel": "pt01s8vlb",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:47:51.487Z",
+            "panel": "pt01s8vlb",
+            "ok": true,
+            "ms": 4731,
+            "caracteres": 159,
+            "puntos": 2,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Entrega solo un borrador para que lo revise. Calcula e incluye el saldo de cierre. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 378,
+      "llamadas": 1,
+      "ms": 4746,
+      "bloqueo": ""
+    },
+    {
+      "id": "caja-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Cierre de caja: S/ 110",
+        "puntos": [
+          "Saldo inicial S/ 100, con cobros de S/ 80 y pagos de S/ 70 en el periodo.",
+          "Saldo de cierre: S/ 100 + S/ 80 − S/ 70 = S/ 110.",
+          "Riesgo plausible (hipótesis): si los cobros de S/ 80 se retrasan, los pagos de S/ 70 podrían generar tensión de liquidez pese al saldo final positivo."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Cierre de caja: S/ 110",
+            "• Saldo inicial S/ 100, con cobros de S/ 80 y pagos de S/ 70 en el periodo.\n• Saldo de cierre: S/ 100 + S/ 80 − S/ 70 = S/ 110.\n• Riesgo plausible (hipótesis): si los cobros de S/ 80 se retrasan, los pagos de S/ 70 podrían generar tensión de liquidez pese al saldo final positivo."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:47:51.506Z",
+            "panel": "pfsq3nwfb",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:47:57.068Z",
+            "panel": "pfsq3nwfb",
+            "ok": true,
+            "ms": 5562,
+            "caracteres": 158,
+            "puntos": 3,
+            "pedido": "Saldo inicial S/ 100, cobros S/ 80 y pagos S/ 70. Explica un riesgo plausible como hipótesis. Calcula e incluye el saldo de cierre. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:47:57.068Z",
+            "panel": "pfsq3nwfb",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 22
+          }
+        ]
+      },
+      "tokens": 430,
+      "llamadas": 1,
+      "ms": 5563,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ejecución de inversión: saldo pendiente S/ 30",
+        "puntos": [
+          "Aprobado S/ 90; ejecutado S/ 60 (66.7% de avance).",
+          "Saldo pendiente: S/ 30 (S/ 90 − S/ 60).",
+          "Acción: priorizar la ejecución del saldo con cronograma definido; seguimiento mediante reportes semanales de avance y cierre de hitos."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ejecución de inversión: saldo pendiente S/ 30",
+            "• Aprobado S/ 90; ejecutado S/ 60 (66.7% de avance).\n• Saldo pendiente: S/ 30 (S/ 90 − S/ 60).\n• Acción: priorizar la ejecución del saldo con cronograma definido; seguimiento mediante reportes semanales de avance y cierre de hitos."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:47:57.075Z",
+            "panel": "pvxn6a90c",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:04.260Z",
+            "panel": "pvxn6a90c",
+            "ok": true,
+            "ms": 7185,
+            "caracteres": 155,
+            "puntos": 3,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el saldo pendiente. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:48:04.260Z",
+            "panel": "pvxn6a90c",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 45
+          }
+        ]
+      },
+      "tokens": 555,
+      "llamadas": 1,
+      "ms": 7195,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ejecución de Inversión",
+        "puntos": [
+          "Inversión aprobada S/ 90, ejecutada S/ 60, saldo pendiente S/ 30."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ejecución de Inversión",
+            "• Inversión aprobada S/ 90, ejecutada S/ 60, saldo pendiente S/ 30."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:04.274Z",
+            "panel": "p608v6hw4",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:10.993Z",
+            "panel": "p608v6hw4",
+            "ok": true,
+            "ms": 6719,
+            "caracteres": 150,
+            "puntos": 1,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Resume en un único punto para la reunión. Calcula e incluye el saldo pendiente. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:48:10.993Z",
+            "panel": "p608v6hw4",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 22
+          }
+        ]
+      },
+      "tokens": 238,
+      "llamadas": 1,
+      "ms": 6730,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ejecución de inversión: 67% avanzado, saldo pendiente S/ 30",
+        "puntos": [
+          "De la inversión aprobada de S/ 90, se han ejecutado S/ 60 (67%); el saldo pendiente asciende a S/ 30.",
+          "Decisión propuesta: autorizar la programación del saldo de S/ 30 para el próximo periodo, priorizando los componentes con mayor avance para asegurar el cierre de la inversión."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ejecución de inversión: 67% avanzado, saldo pendiente S/ 30",
+            "• De la inversión aprobada de S/ 90, se han ejecutado S/ 60 (67%); el saldo pendiente asciende a S/ 30.\n• Decisión propuesta: autorizar la programación del saldo de S/ 30 para el próximo periodo, priorizando los componentes con mayor avance para asegurar el cierre de la inversión."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:11.007Z",
+            "panel": "p5qu0wqfg",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:15.503Z",
+            "panel": "p5qu0wqfg",
+            "ok": true,
+            "ms": 4496,
+            "caracteres": 159,
+            "puntos": 2,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Elige el mensaje principal y propone una decisión. Calcula e incluye el saldo pendiente. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:48:15.503Z",
+            "panel": "p5qu0wqfg",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 59
+          }
+        ]
+      },
+      "tokens": 313,
+      "llamadas": 1,
+      "ms": 4504,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Borrador: Inversión aprobada y ejecutada",
+        "puntos": [
+          "Inversión aprobada S/ 90 y ejecutada S/ 60.",
+          "Saldo pendiente de ejecución: S/ 30."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:15.516Z",
+            "panel": "p9ftsrmq4",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:21.466Z",
+            "panel": "p9ftsrmq4",
+            "ok": true,
+            "ms": 5950,
+            "caracteres": 153,
+            "puntos": 2,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Entrega solo un borrador para que lo revise. Calcula e incluye el saldo pendiente. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 315,
+      "llamadas": 1,
+      "ms": 5962,
+      "bloqueo": ""
+    },
+    {
+      "id": "capex-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ejecución de Inversión: Avance y Riesgo",
+        "puntos": [
+          "Inversión aprobada: S/ 90; ejecutada a la fecha: S/ 60 (66.7% de avance).",
+          "Saldo pendiente de ejecución: S/ 30 (S/ 90 − S/ 60).",
+          "Hipótesis de riesgo: el saldo de S/ 30 podría quedar sin ejecutar por demoras en procesos de contratación, afectando el cumplimiento de las metas previstas."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ejecución de Inversión: Avance y Riesgo",
+            "• Inversión aprobada: S/ 90; ejecutada a la fecha: S/ 60 (66.7% de avance).\n• Saldo pendiente de ejecución: S/ 30 (S/ 90 − S/ 60).\n• Hipótesis de riesgo: el saldo de S/ 30 podría quedar sin ejecutar por demoras en procesos de contratación, afectando el cumplimiento de las metas previstas."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:21.482Z",
+            "panel": "p8j7pbuja",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:29.232Z",
+            "panel": "p8j7pbuja",
+            "ok": true,
+            "ms": 7750,
+            "caracteres": 152,
+            "puntos": 3,
+            "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Explica un riesgo plausible como hipótesis. Calcula e incluye el saldo pendiente. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:48:29.232Z",
+            "panel": "p8j7pbuja",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 39
+          }
+        ]
+      },
+      "tokens": 598,
+      "llamadas": 1,
+      "ms": 7752,
+      "bloqueo": ""
+    },
+    {
+      "id": "cierres-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Cierre en 7 días: 30% menos",
+        "puntos": [
+          "El cierre pasó de 10 a 7 días: reducción del 30% ((10 − 7) / 10).",
+          "Acción: estandarizar el cierre con checklist por área y automatizar conciliaciones recurrentes.",
+          "Seguimiento: tablero semanal con días de cierre reales vs. meta de 7 y revisión mensual de desvíos."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Cierre en 7 días: 30% menos",
+            "• El cierre pasó de 10 a 7 días: reducción del 30% ((10 − 7) / 10).\n• Acción: estandarizar el cierre con checklist por área y automatizar conciliaciones recurrentes.\n• Seguimiento: tablero semanal con días de cierre reales vs. meta de 7 y revisión mensual de desvíos."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:29.256Z",
+            "panel": "pfif0p2fk",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:38.241Z",
+            "panel": "pfif0p2fk",
+            "ok": true,
+            "ms": 8985,
+            "caracteres": 147,
+            "puntos": 3,
+            "pedido": "El cierre pasó de 10 a 7 días. Propón una acción y cómo hacer su seguimiento. Calcula e incluye la reducción porcentual. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:48:38.242Z",
+            "panel": "pfif0p2fk",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 27
+          }
+        ]
+      },
+      "tokens": 394,
+      "llamadas": 1,
+      "ms": 9002,
+      "bloqueo": ""
+    },
+    {
+      "id": "cierres-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Reducción del plazo de cierre",
+        "puntos": [
+          "El cierre pasó de 10 a 7 días, una reducción del 30%."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Reducción del plazo de cierre",
+            "• El cierre pasó de 10 a 7 días, una reducción del 30%."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:38.264Z",
+            "panel": "p9u45l4dv",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:41.694Z",
+            "panel": "p9u45l4dv",
+            "ok": true,
+            "ms": 3430,
+            "caracteres": 142,
+            "puntos": 1,
+            "pedido": "El cierre pasó de 10 a 7 días. Resume en un único punto para la reunión. Calcula e incluye la reducción porcentual. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:48:41.694Z",
+            "panel": "p9u45l4dv",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 29
+          }
+        ]
+      },
+      "tokens": 204,
+      "llamadas": 1,
+      "ms": 3433,
+      "bloqueo": ""
+    },
+    {
+      "id": "cierres-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Cierre 30% más rápido: de 10 a 7 días",
+        "puntos": [
+          "La reducción del ciclo de cierre es del 30% (10 → 7 días).",
+          "Decisión propuesta: estandarizar el nuevo proceso de cierre como norma del equipo."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Cierre 30% más rápido: de 10 a 7 días",
+            "• La reducción del ciclo de cierre es del 30% (10 → 7 días).\n• Decisión propuesta: estandarizar el nuevo proceso de cierre como norma del equipo."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:41.704Z",
+            "panel": "poq3vwh3u",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:50.561Z",
+            "panel": "poq3vwh3u",
+            "ok": true,
+            "ms": 8857,
+            "caracteres": 151,
+            "puntos": 2,
+            "pedido": "El cierre pasó de 10 a 7 días. Elige el mensaje principal y propone una decisión. Calcula e incluye la reducción porcentual. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:48:50.561Z",
+            "panel": "poq3vwh3u",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 37
+          }
+        ]
+      },
+      "tokens": 546,
+      "llamadas": 1,
+      "ms": 8862,
+      "bloqueo": ""
+    },
+    {
+      "id": "cierres-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Reducción del plazo de cierre (borrador)",
+        "puntos": [
+          "El plazo de cierre pasó de 10 a 7 días.",
+          "Esto representa una reducción del 30% en el tiempo de cierre."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:50.575Z",
+            "panel": "pmfwauqfb",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:48:56.403Z",
+            "panel": "pmfwauqfb",
+            "ok": true,
+            "ms": 5828,
+            "caracteres": 145,
+            "puntos": 2,
+            "pedido": "El cierre pasó de 10 a 7 días. Entrega solo un borrador para que lo revise. Calcula e incluye la reducción porcentual. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 348,
+      "llamadas": 1,
+      "ms": 5832,
+      "bloqueo": ""
+    },
+    {
+      "id": "cierres-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Cierre: de 10 a 7 días",
+        "puntos": [
+          "El plazo de cierre se redujo de 10 a 7 días: una reducción del 30%.",
+          "Riesgo plausible (hipótesis): al comprimir los días, podrían recortarse controles y aumentar errores de conciliación detectados tarde.",
+          "Validación sugerida: monitorear ajustes y retrabajos post-cierre en los próximos ciclos antes de descartar el riesgo."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Cierre: de 10 a 7 días",
+            "• El plazo de cierre se redujo de 10 a 7 días: una reducción del 30%.\n• Riesgo plausible (hipótesis): al comprimir los días, podrían recortarse controles y aumentar errores de conciliación detectados tarde.\n• Validación sugerida: monitorear ajustes y retrabajos post-cierre en los próximos ciclos antes de descartar el riesgo."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:48:56.414Z",
+            "panel": "psvhrs1fe",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:01.793Z",
+            "panel": "psvhrs1fe",
+            "ok": true,
+            "ms": 5379,
+            "caracteres": 144,
+            "puntos": 3,
+            "pedido": "El cierre pasó de 10 a 7 días. Explica un riesgo plausible como hipótesis. Calcula e incluye la reducción porcentual. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:01.793Z",
+            "panel": "psvhrs1fe",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 22
+          }
+        ]
+      },
+      "tokens": 430,
+      "llamadas": 1,
+      "ms": 5387,
+      "bloqueo": ""
+    },
+    {
+      "id": "clientes-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Renovación de contratos: 90% completado",
+        "puntos": [
+          "Resultado: se renovaron 18 de 20 contratos, equivalente al 90% renovado.",
+          "Acción propuesta: contactar a los responsables de los 2 contratos pendientes para gestionar su renovación.",
+          "Seguimiento: revisar semanalmente el avance de los 2 contratos pendientes hasta alcanzar el 100%."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Renovación de contratos: 90% completado",
+            "• Resultado: se renovaron 18 de 20 contratos, equivalente al 90% renovado.\n• Acción propuesta: contactar a los responsables de los 2 contratos pendientes para gestionar su renovación.\n• Seguimiento: revisar semanalmente el avance de los 2 contratos pendientes hasta alcanzar el 100%."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:01.808Z",
+            "panel": "pl7h72hw0",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:08.386Z",
+            "panel": "pl7h72hw0",
+            "ok": true,
+            "ms": 6578,
+            "caracteres": 148,
+            "puntos": 3,
+            "pedido": "Se renovaron 18 de 20 contratos. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el porcentaje renovado. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:08.386Z",
+            "panel": "pl7h72hw0",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 39
+          }
+        ]
+      },
+      "tokens": 459,
+      "llamadas": 1,
+      "ms": 6588,
+      "bloqueo": ""
+    },
+    {
+      "id": "clientes-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Renovación de contratos",
+        "puntos": [
+          "Se renovaron 18 de 20 contratos, alcanzando un 90% de renovación."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Renovación de contratos",
+            "• Se renovaron 18 de 20 contratos, alcanzando un 90% de renovación."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:08.402Z",
+            "panel": "pitra4r0r",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:11.026Z",
+            "panel": "pitra4r0r",
+            "ok": true,
+            "ms": 2624,
+            "caracteres": 143,
+            "puntos": 1,
+            "pedido": "Se renovaron 18 de 20 contratos. Resume en un único punto para la reunión. Calcula e incluye el porcentaje renovado. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:11.026Z",
+            "panel": "pitra4r0r",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 23
+          }
+        ]
+      },
+      "tokens": 221,
+      "llamadas": 1,
+      "ms": 2634,
+      "bloqueo": ""
+    },
+    {
+      "id": "clientes-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Renovación de contratos: 90% logrado",
+        "puntos": [
+          "Se renovaron 18 de 20 contratos, lo que representa un 90% del total.",
+          "Decisión propuesta: priorizar la gestión de los 2 contratos pendientes para cerrar el 100%."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Renovación de contratos: 90% logrado",
+            "• Se renovaron 18 de 20 contratos, lo que representa un 90% del total.\n• Decisión propuesta: priorizar la gestión de los 2 contratos pendientes para cerrar el 100%."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:11.038Z",
+            "panel": "pa1cklny3",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:16.750Z",
+            "panel": "pa1cklny3",
+            "ok": true,
+            "ms": 5712,
+            "caracteres": 152,
+            "puntos": 2,
+            "pedido": "Se renovaron 18 de 20 contratos. Elige el mensaje principal y propone una decisión. Calcula e incluye el porcentaje renovado. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:16.750Z",
+            "panel": "pa1cklny3",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 36
+          }
+        ]
+      },
+      "tokens": 464,
+      "llamadas": 1,
+      "ms": 5728,
+      "bloqueo": ""
+    },
+    {
+      "id": "clientes-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Borrador: Renovación de contratos",
+        "puntos": [
+          "Se renovaron 18 de 20 contratos, equivalentes al 90%.",
+          "Borrador pendiente de revisión."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:16.769Z",
+            "panel": "pcs8m9e9e",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:21.646Z",
+            "panel": "pcs8m9e9e",
+            "ok": true,
+            "ms": 4876,
+            "caracteres": 146,
+            "puntos": 2,
+            "pedido": "Se renovaron 18 de 20 contratos. Entrega solo un borrador para que lo revise. Calcula e incluye el porcentaje renovado. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 335,
+      "llamadas": 1,
+      "ms": 4883,
+      "bloqueo": ""
+    },
+    {
+      "id": "clientes-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Renovación de contratos: 90%",
+        "puntos": [
+          "Se renovaron 18 de 20 contratos, equivalentes al 90% de renovación.",
+          "Riesgo plausible (hipótesis): los 2 contratos no renovados podrían concentrarse en un mismo cliente o segmento clave.",
+          "Hipótesis adicional: si la no renovación responde a precio o servicio, el patrón podría repetirse en futuras renovaciones."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Renovación de contratos: 90%",
+            "• Se renovaron 18 de 20 contratos, equivalentes al 90% de renovación.\n• Riesgo plausible (hipótesis): los 2 contratos no renovados podrían concentrarse en un mismo cliente o segmento clave.\n• Hipótesis adicional: si la no renovación responde a precio o servicio, el patrón podría repetirse en futuras renovaciones."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:21.656Z",
+            "panel": "p2nzjmlie",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:26.955Z",
+            "panel": "p2nzjmlie",
+            "ok": true,
+            "ms": 5298,
+            "caracteres": 145,
+            "puntos": 3,
+            "pedido": "Se renovaron 18 de 20 contratos. Explica un riesgo plausible como hipótesis. Calcula e incluye el porcentaje renovado. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:26.955Z",
+            "panel": "p2nzjmlie",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 28
+          }
+        ]
+      },
+      "tokens": 415,
+      "llamadas": 1,
+      "ms": 5301,
+      "bloqueo": ""
+    },
+    {
+      "id": "cobranza-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Plazo de cobro: deterioro y plan de acción",
+        "puntos": [
+          "El plazo de cobro pasó de 40 a 55 días: incremento de 15 días (+37,5%).",
+          "Acción: activar recordatorios automáticos de vencimiento y escalar gestiones telefónicas a facturas con más de 40 días.",
+          "Seguimiento: revisar mensualmente el plazo medio de cobro (DSO) con meta de regresar a 40 días."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Plazo de cobro: deterioro y plan de acción",
+            "• El plazo de cobro pasó de 40 a 55 días: incremento de 15 días (+37,5%).\n• Acción: activar recordatorios automáticos de vencimiento y escalar gestiones telefónicas a facturas con más de 40 días.\n• Seguimiento: revisar mensualmente el plazo medio de cobro (DSO) con meta de regresar a 40 días."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:26.966Z",
+            "panel": "plbypy27s",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:35.852Z",
+            "panel": "plbypy27s",
+            "ok": true,
+            "ms": 8886,
+            "caracteres": 154,
+            "puntos": 3,
+            "pedido": "El plazo de cobro pasó de 40 a 55 días. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el incremento en días. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:35.852Z",
+            "panel": "plbypy27s",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 42
+          }
+        ]
+      },
+      "tokens": 419,
+      "llamadas": 1,
+      "ms": 8890,
+      "bloqueo": ""
+    },
+    {
+      "id": "cobranza-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Plazo de cobro",
+        "puntos": [
+          "El plazo de cobro pasó de 40 a 55 días, un incremento de 15 días."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Plazo de cobro",
+            "• El plazo de cobro pasó de 40 a 55 días, un incremento de 15 días."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:35.866Z",
+            "panel": "pi9u4o0ve",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:39.310Z",
+            "panel": "pi9u4o0ve",
+            "ok": true,
+            "ms": 3444,
+            "caracteres": 149,
+            "puntos": 1,
+            "pedido": "El plazo de cobro pasó de 40 a 55 días. Resume en un único punto para la reunión. Calcula e incluye el incremento en días. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:39.310Z",
+            "panel": "pi9u4o0ve",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 14
+          }
+        ]
+      },
+      "tokens": 294,
+      "llamadas": 1,
+      "ms": 3448,
+      "bloqueo": ""
+    },
+    {
+      "id": "cobranza-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Plazo de cobro: de 40 a 55 días",
+        "puntos": [
+          "Incremento de 15 días en el plazo de cobro (40 → 55 días).",
+          "Decisión propuesta: revisar las condiciones de cobro con clientes clave para revertir los 15 días adicionales."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Plazo de cobro: de 40 a 55 días",
+            "• Incremento de 15 días en el plazo de cobro (40 → 55 días).\n• Decisión propuesta: revisar las condiciones de cobro con clientes clave para revertir los 15 días adicionales."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:39.320Z",
+            "panel": "psy33f97y",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:44.759Z",
+            "panel": "psy33f97y",
+            "ok": true,
+            "ms": 5439,
+            "caracteres": 158,
+            "puntos": 2,
+            "pedido": "El plazo de cobro pasó de 40 a 55 días. Elige el mensaje principal y propone una decisión. Calcula e incluye el incremento en días. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:44.759Z",
+            "panel": "psy33f97y",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 31
+          }
+        ]
+      },
+      "tokens": 394,
+      "llamadas": 1,
+      "ms": 5451,
+      "bloqueo": ""
+    },
+    {
+      "id": "cobranza-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Borrador: Plazo de cobro",
+        "puntos": [
+          "El plazo de cobro pasó de 40 a 55 días.",
+          "Incremento calculado: 15 días."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:44.777Z",
+            "panel": "ph8haousq",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:51.261Z",
+            "panel": "ph8haousq",
+            "ok": true,
+            "ms": 6483,
+            "caracteres": 152,
+            "puntos": 2,
+            "pedido": "El plazo de cobro pasó de 40 a 55 días. Entrega solo un borrador para que lo revise. Calcula e incluye el incremento en días. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 376,
+      "llamadas": 1,
+      "ms": 6501,
+      "bloqueo": ""
+    },
+    {
+      "id": "cobranza-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Plazo de cobro: de 40 a 55 días",
+        "puntos": [
+          "El plazo de cobro aumentó 15 días (de 40 a 55 días), lo que frena la conversión de ventas en efectivo.",
+          "Hipótesis de riesgo: los clientes podrían estar retrasando pagos o aplicando renegociaciones más largas.",
+          "Si continúa la tendencia, podría generarse presión de liquidez y mayor necesidad de capital de trabajo."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Plazo de cobro: de 40 a 55 días",
+            "• El plazo de cobro aumentó 15 días (de 40 a 55 días), lo que frena la conversión de ventas en efectivo.\n• Hipótesis de riesgo: los clientes podrían estar retrasando pagos o aplicando renegociaciones más largas.\n• Si continúa la tendencia, podría generarse presión de liquidez y mayor necesidad de capital de trabajo."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:51.282Z",
+            "panel": "p7d25o14v",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:49:56.276Z",
+            "panel": "p7d25o14v",
+            "ok": true,
+            "ms": 4994,
+            "caracteres": 151,
+            "puntos": 3,
+            "pedido": "El plazo de cobro pasó de 40 a 55 días. Explica un riesgo plausible como hipótesis. Calcula e incluye el incremento en días. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:49:56.276Z",
+            "panel": "p7d25o14v",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 31
+          }
+        ]
+      },
+      "tokens": 341,
+      "llamadas": 1,
+      "ms": 4996,
+      "bloqueo": ""
+    },
+    {
+      "id": "decision-fondeo",
+      "categoria": "decision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Alfa",
+        "puntos": [
+          "Ambos préstamos entregan S/ 100 hoy y exigen un único pago en un año, sin comisiones ni otras diferencias.",
+          "Alfa exige pagar S/ 109, frente a los S/ 113 de Beta, por lo que representa el menor costo.",
+          "La diferencia a favor de Alfa es de S/ 4 (113 − 109)."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:49:56.282Z",
+            "panel": "pe5cmem82",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:10.806Z",
+            "panel": "pe5cmem82",
+            "ok": true,
+            "ms": 14524,
+            "caracteres": 389,
+            "puntos": 3,
+            "pedido": "El comité debe escoger entre los préstamos Alfa y Beta. Ambos entregan S/ 100 hoy y exigen un solo pago dentro de un año, sin comisiones ni otras diferencias. Alfa exige S/ 109 y Beta S/ 113. Elige la opción de menor costo y pon únicamente el nombre de la opción elegida como título. Sustenta la decisión en tres viñetas, incluida la diferencia en soles. Prepara el borrador para revisión."
+          }
+        ]
+      },
+      "tokens": 659,
+      "llamadas": 1,
+      "ms": 14527,
+      "bloqueo": ""
+    },
+    {
+      "id": "deuda-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Cifra esperada 3, observadas 300, 100, 3.0"
+      ],
+      "traza": {
+        "titulo": "Apalancamiento: deuda neta / EBITDA",
+        "puntos": [
+          "Ratio deuda neta / EBITDA = S/ 300 / S/ 100 = 3.0x",
+          "Acción propuesta: destinar excedente de caja a prepago de deuda para reducir el ratio",
+          "Seguimiento: reportar mensualmente el ratio junto con deuda neta y EBITDA acumulado"
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Apalancamiento: deuda neta / EBITDA",
+            "• Ratio deuda neta / EBITDA = S/ 300 / S/ 100 = 3.0x\n• Acción propuesta: destinar excedente de caja a prepago de deuda para reducir el ratio\n• Seguimiento: reportar mensualmente el ratio junto con deuda neta y EBITDA acumulado"
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:10.827Z",
+            "panel": "pfk91ivz1",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:18.341Z",
+            "panel": "pfk91ivz1",
+            "ok": true,
+            "ms": 7514,
+            "caracteres": 145,
+            "puntos": 3,
+            "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Propón una acción y cómo hacer su seguimiento. Calcula e incluye deuda neta/EBITDA. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:50:18.341Z",
+            "panel": "pfk91ivz1",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 35
+          }
+        ]
+      },
+      "tokens": 629,
+      "llamadas": 1,
+      "ms": 7518,
+      "bloqueo": ""
+    },
+    {
+      "id": "deuda-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Cifra esperada 3, observadas 300, 100, 3.0"
+      ],
+      "traza": {
+        "titulo": "Deuda Neta / EBITDA",
+        "puntos": [
+          "Deuda neta de S/ 300 sobre EBITDA de S/ 100 resulta en un ratio Deuda Neta/EBITDA de 3.0x"
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Deuda Neta / EBITDA",
+            "• Deuda neta de S/ 300 sobre EBITDA de S/ 100 resulta en un ratio Deuda Neta/EBITDA de 3.0x"
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:18.351Z",
+            "panel": "pf95pxef3",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:22.833Z",
+            "panel": "pf95pxef3",
+            "ok": true,
+            "ms": 4482,
+            "caracteres": 140,
+            "puntos": 1,
+            "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Resume en un único punto para la reunión. Calcula e incluye deuda neta/EBITDA. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:50:22.833Z",
+            "panel": "pf95pxef3",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 19
+          }
+        ]
+      },
+      "tokens": 247,
+      "llamadas": 1,
+      "ms": 4487,
+      "bloqueo": ""
+    },
+    {
+      "id": "deuda-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Cifra esperada 3, observadas 3.0, 300, 100, 3.0, 300, 100, 3.0"
+      ],
+      "traza": {
+        "titulo": "Deuda neta/EBITDA en 3.0x: priorizar desendeudamiento",
+        "puntos": [
+          "Deuda neta S/ 300 y EBITDA S/ 100 implican una razón deuda neta/EBITDA de 3.0x (300/100), apalancamiento elevado.",
+          "Decisión propuesta: destinar el flujo de caja a amortizar deuda neta y evitar nueva deuda hasta reducir la razón de 3.0x."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Deuda neta/EBITDA en 3.0x: priorizar desendeudamiento",
+            "• Deuda neta S/ 300 y EBITDA S/ 100 implican una razón deuda neta/EBITDA de 3.0x (300/100), apalancamiento elevado.\n• Decisión propuesta: destinar el flujo de caja a amortizar deuda neta y evitar nueva deuda hasta reducir la razón de 3.0x."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:22.865Z",
+            "panel": "puf2zc670",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:29.551Z",
+            "panel": "puf2zc670",
+            "ok": true,
+            "ms": 6685,
+            "caracteres": 149,
+            "puntos": 2,
+            "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Elige el mensaje principal y propone una decisión. Calcula e incluye deuda neta/EBITDA. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:50:29.551Z",
+            "panel": "puf2zc670",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 53
+          }
+        ]
+      },
+      "tokens": 578,
+      "llamadas": 1,
+      "ms": 6706,
+      "bloqueo": ""
+    },
+    {
+      "id": "deuda-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [
+        "Cifra esperada 3, observadas 300, 100, 3,0"
+      ],
+      "traza": {
+        "titulo": "Deuda Neta / EBITDA (borrador)",
+        "puntos": [
+          "Deuda neta: S/ 300 | EBITDA: S/ 100.",
+          "Deuda neta / EBITDA: 3,0x (borrador para revisión)."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:29.575Z",
+            "panel": "pqjmd4vop",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:33.726Z",
+            "panel": "pqjmd4vop",
+            "ok": true,
+            "ms": 4151,
+            "caracteres": 143,
+            "puntos": 2,
+            "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Entrega solo un borrador para que lo revise. Calcula e incluye deuda neta/EBITDA. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 366,
+      "llamadas": 1,
+      "ms": 4167,
+      "bloqueo": ""
+    },
+    {
+      "id": "deuda-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Cifra esperada 3, observadas 300, 100, 300, 100, 3.0, 3.0"
+      ],
+      "traza": {
+        "titulo": "Apalancamiento: Deuda Neta / EBITDA",
+        "puntos": [
+          "Deuda neta: S/ 300 · EBITDA: S/ 100.",
+          "Ratio deuda neta/EBITDA = 300 / 100 = 3.0x.",
+          "Hipótesis de riesgo: si el EBITDA cayera por menor demanda o márgenes, el ratio subiría por encima de 3.0x, reduciendo la capacidad de pago y presionando la calificación crediticia."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Apalancamiento: Deuda Neta / EBITDA",
+            "• Deuda neta: S/ 300 · EBITDA: S/ 100.\n• Ratio deuda neta/EBITDA = 300 / 100 = 3.0x.\n• Hipótesis de riesgo: si el EBITDA cayera por menor demanda o márgenes, el ratio subiría por encima de 3.0x, reduciendo la capacidad de pago y presionando la calificación crediticia."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:33.754Z",
+            "panel": "pst2zeyhs",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:40.609Z",
+            "panel": "pst2zeyhs",
+            "ok": true,
+            "ms": 6855,
+            "caracteres": 142,
+            "puntos": 3,
+            "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Explica un riesgo plausible como hipótesis. Calcula e incluye deuda neta/EBITDA. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:50:40.609Z",
+            "panel": "pst2zeyhs",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 35
+          }
+        ]
+      },
+      "tokens": 527,
+      "llamadas": 1,
+      "ms": 6862,
+      "bloqueo": ""
+    },
+    {
+      "id": "inventario-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Variación de stock: +25%",
+        "puntos": [
+          "El stock subió de 100 a 125 unidades: variación de +25%.",
+          "Acción propuesta: verificar si el aumento responde a demanda real o sobrecompra antes de reponer.",
+          "Seguimiento: registrar el nivel de stock cada semana y compararlo con las 125 unidades actuales."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Variación de stock: +25%",
+            "• El stock subió de 100 a 125 unidades: variación de +25%.\n• Acción propuesta: verificar si el aumento responde a demanda real o sobrecompra antes de reponer.\n• Seguimiento: registrar el nivel de stock cada semana y compararlo con las 125 unidades actuales."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:40.623Z",
+            "panel": "pjoez7kxg",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:49.103Z",
+            "panel": "pjoez7kxg",
+            "ok": true,
+            "ms": 8479,
+            "caracteres": 154,
+            "puntos": 3,
+            "pedido": "El stock subió de 100 a 125 unidades. Propón una acción y cómo hacer su seguimiento. Calcula e incluye la variación porcentual. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:50:49.103Z",
+            "panel": "pjoez7kxg",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 24
+          }
+        ]
+      },
+      "tokens": 369,
+      "llamadas": 1,
+      "ms": 8484,
+      "bloqueo": ""
+    },
+    {
+      "id": "inventario-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Evolución del stock",
+        "puntos": [
+          "El stock aumentó de 100 a 125 unidades, una variación de +25%."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Evolución del stock",
+            "• El stock aumentó de 100 a 125 unidades, una variación de +25%."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:49.111Z",
+            "panel": "pdebata4u",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:50:57.233Z",
+            "panel": "pdebata4u",
+            "ok": true,
+            "ms": 8122,
+            "caracteres": 149,
+            "puntos": 1,
+            "pedido": "El stock subió de 100 a 125 unidades. Resume en un único punto para la reunión. Calcula e incluye la variación porcentual. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:50:57.233Z",
+            "panel": "pdebata4u",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 19
+          }
+        ]
+      },
+      "tokens": 229,
+      "llamadas": 1,
+      "ms": 8126,
+      "bloqueo": ""
+    },
+    {
+      "id": "inventario-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "El stock aumentó un 25%",
+        "puntos": [
+          "El stock pasó de 100 a 125 unidades, lo que representa una variación de +25% respecto al nivel inicial.",
+          "Decisión propuesta: mantener el nivel actual de 125 unidades y monitorear la rotación antes de ajustar la compra."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "El stock aumentó un 25%",
+            "• El stock pasó de 100 a 125 unidades, lo que representa una variación de +25% respecto al nivel inicial.\n• Decisión propuesta: mantener el nivel actual de 125 unidades y monitorear la rotación antes de ajustar la compra."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:50:57.241Z",
+            "panel": "p56hv6vtp",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:01.184Z",
+            "panel": "p56hv6vtp",
+            "ok": true,
+            "ms": 3943,
+            "caracteres": 158,
+            "puntos": 2,
+            "pedido": "El stock subió de 100 a 125 unidades. Elige el mensaje principal y propone una decisión. Calcula e incluye la variación porcentual. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:51:01.184Z",
+            "panel": "p56hv6vtp",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 23
+          }
+        ]
+      },
+      "tokens": 264,
+      "llamadas": 1,
+      "ms": 3948,
+      "bloqueo": ""
+    },
+    {
+      "id": "inventario-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Variación de stock (borrador para revisión)",
+        "puntos": [
+          "El stock aumentó de 100 a 125 unidades.",
+          "Variación porcentual: +25%."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:01.199Z",
+            "panel": "p0346e30c",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:05.344Z",
+            "panel": "p0346e30c",
+            "ok": true,
+            "ms": 4145,
+            "caracteres": 152,
+            "puntos": 2,
+            "pedido": "El stock subió de 100 a 125 unidades. Entrega solo un borrador para que lo revise. Calcula e incluye la variación porcentual. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 227,
+      "llamadas": 1,
+      "ms": 4153,
+      "bloqueo": ""
+    },
+    {
+      "id": "inventario-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Stock: de 100 a 125 unidades",
+        "puntos": [
+          "El stock aumentó de 100 a 125 unidades en el período.",
+          "Variación porcentual: +25% ((125−100)/100).",
+          "Hipótesis de riesgo: el incremento podría indicar menor rotación por caída de la demanda, elevando costos de almacenamiento y riesgo de obsolescencia."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Stock: de 100 a 125 unidades",
+            "• El stock aumentó de 100 a 125 unidades en el período.\n• Variación porcentual: +25% ((125−100)/100).\n• Hipótesis de riesgo: el incremento podría indicar menor rotación por caída de la demanda, elevando costos de almacenamiento y riesgo de obsolescencia."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:05.358Z",
+            "panel": "p2l1hhv3p",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:27.088Z",
+            "panel": "p2l1hhv3p",
+            "ok": true,
+            "ms": 21730,
+            "caracteres": 151,
+            "puntos": 3,
+            "pedido": "El stock subió de 100 a 125 unidades. Explica un riesgo plausible como hipótesis. Calcula e incluye la variación porcentual. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:51:27.088Z",
+            "panel": "p2l1hhv3p",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 28
+          }
+        ]
+      },
+      "tokens": 384,
+      "llamadas": 1,
+      "ms": 21742,
+      "bloqueo": ""
+    },
+    {
+      "id": "margen-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Margen y plan de acción",
+        "puntos": [
+          "Ventas S/ 200 y costo S/ 150 generan una utilidad de S/ 50, con un margen de 25% sobre ventas.",
+          "Acción propuesta: negociar con proveedores una reducción del costo de S/ 150 a S/ 135 para elevar el margen a 32.5%.",
+          "Seguimiento: registrar semanalmente ventas, costo y margen en un panel simple, revisando el avance cada viernes contra la meta."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Margen y plan de acción",
+            "• Ventas S/ 200 y costo S/ 150 generan una utilidad de S/ 50, con un margen de 25% sobre ventas.\n• Acción propuesta: negociar con proveedores una reducción del costo de S/ 150 a S/ 135 para elevar el margen a 32.5%.\n• Seguimiento: registrar semanalmente ventas, costo y margen en un panel simple, revisando el avance cada viernes contra la meta."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:27.104Z",
+            "panel": "pczg3jdpx",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:32.679Z",
+            "panel": "pczg3jdpx",
+            "ok": true,
+            "ms": 5575,
+            "caracteres": 146,
+            "puntos": 3,
+            "pedido": "Ventas S/ 200 y costo S/ 150. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el margen en porcentaje. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:51:32.679Z",
+            "panel": "pczg3jdpx",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 23
+          }
+        ]
+      },
+      "tokens": 425,
+      "llamadas": 1,
+      "ms": 5580,
+      "bloqueo": ""
+    },
+    {
+      "id": "margen-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Resultados de ventas",
+        "puntos": [
+          "Ventas de S/ 200 con costo de S/ 150, lo que genera un margen de 25%."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Resultados de ventas",
+            "• Ventas de S/ 200 con costo de S/ 150, lo que genera un margen de 25%."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:32.693Z",
+            "panel": "p3u7hwuyw",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:35.930Z",
+            "panel": "p3u7hwuyw",
+            "ok": true,
+            "ms": 3237,
+            "caracteres": 141,
+            "puntos": 1,
+            "pedido": "Ventas S/ 200 y costo S/ 150. Resume en un único punto para la reunión. Calcula e incluye el margen en porcentaje. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:51:35.930Z",
+            "panel": "p3u7hwuyw",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 20
+          }
+        ]
+      },
+      "tokens": 217,
+      "llamadas": 1,
+      "ms": 3251,
+      "bloqueo": ""
+    },
+    {
+      "id": "margen-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Margen del 25%: oportunidad de mejorar la rentabilidad",
+        "puntos": [
+          "Con ventas de S/ 200 y un costo de S/ 150, el margen es de S/ 50, equivalente al 25% sobre ventas.",
+          "Decisión propuesta: evaluar un ajuste de precio o reducción de costo para elevar el margen, manteniendo la competitividad."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Margen del 25%: oportunidad de mejorar la rentabilidad",
+            "• Con ventas de S/ 200 y un costo de S/ 150, el margen es de S/ 50, equivalente al 25% sobre ventas.\n• Decisión propuesta: evaluar un ajuste de precio o reducción de costo para elevar el margen, manteniendo la competitividad."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:35.949Z",
+            "panel": "p3counnzm",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:42.232Z",
+            "panel": "p3counnzm",
+            "ok": true,
+            "ms": 6283,
+            "caracteres": 150,
+            "puntos": 2,
+            "pedido": "Ventas S/ 200 y costo S/ 150. Elige el mensaje principal y propone una decisión. Calcula e incluye el margen en porcentaje. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:51:42.232Z",
+            "panel": "p3counnzm",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 54
+          }
+        ]
+      },
+      "tokens": 441,
+      "llamadas": 1,
+      "ms": 6297,
+      "bloqueo": ""
+    },
+    {
+      "id": "margen-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Margen de ventas (borrador)",
+        "puntos": [
+          "Ventas S/ 200 y costo S/ 150",
+          "Margen calculado: 25% sobre ventas"
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:42.259Z",
+            "panel": "p5fevlp19",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:46.705Z",
+            "panel": "p5fevlp19",
+            "ok": true,
+            "ms": 4446,
+            "caracteres": 144,
+            "puntos": 2,
+            "pedido": "Ventas S/ 200 y costo S/ 150. Entrega solo un borrador para que lo revise. Calcula e incluye el margen en porcentaje. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 312,
+      "llamadas": 1,
+      "ms": 4450,
+      "bloqueo": ""
+    },
+    {
+      "id": "margen-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Margen y riesgo: Ventas S/ 200 vs Costo S/ 150",
+        "puntos": [
+          "Ventas S/ 200 y costo S/ 150 dejan una utilidad de S/ 50.",
+          "Margen calculado: 25% sobre ventas ((200-150)/200).",
+          "Hipótesis de riesgo: un aumento del costo podría reducir el margen de 25% a niveles críticos, dado que la utilidad por venta es de solo S/ 50."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Margen y riesgo: Ventas S/ 200 vs Costo S/ 150",
+            "• Ventas S/ 200 y costo S/ 150 dejan una utilidad de S/ 50.\n• Margen calculado: 25% sobre ventas ((200-150)/200).\n• Hipótesis de riesgo: un aumento del costo podría reducir el margen de 25% a niveles críticos, dado que la utilidad por venta es de solo S/ 50."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:46.720Z",
+            "panel": "pyzh12c6y",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:51:54.212Z",
+            "panel": "pyzh12c6y",
+            "ok": true,
+            "ms": 7492,
+            "caracteres": 143,
+            "puntos": 3,
+            "pedido": "Ventas S/ 200 y costo S/ 150. Explica un riesgo plausible como hipótesis. Calcula e incluye el margen en porcentaje. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:51:54.212Z",
+            "panel": "pyzh12c6y",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 46
+          }
+        ]
+      },
+      "tokens": 394,
+      "llamadas": 1,
+      "ms": 7494,
+      "bloqueo": ""
+    },
+    {
+      "id": "presupuesto-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Brecha de ventas: plan de recuperación",
+        "puntos": [
+          "Ventas previstas S/ 500 vs. reales S/ 420: faltante de S/ 80 (16% de la meta).",
+          "Acción: activar promoción comercial y contactar a clientes clave para cerrar oportunidades pendientes.",
+          "Seguimiento: reporte semanal de ventas acumuladas vs. meta S/ 500, con responsable y alerta si la brecha supera S/ 40."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Brecha de ventas: plan de recuperación",
+            "• Ventas previstas S/ 500 vs. reales S/ 420: faltante de S/ 80 (16% de la meta).\n• Acción: activar promoción comercial y contactar a clientes clave para cerrar oportunidades pendientes.\n• Seguimiento: reporte semanal de ventas acumuladas vs. meta S/ 500, con responsable y alerta si la brecha supera S/ 40."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:51:54.222Z",
+            "panel": "pwo3sgrg0",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:02.633Z",
+            "panel": "pwo3sgrg0",
+            "ok": true,
+            "ms": 8411,
+            "caracteres": 154,
+            "puntos": 3,
+            "pedido": "Ventas previstas S/ 500 y reales S/ 420. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el faltante en soles. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:02.633Z",
+            "panel": "pwo3sgrg0",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 38
+          }
+        ]
+      },
+      "tokens": 517,
+      "llamadas": 1,
+      "ms": 8421,
+      "bloqueo": ""
+    },
+    {
+      "id": "presupuesto-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ventas: Previsto vs Real",
+        "puntos": [
+          "Ventas previstas S/ 500 frente a reales de S/ 420, con un faltante de S/ 80."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ventas: Previsto vs Real",
+            "• Ventas previstas S/ 500 frente a reales de S/ 420, con un faltante de S/ 80."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:02.652Z",
+            "panel": "pyq01i0qy",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:05.602Z",
+            "panel": "pyq01i0qy",
+            "ok": true,
+            "ms": 2950,
+            "caracteres": 149,
+            "puntos": 1,
+            "pedido": "Ventas previstas S/ 500 y reales S/ 420. Resume en un único punto para la reunión. Calcula e incluye el faltante en soles. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:05.602Z",
+            "panel": "pyq01i0qy",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 24
+          }
+        ]
+      },
+      "tokens": 242,
+      "llamadas": 1,
+      "ms": 2952,
+      "bloqueo": ""
+    },
+    {
+      "id": "presupuesto-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Ventas por debajo de lo previsto: brecha de S/ 80",
+        "puntos": [
+          "Ventas reales de S/ 420 vs. S/ 500 previstos: faltante de S/ 80 (16% del objetivo).",
+          "Decisión: revisar la estrategia comercial e intensificar acciones de venta para cerrar la brecha."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Ventas por debajo de lo previsto: brecha de S/ 80",
+            "• Ventas reales de S/ 420 vs. S/ 500 previstos: faltante de S/ 80 (16% del objetivo).\n• Decisión: revisar la estrategia comercial e intensificar acciones de venta para cerrar la brecha."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:05.613Z",
+            "panel": "p6mwgjoii",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:09.411Z",
+            "panel": "p6mwgjoii",
+            "ok": true,
+            "ms": 3798,
+            "caracteres": 158,
+            "puntos": 2,
+            "pedido": "Ventas previstas S/ 500 y reales S/ 420. Elige el mensaje principal y propone una decisión. Calcula e incluye el faltante en soles. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:09.411Z",
+            "panel": "p6mwgjoii",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 49
+          }
+        ]
+      },
+      "tokens": 308,
+      "llamadas": 1,
+      "ms": 3805,
+      "bloqueo": ""
+    },
+    {
+      "id": "presupuesto-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "titulo": "Borrador: Ventas previstas vs. reales",
+        "puntos": [
+          "Ventas previstas S/ 500 frente a ventas reales S/ 420.",
+          "Faltante respecto de lo previsto: S/ 80."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:09.422Z",
+            "panel": "phvibule9",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:14.233Z",
+            "panel": "phvibule9",
+            "ok": true,
+            "ms": 4811,
+            "caracteres": 152,
+            "puntos": 2,
+            "pedido": "Ventas previstas S/ 500 y reales S/ 420. Entrega solo un borrador para que lo revise. Calcula e incluye el faltante en soles. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 239,
+      "llamadas": 1,
+      "ms": 4829,
+      "bloqueo": ""
+    },
+    {
+      "id": "presupuesto-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Brecha de ventas: S/ 80 bajo lo previsto",
+        "puntos": [
+          "Ventas previstas S/ 500 frente a ventas reales S/ 420.",
+          "Faltante: S/ 500 − S/ 420 = S/ 80 (cumplimiento de 84%).",
+          "Hipótesis de riesgo: una menor demanda o desabastecimiento puntual habría limitado las ventas; pendiente de validar con datos de tráfico e inventario."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Brecha de ventas: S/ 80 bajo lo previsto",
+            "• Ventas previstas S/ 500 frente a ventas reales S/ 420.\n• Faltante: S/ 500 − S/ 420 = S/ 80 (cumplimiento de 84%).\n• Hipótesis de riesgo: una menor demanda o desabastecimiento puntual habría limitado las ventas; pendiente de validar con datos de tráfico e inventario."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:14.260Z",
+            "panel": "pd3vxiabo",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:20.543Z",
+            "panel": "pd3vxiabo",
+            "ok": true,
+            "ms": 6283,
+            "caracteres": 151,
+            "puntos": 3,
+            "pedido": "Ventas previstas S/ 500 y reales S/ 420. Explica un riesgo plausible como hipótesis. Calcula e incluye el faltante en soles. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:20.543Z",
+            "panel": "pd3vxiabo",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 40
+          }
+        ]
+      },
+      "tokens": 520,
+      "llamadas": 1,
+      "ms": 6284,
+      "bloqueo": ""
+    },
+    {
+      "id": "tipo-cambio-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Cifra esperada 375, observadas 100, 3.75, 100, 3.75, 375.00, 375.00, 3.75"
+      ],
+      "traza": {
+        "titulo": "Pago de US$ 100 a tipo de cambio S/ 3.75",
+        "puntos": [
+          "Importe en soles: US$ 100 × S/ 3.75 = S/ 375.00",
+          "Acción: registrar el pago por S/ 375.00 indicando el tipo de cambio aplicado (S/ 3.75) y adjuntar el comprobante.",
+          "Seguimiento: verificar en el próximo cierre que el pago figure conciliado y que el tipo de cambio usado coincida con el del día de la operación."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Pago de US$ 100 a tipo de cambio S/ 3.75",
+            "• Importe en soles: US$ 100 × S/ 3.75 = S/ 375.00\n• Acción: registrar el pago por S/ 375.00 indicando el tipo de cambio aplicado (S/ 3.75) y adjuntar el comprobante.\n• Seguimiento: verificar en el próximo cierre que el pago figure conciliado y que el tipo de cambio usado coincida con el del día de la operación."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:20.549Z",
+            "panel": "p12hw9se2",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:26.923Z",
+            "panel": "p12hw9se2",
+            "ok": true,
+            "ms": 6374,
+            "caracteres": 158,
+            "puntos": 3,
+            "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Propón una acción y cómo hacer su seguimiento. Calcula e incluye el importe en soles. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:26.923Z",
+            "panel": "p12hw9se2",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 40
+          }
+        ]
+      },
+      "tokens": 423,
+      "llamadas": 1,
+      "ms": 6381,
+      "bloqueo": ""
+    },
+    {
+      "id": "tipo-cambio-breve",
+      "categoria": "breve",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Cifra esperada 375, observadas 100, 3.75, 375.00"
+      ],
+      "traza": {
+        "titulo": "Pago en moneda extranjera",
+        "puntos": [
+          "Pago de US$ 100 al tipo de cambio de S/ 3.75 equivale a S/ 375.00"
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Pago en moneda extranjera",
+            "• Pago de US$ 100 al tipo de cambio de S/ 3.75 equivale a S/ 375.00"
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:26.938Z",
+            "panel": "pvmve1kq5",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:30.934Z",
+            "panel": "pvmve1kq5",
+            "ok": true,
+            "ms": 3996,
+            "caracteres": 153,
+            "puntos": 1,
+            "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Resume en un único punto para la reunión. Calcula e incluye el importe en soles. Usa exactamente 1 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:30.934Z",
+            "panel": "pvmve1kq5",
+            "ok": true,
+            "ms": 0,
+            "puntos": 1,
+            "caracteres_titulo": 25
+          }
+        ]
+      },
+      "tokens": 231,
+      "llamadas": 1,
+      "ms": 4012,
+      "bloqueo": ""
+    },
+    {
+      "id": "tipo-cambio-directorio",
+      "categoria": "directorio",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "titulo": "Pago de US$ 100 al tipo de cambio S/ 3.75",
+        "puntos": [
+          "Importe a pagar: US$ 100 × S/ 3.75 = S/ 375.",
+          "Decisión propuesta: aprobar hoy el pago de S/ 375 al tipo de cambio vigente."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Pago de US$ 100 al tipo de cambio S/ 3.75",
+            "• Importe a pagar: US$ 100 × S/ 3.75 = S/ 375.\n• Decisión propuesta: aprobar hoy el pago de S/ 375 al tipo de cambio vigente."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:30.957Z",
+            "panel": "pi97nnf36",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:36.114Z",
+            "panel": "pi97nnf36",
+            "ok": true,
+            "ms": 5157,
+            "caracteres": 162,
+            "puntos": 2,
+            "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Elige el mensaje principal y propone una decisión. Calcula e incluye el importe en soles. Usa exactamente 2 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:36.114Z",
+            "panel": "pi97nnf36",
+            "ok": true,
+            "ms": 0,
+            "puntos": 2,
+            "caracteres_titulo": 41
+          }
+        ]
+      },
+      "tokens": 383,
+      "llamadas": 1,
+      "ms": 5172,
+      "bloqueo": ""
+    },
+    {
+      "id": "tipo-cambio-revision",
+      "categoria": "revision",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [
+        "Cifra esperada 375, observadas 100, 3.75, 375.00, 100, 3.75"
+      ],
+      "traza": {
+        "titulo": "Borrador: Pago en dólares a soles",
+        "puntos": [
+          "Pago de US$ 100 al tipo de cambio de S/ 3.75.",
+          "Importe en soles: S/ 375.00 (100 × 3.75). Borrador pendiente de revisión."
+        ],
+        "diapositivas": [
+          "Agenda"
+        ],
+        "revision": true,
+        "confirmar": false,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:36.140Z",
+            "panel": "pzvkxqek0",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:40.210Z",
+            "panel": "pzvkxqek0",
+            "ok": true,
+            "ms": 4070,
+            "caracteres": 156,
+            "puntos": 2,
+            "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Entrega solo un borrador para que lo revise. Calcula e incluye el importe en soles. Usa exactamente 2 viñetas."
+          }
+        ]
+      },
+      "tokens": 277,
+      "llamadas": 1,
+      "ms": 4079,
+      "bloqueo": ""
+    },
+    {
+      "id": "tipo-cambio-riesgo",
+      "categoria": "riesgo",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Cifra esperada 375, observadas 100, 3.75, 100, 3.75, 375.00, 375.00"
+      ],
+      "traza": {
+        "titulo": "Pago de US$ 100 al tipo de cambio S/ 3.75",
+        "puntos": [
+          "Importe en soles: US$ 100 × S/ 3.75 = S/ 375.00.",
+          "Riesgo (hipótesis): si el tipo de cambio sube antes de efectuar el pago, el desembolso en soles podría ser mayor a S/ 375.00.",
+          "Mitigación sugerida: confirmar el tipo de cambio y la fecha de operación antes de pagar."
+        ],
+        "diapositivas": [
+          "Agenda",
+          [
+            "Pago de US$ 100 al tipo de cambio S/ 3.75",
+            "• Importe en soles: US$ 100 × S/ 3.75 = S/ 375.00.\n• Riesgo (hipótesis): si el tipo de cambio sube antes de efectuar el pago, el desembolso en soles podría ser mayor a S/ 375.00.\n• Mitigación sugerida: confirmar el tipo de cambio y la fecha de operación antes de pagar."
+          ]
+        ],
+        "revision": true,
+        "confirmar": true,
+        "eventos": [
+          {
+            "tipo": "panel_abierto",
+            "ts": "2026-12-06T14:52:40.229Z",
+            "panel": "pomj01g8r",
+            "nivel": "info",
+            "host": "PowerPoint",
+            "plataforma": "PC",
+            "version_office": "16.0",
+            "powerpoint_api_1_4": true
+          },
+          {
+            "tipo": "borrador",
+            "ts": "2026-12-06T14:52:46.565Z",
+            "panel": "pomj01g8r",
+            "ok": true,
+            "ms": 6336,
+            "caracteres": 155,
+            "puntos": 3,
+            "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Explica un riesgo plausible como hipótesis. Calcula e incluye el importe en soles. Usa exactamente 3 viñetas."
+          },
+          {
+            "tipo": "insertar",
+            "ts": "2026-12-06T14:52:46.565Z",
+            "panel": "pomj01g8r",
+            "ok": true,
+            "ms": 0,
+            "puntos": 3,
+            "caracteres_titulo": 41
+          }
+        ]
+      },
+      "tokens": 520,
+      "llamadas": 1,
+      "ms": 6339,
+      "bloqueo": ""
+    }
+  ]
+}

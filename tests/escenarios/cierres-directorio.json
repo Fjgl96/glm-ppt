@@ -1,0 +1,24 @@
+{
+  "id": "cierres-directorio",
+  "categoria": "directorio",
+  "pedido": "El cierre pasó de 10 a 7 días. Elige el mensaje principal y propone una decisión. Calcula e incluye la reducción porcentual. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 2,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

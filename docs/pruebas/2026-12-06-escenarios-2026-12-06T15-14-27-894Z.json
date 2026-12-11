@@ -1,0 +1,26 @@
+{
+  "app": "glm-ppt",
+  "modelo": "glm-5.4",
+  "commit": "1aebcc0c62271b4c1ef912cd5bcb77a8da2be2e0",
+  "codigo": "626e205dfa53861e51a4ddf28e3eb66258f00bf348d36f6b0087f921b5841437",
+  "huella": "13b07dd7f19920f9c6ebde269bbcb664609982f18daa585cacf8d9f550d860af",
+  "inicio": "2026-12-06T15:14:27.894Z",
+  "reanuda": "2026-12-06-escenarios-2026-12-06T15-12-23-410Z.json",
+  "repeticiones": 3,
+  "presupuesto": 900000,
+  "tokens": 0,
+  "previstas": 153,
+  "corridas": [
+    {
+      "id": "caja-accion",
+      "categoria": "accion",
+      "repeticion": 1,
+      "pasos": null,
+      "fallas": [],
+      "tokens": 0,
+      "llamadas": 0,
+      "ms": 1027,
+      "bloqueo": "Proveedor HTTP 429 (código 1308). Reinicio anunciado por el proveedor: 2026-12-07 01:27:54."
+    }
+  ]
+}

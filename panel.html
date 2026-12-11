@@ -1,5 +1,72 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GLM para PowerPoint</title>
-<style>*{box-sizing:border-box}body{font:15px 'Segoe UI',sans-serif;color:#192e47;padding:16px}label,textarea,input{display:block;width:100%}textarea,input{font:inherit;padding:8px;margin:6px 0 12px;border:1px solid #8493a3;border-radius:4px}button{padding:9px 15px;background:#164678;color:white;border:0;border-radius:4px}button:disabled{opacity:.55}</style>
-<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script><script defer src="/panel.js"></script></head>
-<body><h1>Nueva diapositiva</h1><label for="prompt">¿Qué quieres presentar?</label><textarea id="prompt" rows="5" maxlength="15000"></textarea><button id="generate">Generar borrador</button>
-<p role="status" id="status"></p><section hidden id="preview"><label for="title">Título</label><input id="title"><label for="body">Puntos principales, uno por línea</label><textarea id="body" rows="8"></textarea><button id="insert" disabled>Insertar en PowerPoint</button></section></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GLM para PowerPoint</title>
+  <style>
+    * { box-sizing: border-box }
+    body { font: 14px 'Segoe UI', sans-serif; color: #192e47; background: #f6f8fb; margin: 0; padding: 16px }
+    h1 { margin: 0 0 16px; font-size: 24px }
+    h2 { margin: 0 0 12px; font-size: 18px }
+    label, textarea, input, select { display: block; width: 100% }
+    label { font-weight: 600 }
+    textarea, input, select { font: inherit; padding: 8px; margin: 6px 0 12px; border: 1px solid #8493a3; border-radius: 4px }
+    input, select { background: white; color: inherit }
+    textarea { resize: vertical }
+    button { padding: 9px 12px; background: #164678; color: white; border: 0; border-radius: 4px; font: inherit; font-weight: 600 }
+    button:disabled { opacity: .55 }
+    button.secundario { background: #e4ebf2; color: #192e47 }
+    section { background: white; border: 1px solid #dce5ef; border-radius: 8px; padding: 13px; margin: 12px 0 }
+    small { display: block; margin: -4px 0 12px; color: #415773 }
+    nav { display: flex; gap: 7px; align-items: center; justify-content: space-between; margin: 8px 0 14px }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: #234361; margin: 8px 0 14px }
+    #seccion { color: #11605f; font-weight: 650; margin-bottom: 10px }
+    #status { min-height: 1em }
+    #excel { color: #11605f; font-size: 12px; margin: -8px 0 12px }
+    #recibido { margin: 0 0 12px }
+  </style>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script defer src="/panel.js"></script>
+</head>
+<body>
+  <h1>GLM para PowerPoint</h1>
+  <p id="excel" hidden>Conectado con GLM para Excel: el paquete que envíes desde Excel llega aquí para revisión.</p>
+  <label for="modo">Qué quieres preparar</label>
+  <select id="modo">
+    <option value="slide">Una diapositiva</option>
+    <option value="ma">Propuesta de M&amp;A</option>
+    <option value="estados">Análisis de estados financieros</option>
+  </select>
+  <div id="entrada-paquete" hidden>
+    <label for="paquete">Paquete de indicadores de GLM para Excel (opcional)</label>
+    <input type="file" id="paquete" accept=".json,application/json">
+    <div id="recibido" hidden><p id="recibido-texto"></p><button class="secundario" id="quitar-paquete">Quitar paquete</button></div>
+    <small>Al generar, se envían el pedido y los datos del paquete al proveedor configurado. El nombre del libro y las celdas se mantienen en el complemento.</small>
+  </div>
+  <label for="prompt">Objetivo, audiencia o contenido</label>
+  <textarea id="prompt" rows="5" maxlength="15000"></textarea>
+  <button id="generate">Generar borrador</button>
+  <p role="status" id="status"></p>
+  <section hidden id="preview">
+    <label for="title">Título</label><input id="title">
+    <label for="body">Puntos principales, uno por línea</label><textarea id="body" rows="8"></textarea>
+    <button id="insert" disabled>Insertar en PowerPoint</button>
+  </section>
+  <section hidden id="preview-deck">
+    <h2>Revisar presentación</h2>
+    <p id="estado-deck"></p>
+    <nav aria-label="Diapositivas del borrador">
+      <button class="secundario" id="anterior">Anterior</button><span id="posicion"></span><button class="secundario" id="siguiente">Siguiente</button>
+    </nav>
+    <p id="seccion"></p>
+    <label for="titulo-deck">Título</label><input id="titulo-deck" maxlength="100">
+    <label for="lectura">Lectura</label><textarea id="lectura" rows="3" maxlength="150"></textarea>
+    <label for="riesgo">Riesgo o límite</label><textarea id="riesgo" rows="3" maxlength="150"></textarea>
+    <label for="paso">Siguiente paso</label><textarea id="paso" rows="3" maxlength="150"></textarea>
+    <details open><summary>Cifras y celdas de origen</summary><pre id="evidencia"></pre></details>
+    <details id="bloque-pendientes" hidden><summary>Pendientes aportados desde Excel</summary><pre id="pendientes"></pre></details>
+    <button id="insert-deck" disabled>Insertar presentación en PowerPoint</button>
+  </section>
+</body>
+</html>

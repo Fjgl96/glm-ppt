@@ -1,0 +1,24 @@
+{
+  "id": "cierres-accion",
+  "categoria": "accion",
+  "pedido": "El cierre pasó de 10 a 7 días. Propón una acción y cómo hacer su seguimiento. Calcula e incluye la reducción porcentual. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

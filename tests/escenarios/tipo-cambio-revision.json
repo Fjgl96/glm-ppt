@@ -1,0 +1,24 @@
+{
+  "id": "tipo-cambio-revision",
+  "categoria": "revision",
+  "pedido": "Pago de US$ 100 al tipo de cambio de S/ 3.75. Entrega solo un borrador para que lo revise. Calcula e incluye el importe en soles. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": false,
+  "esperado": {
+    "duro": {
+      "cifra": "375",
+      "puntos": 2,
+      "diapositivas": 1
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "capex-riesgo",
+  "categoria": "riesgo",
+  "pedido": "Inversión aprobada S/ 90 y ejecutada S/ 60. Explica un riesgo plausible como hipótesis. Calcula e incluye el saldo pendiente. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 3,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

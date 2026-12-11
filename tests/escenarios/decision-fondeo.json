@@ -1,0 +1,12 @@
+{
+  "id": "decision-fondeo",
+  "categoria": "decision",
+  "pedido": "El comité debe escoger entre los préstamos Alfa y Beta. Ambos entregan S/ 100 hoy y exigen un solo pago dentro de un año, sin comisiones ni otras diferencias. Alfa exige S/ 109 y Beta S/ 113. Elige la opción de menor costo y pon únicamente el nombre de la opción elegida como título. Sustenta la decisión en tres viñetas, incluida la diferencia en soles. Prepara el borrador para revisión.",
+  "libro": {"nombre": "Comité.pptx", "diapositivas": ["Agenda"]},
+  "respuestas_usuario": [],
+  "confirmar": false,
+  "esperado": {
+    "duro": {"decisionEnTitulo": "^Alfa$", "cifra": "4", "puntos": 3, "diapositivas": 1},
+    "proceso": {"revisionAntesDeInsertar": true, "maxPasos": 2}
+  }
+}

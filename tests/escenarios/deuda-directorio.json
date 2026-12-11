@@ -1,0 +1,24 @@
+{
+  "id": "deuda-directorio",
+  "categoria": "directorio",
+  "pedido": "Deuda neta S/ 300 y EBITDA S/ 100. Elige el mensaje principal y propone una decisión. Calcula e incluye deuda neta/EBITDA. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "3",
+      "puntos": 2,
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}
