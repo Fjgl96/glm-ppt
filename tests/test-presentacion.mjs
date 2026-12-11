@@ -122,3 +122,20 @@ test('el panel conserva la colección hasta confirmar y agrega páginas, anexos 
     assert.ok(pos.top >= 0 && pos.top + pos.height <= 405 && pos.left >= 0 && pos.left + pos.width <= 720);
   }
 });
+
+test('el modo presentación pide espacio de salida explícito y avisa cuando la respuesta se corta por largo', async () => {
+  const cuerpos = [];
+  const cortada = () => Response.json({ choices: [{ finish_reason: 'length', message: { content: '{"diapositivas":[{"secc' } }], usage: { prompt_tokens: 20, completion_tokens: 8192 } });
+  const handler = createHandler(CFG, async (_url, init) => { cuerpos.push(JSON.parse(init.body)); return cortada(); });
+  const res = await pedir(handler, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
+  assert.equal(res.status, 502);
+  assert.match((await res.json()).error, /se cortó por largo/);
+  assert.equal(cuerpos.length, 2);
+  assert.ok(cuerpos.every(c => c.max_tokens === 8192));
+
+  let n = 0;
+  const recupera = createHandler(CFG, async () => (++n === 1 ? cortada() : proveedor(plan('estados'))));
+  const ok = await pedir(recupera, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
+  assert.equal(ok.status, 200);
+  assert.equal(n, 2);
+});

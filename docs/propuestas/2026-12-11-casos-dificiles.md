@@ -30,3 +30,15 @@ la línea base para la primera mejora.
 ## Riesgos
 `soloCifras` puede marcar una cifra legítima que no se previó (un año, un conteo). Si pasa, se agrega al caso y se
 vuelve a medir solo ese caso.
+
+## Línea base (11 de diciembre de 2026, GLM-5.4, `0cb07fa`)
+
+189 corridas, 198 864 tokens, sin cortes del proveedor. Los 51 casos de antes siguen en 153 de 153.
+
+| Categoría nueva | Resultado | Qué pasó |
+|---|---:|---|
+| calculo | 8 de 12 | 4 fallas marcan `× 100` o `÷ 1000` como cifra inventada: es un error del evaluador, no del modelo |
+| faltante | 8 de 12 | el tipo de cambio se inventa en 3 de 3 (S/ 3,75 «como hipótesis»); 1 falla de evaluador (`× 100`) |
+| presentacion | 1 de 12 | el servidor rechaza 11 de 12 borradores tras el reintento |
+
+En presentación, los tokens son casi idénticos entre repeticiones (unos 4 950 por llamada). Eso apunta a que la respuesta se corta en el límite de salida por omisión del proveedor antes de cerrar el JSON de cinco secciones. Se corrige en esta misma rama: `max_tokens` explícito para ese modo, registro de `finish_reason` en la bitácora y un mensaje claro cuando la respuesta se corta. El evaluador acepta las constantes de fórmula 100, 1000 y 1 000 000.

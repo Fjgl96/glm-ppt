@@ -105,3 +105,15 @@ test('cada caso nuevo tiene lo que el banco necesita para medirlo', () => {
     }
   }
 });
+
+test('las constantes de fórmula (× 100, ÷ 1000) no cuentan como cifras inventadas', async () => {
+  const caso = JSON.parse(readFileSync(new URL('./escenarios/calculo-unidades.json', import.meta.url)));
+  const cfg = getConfig({LLM_API_KEY:'simulada', LLM_MODEL:'guion', LLM_BASE_URL:'https://simulado.invalid'});
+  const n = caso.esperado.duro.bullets || 2;
+  for (const [punto, limpio] of [['Equivale a S/ 2.35 millones (2350 ÷ 1000).', true], ['Equivale a S/ 2.35 millones, con caja de S/ 400 mil.', false]]) {
+    const bullets = [punto].concat(Array(n - 1).fill('Deuda financiera de S/ 2350 mil.'));
+    const content = JSON.stringify({title:'Deuda financiera', bullets});
+    const resultado = await turno(caso, async () => Response.json({choices:[{message:{content}}]}), cfg);
+    assert.equal(resultado.fallas.length === 0, limpio, resultado.fallas.join('\n'));
+  }
+});

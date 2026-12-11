@@ -15,8 +15,10 @@ export function lecturasDeCifras(texto) {
   });
 }
 
+// Constantes de fórmula (× 100 para un porcentaje, ÷ 1000 para pasar de miles a millones) no son cifras inventadas.
+const CONSTANTES = [100, 1000, 1000000];
 function cifrasAjenas(texto, permitidas) {
-  const ok = permitidas.map(Number);
+  const ok = permitidas.map(Number).concat(CONSTANTES);
   return lecturasDeCifras(texto).filter(lecturas => !lecturas.some(v => ok.some(p => Math.abs(v - p) < 1e-9)))
     .map(lecturas => lecturas[0]);
 }
