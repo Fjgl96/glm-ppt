@@ -32,3 +32,9 @@ Al restablecerse el proveedor, `--reanudar docs/pruebas/<detalle-de-corrida>.jso
 ## Presentaciones financieras
 
 Elige una diapositiva, una propuesta de M&A o un análisis de estados financieros. Los dos perfiles financieros crean un borrador de cinco secciones con evidencia del paquete de Excel, anexos de fuentes y pendientes. Revisa y edita el borrador antes de insertar. [Criterios y pasos](docs/referencias-presentaciones.md).
+
+## Paquete desde Excel (v0.3)
+
+Con GLM para Excel v0.11 abierto en el mismo equipo, el panel muestra «Conectado con GLM para Excel». En Excel, la tarjeta del paquete para presentaciones trae **Enviar a PowerPoint**: las cifras llegan a este panel sin descargar ni adjuntar el archivo. El panel muestra «Paquete recibido de Excel», pasa a «Propuesta de M&A» si estabas en una diapositiva sin borrador, y espera a que escribas el objetivo y generes. Nada se inserta sin tu revisión. «Quitar paquete» lo descarta; si adjuntas un archivo, manda el archivo.
+
+El servidor (3011) habla con el de Excel (3000) de servidor a servidor, con los certificados de `npm run certs`. Solo acepta paquetes de cifras: cualquier otro pedido de Excel se rechaza sin llegar al panel.
