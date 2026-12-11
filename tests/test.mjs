@@ -235,3 +235,24 @@ test("resumen distingue bloqueos de prueba y estados de llamadas fallidas", () =
   assert.equal(r.apps["glm-ppt"].errores, 1);
   assert.ok(r.senales.some(s => s.includes("500") && !s.includes("200")));
 });
+
+test('resumen de logs: status_error solo con llamadas fallidas y los bloqueos de la prueba aparte (propuestas 3 y 5 de glm-excel)', () => {
+  const base = { app: 'glm-ppt', version: '0.2.1', sesion: 's1', origen: 'servidor' };
+  const r = resumir([
+    { ...base, ts: '2026-12-07T10:00:00Z', tipo: 'llamada_modelo', nivel: 'info', ok: true, status: 200, ms: 800 },
+    { ...base, ts: '2026-12-07T10:01:00Z', tipo: 'llamada_modelo', nivel: 'error', ok: false, status: 401, ms: 300 },
+    { ...base, ts: '2026-12-07T10:02:00Z', tipo: 'bloqueado', nivel: 'aviso', de_prueba: true, ruta: '/draft' },
+  ]);
+  assert.deepEqual(r.modelo['glm-ppt'].status_error, [401]);
+  assert.equal(r.apps['glm-ppt'].avisos, 0);
+  assert.equal(r.apps['glm-ppt'].de_prueba, 1);
+  assert.ok(!r.senales.some(s => /bloqueados/.test(s)));
+});
+
+// bitacora.mjs, scripts/prueba-integral.mjs y scripts/ver-logs.mjs deben ser iguales en los dos repositorios.
+test('archivos compartidos idénticos en glm-ppt y glm-excel', { skip: !fs.existsSync(path.join(ROOT, '..', 'glm-excel', 'bitacora.mjs')) && 'glm-excel no está en ../glm-excel' }, () => {
+  const leer = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+  const distintos = ['bitacora.mjs', 'scripts/prueba-integral.mjs', 'scripts/ver-logs.mjs']
+    .filter(f => !fs.existsSync(path.join(ROOT, '..', 'glm-excel', f)) || leer(path.join(ROOT, f)) !== leer(path.join(ROOT, '..', 'glm-excel', f)));
+  assert.deepEqual(distintos, [], 'Copia estos archivos al otro repositorio en el mismo ciclo (AGENTS.md de glm-excel, regla 4): ' + distintos.join(', '));
+});
