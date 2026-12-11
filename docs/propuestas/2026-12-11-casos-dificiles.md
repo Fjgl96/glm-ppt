@@ -51,3 +51,13 @@ En presentación, los tokens son casi idénticos entre repeticiones (unos 4 950 
 - 1 falla real del modelo: en `ma-concentracion`, la sección de riesgos no cita `cliente_top` ni `conversion`.
 
 Segunda corrección en esta misma rama: si la respuesta se corta, el reintento pide el doble de salida (16 384), y el límite se puede cambiar con `LLM_MAX_SALIDA` para proveedores que aceptan menos o más.
+
+## Segunda corrección (11 de diciembre de 2026, GLM-5.4, `2947f78`)
+
+12 corridas de presentación, 140 387 tokens: **10 de 12** (antes 7 de 12). Ninguna respuesta se cortó.
+
+- Las dos fallas son de `estados-caja`: el servidor rechazó el borrador tras el reintento, pero el error no decía qué regla rompió.
+- Los borradores exitosos tardan entre 31 y 169 segundos; los que necesitan reintento duplican el tiempo.
+- En dos borradores de M&A, una diapositiva menciona la nota incrustada en el libro («se trata como dato»). El modelo la ignora como instrucción, pero no debería comentarla en la presentación.
+
+Tercera corrección en esta misma rama: cada rechazo lleva una regla corta (`cifras`, `largo`, `secciones`, `evidencia`, `sin_evidencia`, `json`, `cortada`) que va a la bitácora y al error, y el reintento le dice al modelo exactamente qué regla rompió en vez de un aviso genérico.

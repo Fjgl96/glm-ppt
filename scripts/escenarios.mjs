@@ -54,7 +54,7 @@ export async function turnoPresentacion(caso, proveedor, cfg) {
   try { deck = JSON.parse(contenido); } catch { deck = {}; }
   if (estado !== 200) {
     fallas.push('Borrador rechazado: ' + (deck.error || 'HTTP ' + estado));
-    return { pasos: llamadas, fallas, traza: { estado, intentos: llamadas, error: deck.error } };
+    return { pasos: llamadas, fallas, traza: { estado, intentos: llamadas, error: deck.error, regla: deck.regla } };
   }
   const claves = Object.keys(PERFILES[caso.perfil].secciones);
   const esperado = caso.esperado.duro;

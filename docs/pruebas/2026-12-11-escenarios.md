@@ -306,3 +306,35 @@ Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-11-esc
 | ma-valoracion | 2 | 1 | 63242 | 8449 | OK |
 | ma-valoracion | 3 | 2 | 135562 | 18062 | Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida. |
 
+## Corrida 2026-12-11T23:15:23.805Z
+
+Modelo: glm-5.4. Commit: 2947f78c9d42086efbea623d0d875064ae267a0d. Expectativas SHA256: fe8014a58ae6fe017a2d9bab148d1db62c4312dc2224b9f3be0f6cbf2b59a3dc.
+Repeticiones previstas: 3; completadas 12/12. Tokens: 140387/900000. Éxito global: 83.3 %.
+Evidencia completa de herramientas, confirmaciones y respuestas: [2026-12-11-escenarios-2026-12-11T23-15-23-805Z.json](2026-12-11-escenarios-2026-12-11T23-15-23-805Z.json).
+
+| Categoría | Corridas | Éxito |
+|---|---:|---:|
+| presentacion | 12/12 | 83.3 % |
+
+| Caso | Corridas | Éxito |
+|---|---:|---:|
+| estados-caja | 3/3 | 33.3 % |
+| estados-sin-paquete | 3/3 | 100.0 % |
+| ma-concentracion | 3/3 | 100.0 % |
+| ma-valoracion | 3/3 | 100.0 % |
+
+| Caso | Rep. | Pasos | ms | Tokens | Resultado y evidencia |
+|---|---:|---:|---:|---:|---|
+| estados-caja | 1 | 2 | 109969 | 14648 | Borrador rechazado: El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar. |
+| estados-caja | 2 | 2 | 119887 | 16412 | OK |
+| estados-caja | 3 | 2 | 81567 | 11503 | Borrador rechazado: El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar. |
+| estados-sin-paquete | 1 | 1 | 40807 | 5013 | OK |
+| estados-sin-paquete | 2 | 1 | 58680 | 7177 | OK |
+| estados-sin-paquete | 3 | 2 | 89401 | 12079 | OK |
+| ma-concentracion | 1 | 2 | 134017 | 18012 | OK |
+| ma-concentracion | 2 | 1 | 40237 | 5481 | OK |
+| ma-concentracion | 3 | 1 | 59132 | 7632 | OK |
+| ma-valoracion | 1 | 2 | 124874 | 16319 | OK |
+| ma-valoracion | 2 | 1 | 31051 | 4105 | OK |
+| ma-valoracion | 3 | 2 | 168934 | 22006 | OK |
+

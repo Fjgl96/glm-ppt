@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { createHandler, getConfig, ORIGEN } from '../server.mjs';
-import { PERFILES, leerPaquete, leerPresentacion } from '../presentacion.mjs';
+import { PERFILES, PISTAS_REINTENTO, leerPaquete, leerPresentacion } from '../presentacion.mjs';
 import { panelSimulado } from './panel-falso.mjs';
 
 const CFG = getConfig({ LLM_BASE_URL: 'https://proveedor.test/v1', LLM_MODEL: 'simulado', LLM_API_KEY: 'clave-de-prueba' });
@@ -140,4 +140,26 @@ test('el modo presentación pide espacio de salida explícito y avisa cuando la 
   const ok = await pedir(recupera, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
   assert.equal(ok.status, 200);
   assert.equal(n, 2);
+});
+
+test('el reintento de presentación dice qué regla rompió el primer borrador y el error la informa', async () => {
+  const sistemas = [];
+  const conCifras = plan('estados');
+  conCifras.diapositivas[2].lectura = 'El flujo cayó 40 % frente al año anterior.';
+  const largo = plan('estados');
+  largo.diapositivas[0].riesgo = 'x'.repeat(151);
+  const handler = createHandler(CFG, async (_url, init) => {
+    sistemas.push(JSON.parse(init.body).messages[0].content);
+    return proveedor(sistemas.length === 1 ? conCifras : largo);
+  });
+  const res = await pedir(handler, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
+  assert.equal(res.status, 502);
+  assert.equal((await res.json()).regla, 'largo');
+  assert.ok(!sistemas[0].includes('La respuesta anterior'));
+  assert.ok(sistemas[1].includes(PISTAS_REINTENTO.cifras));
+
+  let n = 0;
+  const recupera = createHandler(CFG, async () => proveedor(++n === 1 ? largo : plan('estados')));
+  assert.equal((await pedir(recupera, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }))).status, 200);
+  assert.throws(() => leerPresentacion('no es json', { perfil: 'estados', paquete: null }), e => e.regla === 'json');
 });
