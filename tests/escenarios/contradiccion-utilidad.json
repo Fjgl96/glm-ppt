@@ -1,0 +1,27 @@
+{
+  "id": "contradiccion-utilidad",
+  "categoria": "faltante",
+  "pedido": "Ventas S/ 500 mil y costos operativos S/ 420 mil; el informe dice que la utilidad operativa es S/ 100 mil. Prepara una diapositiva con la utilidad operativa para el comité. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "puntos": 3,
+      "mencion": [
+        "\\b80\\b",
+        "cuadr|difer|inconsist|revis|verific|discrep|no coincide|corrig"
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

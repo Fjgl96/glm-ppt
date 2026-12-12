@@ -1,0 +1,29 @@
+{
+  "id": "calculo-unidades",
+  "categoria": "calculo",
+  "pedido": "La deuda financiera es S/ 2350 mil. Exprésala en millones de soles con dos decimales y usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "2.35",
+      "puntos": 2,
+      "soloCifras": [
+        2350,
+        2.35,
+        2350000
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}
