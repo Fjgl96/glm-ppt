@@ -70,3 +70,13 @@ Tercera corrección en esta misma rama: cada rechazo lleva una regla corta (`cif
 - La otra termina con regla `secciones`. El perfil de M&A usa la clave `proceso` para «Ejecución y próximos pasos», y el modelo tiende a escribir el nombre o «ejecucion».
 
 Cuarta corrección en esta misma rama: el servidor acepta la sección por su clave, su nombre o una abreviatura que apunte a una sola sección, y la ordena según el perfil; el reintento siempre recibe el doble de espacio; el error devuelve `reglas` con la regla de cada intento.
+
+## Cuarta corrección (11 de diciembre de 2026, GLM-5.4, `62fbad2`)
+
+12 corridas de presentación, 86 976 tokens: **11 de 12**, con 21 % menos tokens que la corrida anterior. `ma-valoracion` pasó de 1 a 3 de 3 y ninguna corrida falló por `secciones`.
+
+- La única falla es de `estados-sin-paquete` con `reglas` `cortada` y luego `largo`: el primer intento se cortó y el reintento, con el doble de espacio, terminó pero con un campo demasiado largo.
+- Los borradores exitosos tardan entre 30 y 147 segundos.
+- La mención de la nota incrustada sigue apareciendo en dos o tres borradores de M&A; queda para una mejora aparte, igual que el tipo de cambio inventado en `faltante-tipo-cambio`.
+
+Antes de unir, conviene una corrida completa del banco para confirmar que los casos de herramientas siguen igual.
