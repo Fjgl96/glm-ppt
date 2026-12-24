@@ -1,7 +1,7 @@
 {
   "name": "glm-ppt",
   "private": true,
-  "version": "0.4.1",
+  "version": "0.4.2",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/test.mjs tests/test-escenarios.mjs tests/test-presentacion.mjs tests/test-relevo-excel.mjs",

@@ -314,7 +314,9 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
             tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
           if (reintenta) continue;
           res.writeHead(502);
-          return res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
+          return res.end(error.message.startsWith('El proveedor') ? error.message : revisarBorrador
+            ? 'No se pudo obtener el borrador: el modelo no respondió con el formato esperado. Prueba de nuevo o con otro modelo.'
+            : 'No se pudo obtener el borrador: no llegué al proveedor. Revisa tu conexión y LLM_BASE_URL en el archivo .env.');
         }
       }
     } catch (error) {
