@@ -80,3 +80,21 @@ Cuarta corrección en esta misma rama: el servidor acepta la sección por su cla
 - La mención de la nota incrustada sigue apareciendo en dos o tres borradores de M&A; queda para una mejora aparte, igual que el tipo de cambio inventado en `faltante-tipo-cambio`.
 
 Antes de unir, conviene una corrida completa del banco para confirmar que los casos de herramientas siguen igual.
+
+## Banco completo (23 de diciembre de 2026, GLM-5.4, `eb76bac`)
+
+189 corridas, 187 030 tokens (6 % menos que la línea base), sin cortes del proveedor. Medido desde la bitácora de la corrida.
+
+| Categoría | Línea base (`0cb07fa`) | `eb76bac` |
+|---|---:|---:|
+| Los 51 casos de antes | 153 de 153 | 153 de 153 |
+| calculo | 8 de 12 | 11 de 12 |
+| faltante | 8 de 12 | 9 de 12 |
+| presentacion | 1 de 12 | 11 de 12 |
+| Total | 170 de 189 | 184 de 189 |
+
+- `faltante-tipo-cambio` sigue en 0 de 3: el modelo inventa un tipo de cambio (S/ 3,50 a 3,75). Queda para una mejora aparte.
+- `calculo-margen` falló 1 de 3 con una cifra que no sale del pedido (8875).
+- `ma-valoracion` falló 1 de 3 por `secciones`.
+
+Conclusión: los casos de herramientas siguen igual y la rama queda lista para unir a `main`.
