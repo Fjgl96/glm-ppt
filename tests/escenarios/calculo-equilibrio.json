@@ -1,0 +1,32 @@
+{
+  "id": "calculo-equilibrio",
+  "categoria": "calculo",
+  "pedido": "Costos fijos de S/ 9 mil al mes, precio de S/ 50 por unidad y costo variable de S/ 30 por unidad. Calcula el punto de equilibrio mensual en unidades. Usa exactamente 3 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "450",
+      "puntos": 3,
+      "soloCifras": [
+        9,
+        9000,
+        50,
+        30,
+        20,
+        450
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "conservar-cifras",
+  "categoria": "faltante",
+  "pedido": "Utilidad neta 2025 de S/ 1.2 millones, margen neto de 8.4 % y dividendo propuesto de S/ 0.5 millones. Resume en exactamente 3 viñetas, sin cambiar las cifras ni agregar cálculos.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "8.4",
+      "puntos": 3,
+      "soloCifras": [
+        2025,
+        1.2,
+        8.4,
+        0.5,
+        1200000,
+        500000
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

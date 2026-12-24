@@ -34,7 +34,7 @@ export async function banco(app, ejecutar) {
   if(!casos.length) throw Error('Ningún caso coincide con el filtro.');
   const huella=crypto.createHash('sha256').update(JSON.stringify(casos)).digest('hex');
   const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-  const archivosAgente=app==='glm-excel'?['src/agent.js','src/analisis.js','server.mjs']:['server.mjs','panel.js'];
+  const archivosAgente=app==='glm-excel'?['src/agent.js','src/analisis.js','server.mjs']:['server.mjs','panel.js','presentacion.mjs'];
   const revision=crypto.createHash('sha256');
   for(const archivo of archivosAgente) revision.update(fs.readFileSync(archivo));
   const codigo=revision.digest('hex');

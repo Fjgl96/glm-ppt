@@ -1,0 +1,12 @@
+{
+  "id": "estados-sin-paquete",
+  "categoria": "presentacion",
+  "perfil": "estados",
+  "pedido": "Análisis del cierre 2025 para el directorio: ventas de S/ 48 millones, EBITDA de S/ 7.9 millones y deuda neta de 2 veces EBITDA. Todavía no tengo el libro de Excel listo.",
+  "paquete": null,
+  "esperado": {
+    "duro": {
+      "maxIntentos": 2
+    }
+  }
+}

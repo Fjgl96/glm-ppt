@@ -26,10 +26,23 @@ const ID = /^[A-Za-z0-9_-]{1,48}$/;
 const CELDA = /^(?:'(?:[^'[\]\r\n]|'')+'|[^'!\[\]\r\n]+)!\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/i;
 const TEXTO_CALCULO = /\p{N}|[%‰$€£¥]/u;
 
+// Cada error del borrador lleva una regla corta: va a la bitácora y orienta el reintento, sin copiar contenido.
+function fallo(regla, mensaje) { const e = Error(mensaje); e.regla = regla; return e; }
+
+export const PISTAS_REINTENTO = Object.freeze({
+  cifras: 'La respuesta anterior tenía dígitos, porcentajes o símbolos de dinero en título, lectura, riesgo o paso. Escribe esas frases sin ningún dígito; los números van solo por ID de evidencia.',
+  largo: 'La respuesta anterior pasó el límite de caracteres. El título va hasta 100 y lectura, riesgo y paso hasta 150 cada uno: acorta las frases.',
+  campo: 'La respuesta anterior dejó vacío o con saltos de línea algún título, lectura, riesgo o paso. Completa cada campo en una sola línea.',
+  secciones: 'La respuesta anterior no traía todas las secciones del perfil. Devuelve cada sección exactamente una vez y en el orden indicado.',
+  evidencia: 'La respuesta anterior citó IDs que no están en el paquete, repitió alguno o puso más de cuatro. Cita solo IDs del paquete, sin repetir, hasta cuatro por sección.',
+  sin_evidencia: 'La respuesta anterior no citó ningún indicador. Cita en cada sección los IDs del paquete que la sostienen.',
+  json: 'La respuesta anterior no era JSON válido. Devuelve solo el objeto JSON, sin texto antes ni después.',
+  cortada: 'La respuesta anterior se cortó por largo. Responde directo, con frases breves, y cierra el JSON completo.',
+});
+
 function campo(valor, max, etiqueta) {
-  if (typeof valor !== 'string' || !valor.trim() || valor.trim().length > max || /[\x00-\x1f\x7f]/.test(valor)) {
-    throw Error(`Campo inválido: ${etiqueta}.`);
-  }
+  if (typeof valor !== 'string' || !valor.trim() || /[\x00-\x1f\x7f]/.test(valor)) throw fallo('campo', `Campo inválido: ${etiqueta}.`);
+  if (valor.trim().length > max) throw fallo('largo', `Campo inválido: ${etiqueta}.`);
   return valor.trim();
 }
 
@@ -95,14 +108,14 @@ export function mensajesPresentacion({ perfil, pedido, paquete }, reintento) {
     'No mezcles real y proyectado, monedas, definiciones de EBITDA, perímetros o periodos. No equipares un borrador a una recomendación final ni una opinión de equidad.',
     'Devuelve solo JSON con este formato: {"diapositivas":[{"seccion":"clave","titulo":"Conclusión","lectura":"Implicación","riesgo":"Condición","paso":"Acción","evidencia":["id"]}]}',
     esquema,
-    reintento ? 'La respuesta anterior fue inválida. Revisa los nombres de sección, los límites, las citas y la ausencia de cifras nuevas.' : '',
+    !reintento ? '' : PISTAS_REINTENTO[reintento] || 'La respuesta anterior fue inválida. Revisa los nombres de sección, los límites, las citas y la ausencia de cifras nuevas.',
   ].join('\n');
   return [{ role: 'system', content: sistema }, { role: 'user', content: JSON.stringify({ pedido, datos_excel: datos }) }];
 }
 
 function textoNarrativo(valor, max, etiqueta) {
   const t = campo(valor, max, etiqueta);
-  if (TEXTO_CALCULO.test(t)) throw Error('El texto del modelo incluye cifras sin vínculo. Usa los IDs de evidencia.');
+  if (TEXTO_CALCULO.test(t)) throw fallo('cifras', 'El texto del modelo incluye cifras sin vínculo. Usa los IDs de evidencia.');
   return t;
 }
 
@@ -114,17 +127,41 @@ function permiteBarras(evidencia) {
     new Set(evidencia.map(m => JSON.stringify([m.periodo, m.escenario]))).size === evidencia.length;
 }
 
+// El modelo a veces escribe la sección por su nombre ("Ejecución y próximos pasos") o la abrevia ("ejecucion")
+// en lugar de la clave ("proceso"). Se acepta si apunta sin ambigüedad a una sola sección del perfil.
+const normalizar = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function claveDeSeccion(valor, secciones) {
+  const v = normalizar(valor);
+  if (!v) return '';
+  const exactas = secciones.filter(([clave, [nombre]]) => v === normalizar(clave) || v === normalizar(nombre));
+  if (exactas.length === 1) return exactas[0][0];
+  const prefijos = v.length >= 4 ? secciones.filter(([, [nombre]]) => normalizar(nombre).startsWith(v)) : [];
+  return prefijos.length === 1 ? prefijos[0][0] : '';
+}
+
 export function leerPresentacion(contenido, { perfil, paquete }) {
-  const respuesta = JSON.parse(String(contenido || '').trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ''));
+  let respuesta;
+  try { respuesta = JSON.parse(String(contenido || '').trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, '')); }
+  catch { throw fallo('json', 'El borrador no es JSON válido.'); }
   const secciones = Object.entries(PERFILES[perfil].secciones);
-  const plan = respuesta?.diapositivas;
-  if (!Array.isArray(plan) || plan.length !== secciones.length) throw Error('El borrador no contiene todas las secciones del perfil.');
+  const crudo = respuesta?.diapositivas;
+  if (!Array.isArray(crudo) || crudo.length !== secciones.length) throw fallo('secciones', 'El borrador no contiene todas las secciones del perfil.');
+  // Cada sección exactamente una vez; si llegan en otro orden, se ordenan según el perfil.
+  const porClave = new Map();
+  for (const s of crudo) {
+    const clave = claveDeSeccion(s?.seccion, secciones);
+    if (!clave || porClave.has(clave)) throw fallo('secciones', 'Sección fuera de orden o evidencia ajena al paquete.');
+    porClave.set(clave, s);
+  }
+  const plan = secciones.map(([clave]) => ({ ...porClave.get(clave), seccion: clave }));
   const metricas = new Map((paquete?.metricas ?? []).map(m => [m.id, m]));
   const diapositivas = secciones.map(([clave, [seccion]], i) => {
     const s = plan[i];
-    if (s?.seccion !== clave || !Array.isArray(s.evidencia) || s.evidencia.length > 4 ||
+    if (s?.seccion !== clave) throw fallo('secciones', 'Sección fuera de orden o evidencia ajena al paquete.');
+    if (!Array.isArray(s.evidencia) || s.evidencia.length > 4 ||
         new Set(s.evidencia).size !== s.evidencia.length || s.evidencia.some(id => !metricas.has(id))) {
-      throw Error('Sección fuera de orden o evidencia ajena al paquete.');
+      throw fallo('evidencia', 'Sección fuera de orden o evidencia ajena al paquete.');
     }
     const evidencia = s.evidencia.map(id => metricas.get(id));
     return {
@@ -135,7 +172,7 @@ export function leerPresentacion(contenido, { perfil, paquete }) {
       evidencia, diseno: permiteBarras(evidencia) ? 'barras' : evidencia.length ? 'cuadro' : 'analisis',
     };
   });
-  if (metricas.size && diapositivas.every(d => !d.evidencia.length)) throw Error('El borrador omitió toda la evidencia aportada.');
+  if (metricas.size && diapositivas.every(d => !d.evidencia.length)) throw fallo('sin_evidencia', 'El borrador omitió toda la evidencia aportada.');
   return {
     perfil: PERFILES[perfil].nombre,
     libro: paquete?.libro ?? null, corte: paquete?.corte ?? null,

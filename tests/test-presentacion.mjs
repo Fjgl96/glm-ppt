@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { createHandler, getConfig, ORIGEN } from '../server.mjs';
-import { PERFILES, leerPaquete, leerPresentacion } from '../presentacion.mjs';
+import { PERFILES, PISTAS_REINTENTO, leerPaquete, leerPresentacion } from '../presentacion.mjs';
 import { panelSimulado } from './panel-falso.mjs';
 
 const CFG = getConfig({ LLM_BASE_URL: 'https://proveedor.test/v1', LLM_MODEL: 'simulado', LLM_API_KEY: 'clave-de-prueba' });
@@ -121,4 +121,63 @@ test('el panel conserva la colección hasta confirmar y agrega páginas, anexos 
   for (const { pos } of panel.llamadasPP) {
     assert.ok(pos.top >= 0 && pos.top + pos.height <= 405 && pos.left >= 0 && pos.left + pos.width <= 720);
   }
+});
+
+test('el modo presentación pide espacio de salida explícito y avisa cuando la respuesta se corta por largo', async () => {
+  const cuerpos = [];
+  const cortada = () => Response.json({ choices: [{ finish_reason: 'length', message: { content: '{"diapositivas":[{"secc' } }], usage: { prompt_tokens: 20, completion_tokens: 8192 } });
+  const handler = createHandler(CFG, async (_url, init) => { cuerpos.push(JSON.parse(init.body)); return cortada(); });
+  const res = await pedir(handler, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
+  assert.equal(res.status, 502);
+  assert.match((await res.json()).error, /se cortó por largo/);
+  assert.equal(cuerpos.length, 2);
+  assert.deepEqual(cuerpos.map(c => c.max_tokens), [8192, 16384]);
+  assert.equal(getConfig({ LLM_MAX_SALIDA: '12000' }).salidaPresentacion, 12000);
+  assert.equal(getConfig({ LLM_MAX_SALIDA: 'abc' }).salidaPresentacion, 8192);
+
+  let n = 0;
+  const recupera = createHandler(CFG, async () => (++n === 1 ? cortada() : proveedor(plan('estados'))));
+  const ok = await pedir(recupera, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
+  assert.equal(ok.status, 200);
+  assert.equal(n, 2);
+});
+
+test('el reintento de presentación dice qué regla rompió el primer borrador y el error la informa', async () => {
+  const sistemas = [];
+  const limites = [];
+  const conCifras = plan('estados');
+  conCifras.diapositivas[2].lectura = 'El flujo cayó 40 % frente al año anterior.';
+  const largo = plan('estados');
+  largo.diapositivas[0].riesgo = 'x'.repeat(151);
+  const handler = createHandler(CFG, async (_url, init) => {
+    const cuerpo = JSON.parse(init.body);
+    sistemas.push(cuerpo.messages[0].content);
+    limites.push(cuerpo.max_tokens);
+    return proveedor(sistemas.length === 1 ? conCifras : largo);
+  });
+  const res = await pedir(handler, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
+  assert.equal(res.status, 502);
+  const cuerpo = await res.json();
+  assert.equal(cuerpo.regla, 'largo');
+  assert.deepEqual(cuerpo.reglas, ['cifras', 'largo']);
+  assert.ok(!sistemas[0].includes('La respuesta anterior'));
+  assert.ok(sistemas[1].includes(PISTAS_REINTENTO.cifras));
+  assert.deepEqual(limites, [8192, 16384]);
+
+  let n = 0;
+  const recupera = createHandler(CFG, async () => proveedor(++n === 1 ? largo : plan('estados')));
+  assert.equal((await pedir(recupera, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }))).status, 200);
+  assert.throws(() => leerPresentacion('no es json', { perfil: 'estados', paquete: null }), e => e.regla === 'json');
+});
+
+test('el borrador acepta la sección por su nombre o abreviada y la ordena según el perfil', () => {
+  const base = plan('ma', false);
+  const nombres = { decision: 'Decisión', negocio: 'negocio', valoracion: 'Valoración y estructura', riesgos: 'RIESGOS', proceso: 'ejecucion' };
+  const desordenado = { diapositivas: [...base.diapositivas].reverse().map(d => ({ ...d, seccion: nombres[d.seccion] })) };
+  const salida = leerPresentacion(JSON.stringify(desordenado), { perfil: 'ma', paquete: null });
+  assert.deepEqual(salida.diapositivas.map(d => d.seccion), Object.values(PERFILES.ma.secciones).map(([n]) => n));
+  const repetida = { diapositivas: base.diapositivas.map((d, i) => ({ ...d, seccion: i === 4 ? 'decision' : d.seccion })) };
+  assert.throws(() => leerPresentacion(JSON.stringify(repetida), { perfil: 'ma', paquete: null }), e => e.regla === 'secciones');
+  const ambigua = { diapositivas: base.diapositivas.map((d, i) => ({ ...d, seccion: i === 0 ? 'xyz' : d.seccion })) };
+  assert.throws(() => leerPresentacion(JSON.stringify(ambigua), { perfil: 'ma', paquete: null }), e => e.regla === 'secciones');
 });

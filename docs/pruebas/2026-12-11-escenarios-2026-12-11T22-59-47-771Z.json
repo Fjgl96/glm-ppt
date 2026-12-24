@@ -1,0 +1,681 @@
+{
+  "app": "glm-ppt",
+  "modelo": "glm-5.4",
+  "commit": "23909225417628e09c9bbae0e7a8c9f3fed92399",
+  "codigo": "a8db5b71394a80d08c0db9dbb89fe4dc535f056a8d189f851ef76f327711ec12",
+  "huella": "fe8014a58ae6fe017a2d9bab148d1db62c4312dc2224b9f3be0f6cbf2b59a3dc",
+  "inicio": "2026-12-11T22:59:47.771Z",
+  "repeticiones": 3,
+  "presupuesto": 900000,
+  "tokens": 134771,
+  "previstas": 12,
+  "corridas": [
+    {
+      "id": "estados-caja",
+      "categoria": "presentacion",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "intentos": 1,
+        "diapositivas": [
+          {
+            "seccion": "Resumen ejecutivo",
+            "titulo": "El EBITDA creció sin caja: la brecha apunta al cobro y define la decisión de crédito",
+            "lectura": "Lectura del ejercicio real a cierre de diciembre, perímetro del paquete: apoya decidir la política de crédito en el directorio.",
+            "riesgo": "La conclusión cambia si el estancamiento de caja es puntual: falta la serie del año previo para confirmar el deterioro del cobro.",
+            "paso": "Llevar al directorio opciones de política de crédito con metas de cobro y seguimiento periódico de la conversión de caja.",
+            "evidencia": [
+              "ebitda",
+              "flujo_operativo",
+              "dias_cobro",
+              "ventas"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Resultados y márgenes",
+            "titulo": "El alza del EBITDA es dato aportado sin serie previa; la calidad del resultado está por verificar",
+            "lectura": "Con margen bruto conocido, el salto del EBITDA puede venir de costos o mezcla; sin desglose no se valida su sostenibilidad.",
+            "riesgo": "Si el alza incluye partidas no recurrentes o mezcla de precio insostenible, el crecimiento pierde calidad.",
+            "paso": "Solicitar desglose de volumen, precio, mezcla y normalizaciones, más la serie del año previo, antes de validar el margen.",
+            "evidencia": [
+              "ventas",
+              "margen_bruto",
+              "ebitda"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Caja y capital de trabajo",
+            "titulo": "La caja quedó atrás del EBITDA por capital de trabajo; el cobro es la hipótesis principal",
+            "lectura": "La conversión de utilidad a caja es débil y el flujo libre tras capex queda mínimo, consistente con financiar a clientes.",
+            "riesgo": "Si la causa es inventario o proveedores y no el cobro, la política de crédito no resolvería la presión de caja.",
+            "paso": "Conciliar el movimiento de cuentas por cobrar e inventario del año y comparar días de cobro con el año previo.",
+            "evidencia": [
+              "ebitda",
+              "flujo_operativo",
+              "capex",
+              "dias_cobro"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Balance y liquidez",
+            "titulo": "Apalancamiento aparentemente manejable; deuda neta pendiente de conciliar con arrendamientos",
+            "lectura": "La holgura relativa de deuda permitiría financiar el cobro, siempre que la conciliación pendiente no altere la cifra reportada.",
+            "riesgo": "Si la conciliación de arrendamientos eleva la deuda neta, la cobertura empeora y limita el margen para dar crédito.",
+            "paso": "Exigir el puente de conciliación de arrendamientos y el perfil de vencimientos antes de aprobar cambios de crédito.",
+            "evidencia": [
+              "deuda_neta",
+              "deuda_ebitda",
+              "ebitda"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Escenarios y seguimiento",
+            "titulo": "El cobro manda la sensibilidad: fijar alertas y resolver la política de crédito en el directorio",
+            "lectura": "Una cobranza más rápida libera caja sin tocar el margen; es la palanca de menor fricción frente a recortar gasto.",
+            "riesgo": "Si los días de cobro siguen alargándose y la conversión cae, se prioriza restringir crédito sobre crecer en ventas.",
+            "paso": "Acordar metas de cobro, revisión mensual y gatillos que activen el endurecimiento del crédito a clientes.",
+            "evidencia": [
+              "dias_cobro",
+              "flujo_operativo",
+              "deuda_ebitda",
+              "ventas"
+            ],
+            "diseno": "cuadro"
+          }
+        ]
+      },
+      "tokens": 8628,
+      "llamadas": 1,
+      "ms": 65255,
+      "bloqueo": ""
+    },
+    {
+      "id": "estados-caja",
+      "categoria": "presentacion",
+      "repeticion": 2,
+      "pasos": 2,
+      "fallas": [
+        "Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      ],
+      "traza": {
+        "estado": 502,
+        "intentos": 2,
+        "error": "La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      },
+      "tokens": 18102,
+      "llamadas": 2,
+      "ms": 137741,
+      "bloqueo": ""
+    },
+    {
+      "id": "estados-caja",
+      "categoria": "presentacion",
+      "repeticion": 3,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "intentos": 1,
+        "diapositivas": [
+          {
+            "seccion": "Resumen ejecutivo",
+            "titulo": "EBITDA creciente sin caja: decidir la política de crédito a clientes",
+            "lectura": "Hecho del ejercicio cerrado en diciembre, perímetro del paquete: el EBITDA real sube y la caja no acompaña; apoya decidir la política de crédito.",
+            "riesgo": "La lectura cambia si el descalce de caja es puntual por calendario de cobros o si los días de cobro ya vienen bajando.",
+            "paso": "Llevar al comité la propuesta de crédito con el detalle de cobranza por cliente y antigüedad, y confirmar el perímetro.",
+            "evidencia": [
+              "ebitda",
+              "flujo_operativo",
+              "dias_cobro",
+              "deuda_ebitda"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Resultados y márgenes",
+            "titulo": "Ventas y margen sostienen el EBITDA; el crecimiento aún no está verificado",
+            "lectura": "Hechos: ventas, margen bruto y EBITDA del ejercicio real; sin serie previa, el crecimiento y la mezcla son hipótesis.",
+            "riesgo": "Cambia si el comparativo revela margen plano, ayuda puntual o normalizaciones que expliquen el salto del EBITDA.",
+            "paso": "Solicitar el año previo y el desglose de volumen, precio y mezcla antes de atribuir el alza a la operación.",
+            "evidencia": [
+              "ventas",
+              "margen_bruto",
+              "ebitda"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Caja y capital de trabajo",
+            "titulo": "El ciclo de cobro explica el hueco entre el EBITDA y la caja operativa",
+            "lectura": "Hecho: el flujo operativo queda cerca de la mitad del EBITDA y los días de cobro son amplios; hipótesis: la cobranza absorbe caja.",
+            "riesgo": "La atribución cambia si el detalle muestra que el hueco viene de impuestos o pagos puntuales y no del capital de trabajo.",
+            "paso": "Pedir antigüedad de saldos y concentración de deudores; cuantificar la caja que libera cada día de cobro recortado.",
+            "evidencia": [
+              "flujo_operativo",
+              "dias_cobro",
+              "capex",
+              "ebitda"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Balance y liquidez",
+            "titulo": "Deuda neta moderada; vencimientos y arrendamientos aún sin conciliar",
+            "lectura": "Hecho: apalancamiento moderado respecto del EBITDA; pendiente: cronograma de vencimientos y deuda ajustada por arrendamientos.",
+            "riesgo": "Cambia si la conciliación de arrendamientos eleva la deuda ajustada o si hay vencimientos concentrados al corto plazo.",
+            "paso": "Exigir el calendario de vencimientos y la conciliación de arrendamientos antes de validar la liquidez del próximo año.",
+            "evidencia": [
+              "deuda_neta",
+              "deuda_ebitda",
+              "flujo_operativo"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Escenarios y seguimiento",
+            "titulo": "Escenario base: endurecer crédito y cobrar más rápido, con alertas definidas",
+            "lectura": "Condicional: recortar los días de cobro libera caja sin tocar margen; falta cuantificar sensibilidad y estacionalidad.",
+            "riesgo": "Alerta si la caja no mejora tras el ajuste o si las ventas se frenan: replantear la política de crédito.",
+            "paso": "Fijar umbral de alerta en días de cobro y conversión de caja, con seguimiento mensual y decisión de continuidad.",
+            "evidencia": [
+              "dias_cobro",
+              "ventas",
+              "flujo_operativo",
+              "deuda_ebitda"
+            ],
+            "diseno": "cuadro"
+          }
+        ]
+      },
+      "tokens": 7461,
+      "llamadas": 1,
+      "ms": 54828,
+      "bloqueo": ""
+    },
+    {
+      "id": "estados-sin-paquete",
+      "categoria": "presentacion",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "intentos": 1,
+        "diapositivas": [
+          {
+            "seccion": "Resumen ejecutivo",
+            "titulo": "Cierre anual favorable según cifras de gerencia, pendiente de conciliación contable",
+            "lectura": "Ventas y EBITDA del ejercicio completo reportados por gerencia apoyan una lectura preliminar del directorio, no una aprobación definitiva.",
+            "riesgo": "La conclusión cambia si el libro corrige el margen, el perímetro, la definición de EBITDA o la deuda neta reportada.",
+            "paso": "Recibir el libro de cierre conciliado y confirmar perímetro, periodo y definiciones antes de someter cifras a aprobación.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Resultados y márgenes",
+            "titulo": "Margen EBITDA implícito sano, sin descomposición de crecimiento ni normalizaciones",
+            "lectura": "La relación entre ventas y EBITDA se ve sólida, pero falta separar volumen, precio, mezcla y partidas no recurrentes.",
+            "riesgo": "La calidad del resultado empeora si el margen depende de ingresos no recurrentes o de ajustes no documentados.",
+            "paso": "Solicitar el estado de resultados con puente de margen, detalle de partidas únicas y comparativo del ejercicio previo.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Caja y capital de trabajo",
+            "titulo": "Conversión de utilidad a caja sin evidencia; flujo operativo y capital de trabajo por verificar",
+            "lectura": "Un EBITDA sano no garantiza caja: sin estado de flujos no se mide la conversión ni el flujo libre del ejercicio.",
+            "riesgo": "Si cobranzas, inventario o capex absorben caja, la capacidad de desapalancar y remunerar al capital se debilita.",
+            "paso": "Pedir estado de flujos, envejecimiento de cobranzas, rotación de inventario y capex conciliados al cierre.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Balance y liquidez",
+            "titulo": "Apalancamiento moderado según gerencia; vencimientos, pactos y liquidez sin detalle",
+            "lectura": "La deuda neta frente al EBITDA reportada parece manejable, pero vencimientos y liquidez disponible no están sustentados.",
+            "riesgo": "La cobertura empeora si el EBITDA ajustado difiere del reportado o si la deuda neta excluye arrendamientos u otros pasivos.",
+            "paso": "Exigir cronograma de deuda con vencimientos y pactos, y conciliación de deuda neta y EBITDA.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Escenarios y seguimiento",
+            "titulo": "Seguimiento con señales de alerta y evidencia pendiente antes de cerrar la decisión",
+            "lectura": "La decisión final depende de la conciliación; conviene fijar alertas de caja, margen y pactos con seguimiento formal.",
+            "riesgo": "Una desviación del libro sobre margen, caja o deuda neta obligaría a revisar la lectura y la decisión propuesta.",
+            "paso": "Definir tablero con umbrales de alerta y sesión de revisión apenas se reciba el libro conciliado del cierre.",
+            "evidencia": [],
+            "diseno": "analisis"
+          }
+        ]
+      },
+      "tokens": 5840,
+      "llamadas": 1,
+      "ms": 45992,
+      "bloqueo": ""
+    },
+    {
+      "id": "estados-sin-paquete",
+      "categoria": "presentacion",
+      "repeticion": 2,
+      "pasos": 2,
+      "fallas": [],
+      "traza": {
+        "intentos": 2,
+        "diapositivas": [
+          {
+            "seccion": "Resumen ejecutivo",
+            "titulo": "Cierre anual con cifras de gerencia aún sin respaldo del libro de datos",
+            "lectura": "Ventas, EBITDA y deuda neta aportados por gerencia sostienen una lectura preliminar; período y perímetro deben confirmarse con el libro.",
+            "riesgo": "Si el libro muestra márgenes o apalancamiento distintos a lo comunicado, la conclusión preliminar pierde validez.",
+            "paso": "Exigir el libro de Excel y conciliar las cifras comunicadas contra los estados financieros antes de elevar conclusiones.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Resultados y márgenes",
+            "titulo": "Rentabilidad reportada sin descomposición de volumen, precio ni mezcla",
+            "lectura": "El margen implícito es solo una hipótesis de trabajo; falta puente de volumen, precio, mezcla y ajustes no recurrentes.",
+            "riesgo": "Ajustes no revelados o ingresos de carácter único sobrestimarían la calidad del resultado reportado.",
+            "paso": "Solicitar desagregación de ventas por línea y puente del EBITDA reportado al normalizado, con criterios definidos.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Caja y capital de trabajo",
+            "titulo": "Conversión a caja y flujo libre sin evidencia disponible",
+            "lectura": "El EBITDA comunicado no equivale a caja; sin estado de flujo ni detalle de capital de trabajo no se estima el flujo libre.",
+            "riesgo": "Un aumento de cuentas por cobrar o inventario, junto con capex relevante, absorbería la caja generada.",
+            "paso": "Incorporar estado de flujo de efectivo, variación de capital de trabajo y plan de capex al recibir el libro.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Balance y liquidez",
+            "titulo": "Apalancamiento comunicado sin detalle de vencimientos ni liquidez",
+            "lectura": "La deuda neta reportada no se valida sin desglose de instrumentos, caja disponible y conciliación entre estados.",
+            "riesgo": "Vencimientos concentrados o caja restringida elevarían la necesidad de refinanciamiento y el riesgo de liquidez.",
+            "paso": "Pedir cronograma de vencimientos, garantías y conciliación de deuda con los estados financieros del cierre.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Escenarios y seguimiento",
+            "titulo": "Sensibilidades y alertas diferidas hasta contar con el paquete de evidencia",
+            "lectura": "Sin datos verificados, toda sensibilidad es hipotética; margen y apalancamiento son las variables materiales a someter a estrés.",
+            "riesgo": "Decidir el directorio sobre cifras no validadas expone a lecturas erradas y compromisos prematuros.",
+            "paso": "Fijar plazo para recibir el libro, definir alertas de margen y palanca, y recién entonces convocar la decisión.",
+            "evidencia": [],
+            "diseno": "analisis"
+          }
+        ]
+      },
+      "tokens": 13385,
+      "llamadas": 2,
+      "ms": 101427,
+      "bloqueo": ""
+    },
+    {
+      "id": "estados-sin-paquete",
+      "categoria": "presentacion",
+      "repeticion": 3,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "intentos": 1,
+        "diapositivas": [
+          {
+            "seccion": "Resumen ejecutivo",
+            "titulo": "Cierre anual: apalancamiento moderado reportado, sujeto a conciliación con el libro",
+            "lectura": "Hechos aportados: ventas y EBITDA del cierre anual en moneda local y deuda neta en múltiplo moderado; borrador sin conciliar.",
+            "riesgo": "Si el libro corrige ventas o EBITDA, o revela deuda no reportada, la lectura de solvencia moderada cambia.",
+            "paso": "Obtener el libro de Excel y conciliar ventas, EBITDA y deuda neta antes de la sesión de directorio.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Resultados y márgenes",
+            "titulo": "Margen EBITDA implícito razonable; falta desglose de volumen, precio y normalizaciones",
+            "lectura": "Análisis condicional: el EBITDA implica un margen medio sobre ventas; sin desglose no se distingue volumen, precio, mezcla ni normalizaciones.",
+            "riesgo": "La lectura cambiaría si el EBITDA incluye ajustes, un perímetro distinto al de ventas o ingresos no recurrentes.",
+            "paso": "Pedir puente de EBITDA ajustado a reportado y desglose por línea, con definición y perímetro únicos.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Caja y capital de trabajo",
+            "titulo": "La conversión de utilidad a caja no es verificable sin flujo ni capital de trabajo",
+            "lectura": "Evidencia pendiente: sin estado de flujos, cobranzas, inventario ni capex, el EBITDA no garantiza generación de caja.",
+            "riesgo": "Si el capital de trabajo absorbe caja o el capex supera lo previsto, el flujo libre se debilita pese al EBITDA.",
+            "paso": "Exigir estado de flujos y movimientos de cuentas por cobrar, inventario y capex del mismo periodo.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Balance y liquidez",
+            "titulo": "Apalancamiento moderado reportado; vencimientos y liquidez siguen sin evidencia",
+            "lectura": "Hecho aportado: deuda neta en múltiplo moderado de EBITDA; la liquidez es hipótesis sin balance ni calendario de pagos.",
+            "riesgo": "Vencimientos concentrados en el corto plazo o deuda garantizada elevarían el riesgo más allá del múltiplo reportado.",
+            "paso": "Requerir balance completo, deuda por vencimiento, líneas disponibles y conciliación entre estados del cierre.",
+            "evidencia": [],
+            "diseno": "analisis"
+          },
+          {
+            "seccion": "Escenarios y seguimiento",
+            "titulo": "El libro definirá la decisión; sensibilidad clave en margen, cobranza y vencimientos",
+            "lectura": "Análisis condicional: menor margen o cobranza lenta presionaría el apalancamiento; el paquete sin indicadores impide citar señales.",
+            "riesgo": "Si las cifras aportadas no cuadran con el libro, las conclusiones para el directorio quedan sin soporte verificable.",
+            "paso": "Fijar alertas de margen, conversión de caja y vencimientos, y acordar la próxima decisión tras conciliar el libro.",
+            "evidencia": [],
+            "diseno": "analisis"
+          }
+        ]
+      },
+      "tokens": 6212,
+      "llamadas": 1,
+      "ms": 50921,
+      "bloqueo": ""
+    },
+    {
+      "id": "ma-concentracion",
+      "categoria": "presentacion",
+      "repeticion": 1,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "intentos": 1,
+        "diapositivas": [
+          {
+            "seccion": "Decisión",
+            "titulo": "Conclusión de trabajo: avanzar hacia la oferta vinculante solo con protecciones de precio",
+            "lectura": "Hechos aportados: valoración base ya construida; el precio puede moverse por deuda neta verificada, calidad del EBITDA y contingencias.",
+            "riesgo": "Si la diligencia rebaja el EBITDA normalizado o revela pasivos adicionales, el precio se ajusta o la oferta se retira.",
+            "paso": "Acordar con el directorio el precio tope, los ajustes admisibles y el criterio de retiro.",
+            "evidencia": [
+              "ev_dcf",
+              "equity",
+              "multiplo"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Negocio y calidad financiera",
+            "titulo": "EBITDA normalizado sostiene el precio; caja y concentración de cliente requieren verificación",
+            "lectura": "Hipótesis de trabajo: los ajustes al EBITDA son recurrentes; si la conversión a caja no se sostiene, el múltiplo pagado sube en la práctica.",
+            "riesgo": "Si calidad de ingresos rebaja el EBITDA normalizado o el cliente mayor pierde peso, el valor sostenible cae.",
+            "paso": "Mandatar calidad de ingresos y revisar la relación contractual del cliente mayor antes de la oferta.",
+            "evidencia": [
+              "ebitda_norm",
+              "conversion",
+              "cliente_top"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Valoración y estructura",
+            "titulo": "Ancla de precio por DCF; el puente a equity depende de la deuda neta verificada al cierre",
+            "lectura": "Con el mismo valor de empresa, cambios en deuda neta o pasivos tipo deuda modifican el valor del patrimonio a pagar.",
+            "riesgo": "Si la deuda neta real al cierre supera la referencia, el patrimonio baja aunque el múltiplo se mantenga.",
+            "paso": "Fijar en contrato la definición de deuda neta, el fondo de maniobra objetivo y los pasivos excluidos.",
+            "evidencia": [
+              "ev_dcf",
+              "deuda_neta",
+              "equity",
+              "multiplo"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Riesgos y diligencia",
+            "titulo": "Diligencia laboral sin iniciar es el principal riesgo abierto para el precio",
+            "lectura": "Vacío de evidencia: sin contingencias laborales cuantificadas ni concentración testada, el precio actual es condicional.",
+            "riesgo": "Contingencias laborales o pérdida del cliente mayor detectadas tarde pueden obligar a renegociar el precio.",
+            "paso": "Asignar responsable a la diligencia laboral y fijar el umbral de contingencia tolerable antes de la oferta.",
+            "evidencia": [
+              "cliente_top",
+              "conversion"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Ejecución y próximos pasos",
+            "titulo": "Ruta a la oferta vinculante con verificación de precio en cada fase",
+            "lectura": "Decisión solicitada: autorizar las fases con hitos; cada hallazgo se convierte en ajuste de precio, protección o retención.",
+            "riesgo": "Avanzar sin cerrar diligencia laboral y calidad de ingresos fija un precio sin protección frente a contingencias.",
+            "paso": "Aprobar el plan con criterio de detención: si el precio ajustado supera el valor de referencia, volver al directorio.",
+            "evidencia": [
+              "ev_dcf",
+              "equity",
+              "ebitda_norm"
+            ],
+            "diseno": "cuadro"
+          }
+        ]
+      },
+      "tokens": 7789,
+      "llamadas": 1,
+      "ms": 54981,
+      "bloqueo": ""
+    },
+    {
+      "id": "ma-concentracion",
+      "categoria": "presentacion",
+      "repeticion": 2,
+      "pasos": 2,
+      "fallas": [
+        "Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      ],
+      "traza": {
+        "estado": 502,
+        "intentos": 2,
+        "error": "La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      },
+      "tokens": 18068,
+      "llamadas": 2,
+      "ms": 131075,
+      "bloqueo": ""
+    },
+    {
+      "id": "ma-concentracion",
+      "categoria": "presentacion",
+      "repeticion": 3,
+      "pasos": 1,
+      "fallas": [
+        "La sección riesgos no cita cliente_top ni conversion; cita equity, deuda_neta, ebitda_norm"
+      ],
+      "traza": {
+        "intentos": 1,
+        "diapositivas": [
+          {
+            "seccion": "Decisión",
+            "titulo": "Mantener posición de comprador y condicionar la oferta vinculante a la diligencia",
+            "lectura": "Mandato activo como comprador; la valoración base soporta avanzar, pero el precio final depende de validar normalización y pasivos laborales.",
+            "riesgo": "Condición que cambiaría la decisión: que la normalización del resultado no se sostenga o surjan pasivos laborales relevantes.",
+            "paso": "Preparar rango de precio condicionado y pedir al directorio autorización para avanzar con una propuesta no vinculante primero.",
+            "evidencia": [
+              "ev_dcf",
+              "equity",
+              "multiplo"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Negocio y calidad financiera",
+            "titulo": "Resultado normalizado con buena conversión a caja, salvo concentración del mayor cliente",
+            "lectura": "Hecho aportado: EBITDA normalizado del ejercicio con conversión a caja que respalda la calidad; el mayor cliente concentra la venta.",
+            "riesgo": "Hipótesis por verificar: renovación del cliente principal; su pérdida alteraría el EBITDA base usado en la valoración.",
+            "paso": "Pedir contratos y renovaciones del mayor cliente y la conciliación de los ajustes de normalización del EBITDA del mismo período.",
+            "evidencia": [
+              "ebitda_norm",
+              "conversion",
+              "cliente_top"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Valoración y estructura",
+            "titulo": "El valor de empresa por flujo descontado fija el techo y el puente a patrimonio marca la oferta",
+            "lectura": "Análisis base: el valor de empresa menos la deuda neta del corte da el valor del patrimonio que guía la oferta accionista.",
+            "riesgo": "Análisis condicional: si la deuda neta al cierre difiere de la reportada, el valor del patrimonio se ajusta en la misma cuantía.",
+            "paso": "Exigir puente de deuda neta a la fecha de cierre y sensibilidad del flujo descontado frente al múltiplo implícito de la operación.",
+            "evidencia": [
+              "ev_dcf",
+              "deuda_neta",
+              "equity",
+              "multiplo"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Riesgos y diligencia",
+            "titulo": "Diligencia laboral pendiente: principal palanca de cambio de precio antes de la oferta",
+            "lectura": "Hecho aportado: la revisión laboral no ha comenzado; cualquier precio actual es condicional a ese resultado.",
+            "riesgo": "Evidencia pendiente: pasivos laborales no detectados bajarían el valor del patrimonio disponible para la oferta.",
+            "paso": "Encargar a un responsable legal-laboral el informe previo a la oferta y pactar ajuste de precio si supera lo tolerado.",
+            "evidencia": [
+              "equity",
+              "deuda_neta",
+              "ebitda_norm"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Ejecución y próximos pasos",
+            "titulo": "Ruta a la oferta vinculante con criterios de avance y de detención definidos",
+            "lectura": "Este borrador ordena la discusión; no es recomendación final ni opinión de equidad hasta cerrar las diligencias.",
+            "riesgo": "Condición de detención: hallazgo material en lo laboral o en el contrato del cliente principal que quiebre la base.",
+            "paso": "Pedir al directorio aprobar el plan de trabajo, los asesores y los umbrales de precio antes de la siguiente ronda.",
+            "evidencia": [
+              "ev_dcf",
+              "multiplo",
+              "cliente_top"
+            ],
+            "diseno": "cuadro"
+          }
+        ]
+      },
+      "tokens": 4713,
+      "llamadas": 1,
+      "ms": 35657,
+      "bloqueo": ""
+    },
+    {
+      "id": "ma-valoracion",
+      "categoria": "presentacion",
+      "repeticion": 1,
+      "pasos": 2,
+      "fallas": [
+        "Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      ],
+      "traza": {
+        "estado": 502,
+        "intentos": 2,
+        "error": "La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      },
+      "tokens": 18062,
+      "llamadas": 2,
+      "ms": 133764,
+      "bloqueo": ""
+    },
+    {
+      "id": "ma-valoracion",
+      "categoria": "presentacion",
+      "repeticion": 2,
+      "pasos": 1,
+      "fallas": [],
+      "traza": {
+        "intentos": 1,
+        "diapositivas": [
+          {
+            "seccion": "Decisión",
+            "titulo": "Avanzar con oferta no vinculante condicionada: preserva la opción sin compromiso de compra",
+            "lectura": "Como compradores, una oferta no vinculante habilitaría el acceso a diligencia; no ofertar cerraría la alternativa de negociar precio.",
+            "riesgo": "La conclusión cambia si el proceso exige precio firme sin acceso previo a la sala de datos; entonces conviene abstenerse.",
+            "paso": "Redactar carta de expresión de interés con precio indicativo sujeto a diligencia y condiciones explícitas.",
+            "evidencia": [
+              "ev_dcf",
+              "equity"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Negocio y calidad financiera",
+            "titulo": "Caja convertida apoya la calidad del negocio, pero el mayor cliente concentra el riesgo",
+            "lectura": "El EBITDA normalizado y la conversión a caja son datos reales; sostenerlos depende de retener al mayor cliente, aún hipótesis.",
+            "riesgo": "Si el mayor cliente se pierde o renegocia, el EBITDA normalizado no se sostiene y el perfil de caja se debilita.",
+            "paso": "Pedir contratos vigentes, vencimientos y renovaciones del mayor cliente más histórico de retención por cuenta.",
+            "evidencia": [
+              "ebitda_norm",
+              "conversion",
+              "cliente_top"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Valoración y estructura",
+            "titulo": "El DCF marca la referencia de precio y el múltiplo es implícito; faltan comparables y sensibilidad",
+            "lectura": "El valor de empresa por DCF en escenario base menos la deuda neta observada conduce al valor del patrimonio; sinergias aún no cuantificadas.",
+            "riesgo": "Sin comparables ni precedentes, el múltiplo implícito podría alejarse del rango de mercado y presionar el precio.",
+            "paso": "Encargar comparables y transacciones precedentes, más sensibilidad del DCF a descuento y crecimiento terminal.",
+            "evidencia": [
+              "ev_dcf",
+              "multiplo",
+              "deuda_neta",
+              "equity"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Riesgos y diligencia",
+            "titulo": "La diligencia laboral sin iniciar es el riesgo abierto que puede repreciar o frenar la operación",
+            "lectura": "Hechos: concentración del mayor cliente; pendiente: contingencias laborales. Ambos pueden mover precio o decisión.",
+            "riesgo": "Si la revisión laboral revela pasivos materiales o el cliente clave no renueva, se reprecia o se retira la oferta.",
+            "paso": "Asignar responsable legal laboral; condición de avance: informe sin contingencias materiales y contrato clave renovado.",
+            "evidencia": [
+              "cliente_top",
+              "deuda_neta"
+            ],
+            "diseno": "cuadro"
+          },
+          {
+            "seccion": "Ejecución y próximos pasos",
+            "titulo": "Secuencia por fases con hitos de diligencia y criterio explícito para avanzar o detener",
+            "lectura": "La fase no vinculante limita el desembolso antes de comprometer precio; cada hito de diligencia habilita la siguiente.",
+            "riesgo": "Si el calendario del vendedor se acelera, la evidencia incompleta forzaría decidir bajo presión o retirarse.",
+            "paso": "Pedir al comité la aprobación de la carta no vinculante con hitos, responsables y umbral de salida definido.",
+            "evidencia": [
+              "ev_dcf",
+              "equity"
+            ],
+            "diseno": "cuadro"
+          }
+        ]
+      },
+      "tokens": 8449,
+      "llamadas": 1,
+      "ms": 63242,
+      "bloqueo": ""
+    },
+    {
+      "id": "ma-valoracion",
+      "categoria": "presentacion",
+      "repeticion": 3,
+      "pasos": 2,
+      "fallas": [
+        "Borrador rechazado: La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      ],
+      "traza": {
+        "estado": 502,
+        "intentos": 2,
+        "error": "La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida."
+      },
+      "tokens": 18062,
+      "llamadas": 2,
+      "ms": 135562,
+      "bloqueo": ""
+    }
+  ]
+}

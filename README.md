@@ -23,6 +23,8 @@ Para agentes de código (Zcode, OpenCode, Claude Code): ver `AGENTS.md`.
 
 ## Banco de escenarios con el modelo real
 
+El banco tiene 63 casos: 51 de una diapositiva (acción, brevedad, directorio, revisión, riesgo y decisión) y 12 más exigentes desde el 11 de diciembre de 2026: cálculos de varios pasos, datos que faltan o no cuadran, y el modo presentación con paquete de Excel. Las expectativas `soloCifras`, `mencion`, `prohibido` y `citar` están en [la propuesta](docs/propuestas/2026-12-11-casos-dificiles.md).
+
 `npm run escenarios -- --repeticiones 1 --presupuesto 2000000` depura el banco. La medición normal usa tres repeticiones y un presupuesto de 900 000 tokens. Filtros: `--caso <id>` y `--categoria <categoria>`. El presupuesto limita la suma de entrada y salida; se reserva un margen por petición (hasta dos corridas aisladas; ESCENARIOS_CONCURRENCIA=1 fuerza ejecución secuencial; reintentos acotados ante HTTP 429). La key se carga desde el servidor original y nunca se copia al libro, al informe ni al log.
 
 Cada JSON fija el pedido, estado inicial, respuestas humanas y expectativas duras/de proceso antes de medir. El informe acumulativo de Lima queda en `docs/pruebas/AAAA-MM-DD-escenarios.md`, con trazas sintéticas JSON, hash de expectativas y commit. Cada corrida escribe `origen: prueba`, `tipo: escenario` en la bitácora. Un fallo de expectativa termina con código 1; una interrupción del proveedor o presupuesto se identifica separadamente y deja informe parcial. No es una medición del Office real: usa sus interfaces simuladas y el servidor y modelo reales.

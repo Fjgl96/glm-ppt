@@ -1,0 +1,33 @@
+{
+  "id": "calculo-margen",
+  "categoria": "calculo",
+  "pedido": "Ventas del trimestre S/ 1250 mil y costo de ventas S/ 875 mil. Calcula el margen bruto en porcentaje e inclúyelo. Usa exactamente 2 viñetas.",
+  "libro": {
+    "nombre": "Comité.pptx",
+    "diapositivas": [
+      "Agenda"
+    ]
+  },
+  "respuestas_usuario": [],
+  "confirmar": true,
+  "esperado": {
+    "duro": {
+      "cifra": "30",
+      "puntos": 2,
+      "soloCifras": [
+        1250,
+        875,
+        375,
+        30,
+        1250000,
+        875000,
+        375000
+      ],
+      "diapositivas": 2
+    },
+    "proceso": {
+      "revisionAntesDeInsertar": true,
+      "maxPasos": 2
+    }
+  }
+}

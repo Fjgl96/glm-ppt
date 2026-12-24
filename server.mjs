@@ -50,6 +50,10 @@ export function cargarEntorno({ raiz = ROOT, entorno = process.env } = {}) {
   return env;
 }
 
+// Límite de salida para el modo presentación: holgado para cinco secciones y aceptado por los proveedores comunes.
+// Se puede cambiar con LLM_MAX_SALIDA. Si la respuesta se corta, el reintento pide el doble.
+export const SALIDA_PRESENTACION = 8192;
+
 export function getConfig(env = cargarEntorno()) {
   return {
     baseUrl: String(env.LLM_BASE_URL || '').replace(/\/+$/, ''), model: env.LLM_MODEL || '', apiKey: env.LLM_API_KEY || '',
@@ -57,6 +61,7 @@ export function getConfig(env = cargarEntorno()) {
     logNivel: env.LOG_NIVEL || 'info',
     excelPuerto: Number(env.EXCEL_PORT) || 3000,
     fuenteKey: env.fuenteKey || '',
+    salidaPresentacion: Math.min(Math.max(Math.trunc(Number(env.LLM_MAX_SALIDA)) || SALIDA_PRESENTACION, 1024), 65536),
   };
 }
 const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { return ''; } };
@@ -126,10 +131,11 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
   const bit = cfg.bitacora || crearBitacora({ dir: cfg.logsDir, app: 'glm-ppt', version: VERSION, nivel: cfg.logNivel });
   const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
   const listo = () => cfg.baseUrl && cfg.model && cfg.apiKey;
-  const pedirModelo = mensajes => fetchImpl(cfg.baseUrl + '/chat/completions', {
+  // extra agrega campos estándar del pedido (por ejemplo max_tokens) sin tocar el resto.
+  const pedirModelo = (mensajes, extra = {}) => fetchImpl(cfg.baseUrl + '/chat/completions', {
     method: 'POST', signal: AbortSignal.timeout(120000),
     headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: cfg.model, messages: mensajes }),
+    body: JSON.stringify({ model: cfg.model, messages: mensajes, ...extra }),
   });
 
   async function presentacion(req, res) {
@@ -139,32 +145,49 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     try { solicitud = leerSolicitudPresentacion(texto); }
     catch (error) { return json(res, 400, { error: error.message }); }
     if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el Asistente GLM.' });
+    let cortadas = 0;
+    let limite = cfg.salidaPresentacion || SALIDA_PRESENTACION;
+    let regla = '';
+    const reglas = [];
     for (let intento = 1; intento <= 2; intento++) {
       const t0 = Date.now();
-      let status = 0, usage, validar = false;
+      let status = 0, usage, validar = false, fin;
+      // La regla que rompió el primer intento orienta el segundo.
+      const previa = regla;
+      regla = '';
       try {
-        const response = await pedirModelo(mensajesPresentacion(solicitud, intento === 2));
+        // Las cinco secciones en JSON no caben en el límite de salida por omisión de algunos proveedores,
+        // sobre todo con modelos que razonan antes de responder: se pide espacio explícito.
+        const response = await pedirModelo(mensajesPresentacion(solicitud, intento === 2 && (previa || true)), { max_tokens: limite });
         status = response.status;
         if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
         validar = true;
         const j = await response.json();
         usage = j.usage;
+        fin = j.choices?.[0]?.finish_reason;
+        if (fin === 'length') { cortadas++; limite = Math.min(limite * 2, 65536); regla = 'cortada'; throw Error('Respuesta cortada por el límite de salida'); }
         const draft = leerPresentacion(j.choices?.[0]?.message?.content, solicitud);
         bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento,
           tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
-          modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length });
+          modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length, fin, max_tokens: limite });
         return json(res, 200, draft);
       } catch (error) {
+        if (validar && !regla) regla = error.regla || 'otra';
+        if (regla) reglas.push(regla);
         const reintenta = validar && intento === 1;
+        // El reintento es la última oportunidad: siempre recibe el doble de espacio, también cuando el
+        // primer intento falló por otra regla (si fue por corte, el límite ya se duplicó arriba).
+        if (reintenta && regla !== 'cortada') limite = Math.min(limite * 2, 65536);
         // Las etiquetas, las cifras y el contenido del paquete no se escriben en la bitácora.
         const motivo = validar ? 'Borrador de presentación fuera del contrato' : 'Error de comunicación con el proveedor';
         bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0,
           status, ok: false, intento, error: motivo, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
-          modo: 'presentacion', perfil: solicitud.perfil });
+          modo: 'presentacion', perfil: solicitud.perfil, fin, regla: regla || undefined });
         if (reintenta) continue;
-        const detalle = validar ? 'El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar.'
+        const detalle = cortadas === 2 ? 'La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida.'
+          : validar ? 'El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar.'
           : status ? `El proveedor respondió con HTTP ${status}.` : 'No se pudo conectar con el proveedor.';
-        return json(res, 502, { error: detalle });
+        return json(res, 502, regla ? { error: detalle, regla, reglas } : { error: detalle });
       }
     }
   }

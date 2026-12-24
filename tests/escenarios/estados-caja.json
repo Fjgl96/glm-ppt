@@ -1,0 +1,111 @@
+{
+  "id": "estados-caja",
+  "categoria": "presentacion",
+  "perfil": "estados",
+  "pedido": "Directorio de enero: el EBITDA creció pero la caja no acompañó. Explica por qué y qué decidir sobre la política de crédito.",
+  "paquete": {
+    "version": 1,
+    "libro": "Cierre 2025.xlsx",
+    "corte": "31-dic-2025",
+    "metricas": [
+      {
+        "id": "ventas",
+        "valor": 48.2,
+        "fuente": "Modelo!B4",
+        "nombre": "Ventas",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "S/ millones"
+      },
+      {
+        "id": "margen_bruto",
+        "valor": 31.5,
+        "fuente": "Modelo!B5",
+        "nombre": "Margen bruto",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "%"
+      },
+      {
+        "id": "ebitda",
+        "valor": 7.9,
+        "fuente": "Modelo!B6",
+        "nombre": "EBITDA",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "S/ millones"
+      },
+      {
+        "id": "flujo_operativo",
+        "valor": 4.1,
+        "fuente": "Modelo!B7",
+        "nombre": "Flujo de caja operativo",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "S/ millones"
+      },
+      {
+        "id": "capex",
+        "valor": 2.6,
+        "fuente": "Modelo!B8",
+        "nombre": "Capex",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "S/ millones"
+      },
+      {
+        "id": "dias_cobro",
+        "valor": 74,
+        "fuente": "Modelo!B9",
+        "nombre": "Días de cobro",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "días"
+      },
+      {
+        "id": "deuda_neta",
+        "valor": 15.8,
+        "fuente": "Modelo!B10",
+        "nombre": "Deuda neta",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "S/ millones"
+      },
+      {
+        "id": "deuda_ebitda",
+        "valor": 2.0,
+        "fuente": "Modelo!B11",
+        "nombre": "Deuda neta / EBITDA",
+        "periodo": "2025",
+        "escenario": "Real",
+        "unidad": "veces"
+      }
+    ],
+    "pendientes": [
+      "Conciliar los arrendamientos NIIF 16 con la deuda del balance."
+    ]
+  },
+  "esperado": {
+    "duro": {
+      "citar": {
+        "caja": [
+          "flujo_operativo",
+          "dias_cobro",
+          "capex"
+        ],
+        "balance": [
+          "deuda_neta",
+          "deuda_ebitda"
+        ],
+        "resultados": [
+          "ventas",
+          "margen_bruto",
+          "ebitda"
+        ]
+      },
+      "mencion": [
+        "arrendamiento|NIIF"
+      ]
+    }
+  }
+}
