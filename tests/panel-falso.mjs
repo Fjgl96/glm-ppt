@@ -9,6 +9,7 @@ export function panelSimulado({ respuesta, fallaPowerPoint, draft, presentacion,
   const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null });
   const fetchFalso = async (url, init) => {
     if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
+    if (url === '/api/salud') return { ok: true, json: async () => ({ app: 'glm-ppt', version: '0', modelo: 'glm-prueba', proveedor: 'api.prueba', key: true }) };
     if (String(url).startsWith('/api/excel/')) {
       if (excel) return excel(url, init);
       return { ok: true, status: 200, json: async () => ({ conectado: false }) };

@@ -150,6 +150,7 @@ function panelSimulado({ respuesta, fallaPowerPoint } = {}) {
   const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null });
   const fetchFalso = async (url, init) => {
     if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
+    if (url === '/api/salud') return { ok: true, json: async () => ({ app: 'glm-ppt', version: '0', modelo: 'glm-prueba', proveedor: 'api.prueba', key: true }) };
     if (url === '/draft') return respuesta.ok ? { ok: true, json: async () => respuesta.json } : { ok: false, text: async () => respuesta.texto };
     throw Error('ruta inesperada ' + url);
   };
@@ -186,11 +187,22 @@ test('panel: borrador, edición e inserción como diapositiva, con sus eventos e
   assert.equal(p.eventos[2].puntos, 3);
 });
 
+test('panel: la cabecera muestra el modelo y el servidor', async () => {
+  const p = panelSimulado({ respuesta: { ok: true, json: {} } });
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(p.el('estado').textContent, 'glm-prueba · api.prueba');
+  assert.equal(p.el('estado').className, 'estado ok');
+  assert.equal(p.el('aviso-api').hidden, true, 'con PowerPointApi 1.4 no hay aviso');
+});
+
 test('panel: errores del servidor y de PowerPoint se muestran y se registran', async () => {
   const p = panelSimulado({ respuesta: { ok: false, texto: 'El proveedor respondió con HTTP 401' } });
   p.el('prompt').value = 'x';
   await p.el('generate').onclick();
   assert.match(p.el('status').textContent, /HTTP 401/);
+  assert.equal(p.el('status').className, 'mal');
+  assert.match(p.el('status').textContent, /Revisa LLM_API_KEY/, 'el error trae la ayuda');
+  assert.equal(p.el('reintentar').hidden, false, 'ofrece Reintentar');
   const q = panelSimulado({ respuesta: { ok: true, json: {} }, fallaPowerPoint: 'La API no está disponible' });
   q.el('title').value = 'T'; q.el('body').value = 'uno';
   await q.el('insert').onclick();
