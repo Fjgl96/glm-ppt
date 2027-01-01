@@ -181,3 +181,30 @@ test('el borrador acepta la sección por su nombre o abreviada y la ordena segú
   const ambigua = { diapositivas: base.diapositivas.map((d, i) => ({ ...d, seccion: i === 0 ? 'xyz' : d.seccion })) };
   assert.throws(() => leerPresentacion(JSON.stringify(ambigua), { perfil: 'ma', paquete: null }), e => e.regla === 'secciones');
 });
+
+test('el texto narrativo admite años, trimestres y plazos, pero no montos ni porcentajes', () => {
+  const solicitud = { perfil: 'ma', paquete: leerPaquete(paquete) };
+  const con = (titulo) => { const p = plan('ma'); p.diapositivas[0].titulo = titulo; return JSON.stringify(p); };
+  for (const titulo of ['La adquisición cierra en 2027', 'Los resultados del Q3 sostienen la tesis', 'El plan se ejecuta en 5 años', 'El 2T confirma la recuperación']) {
+    assert.equal(leerPresentacion(con(titulo), solicitud).diapositivas[0].titulo, titulo, titulo);
+  }
+  for (const titulo of ['Comprar por S/ 999', 'El margen sube 20 %', 'Ventas de 12 millones', 'El precio de 8,5 veces EBITDA']) {
+    assert.throws(() => leerPresentacion(con(titulo), solicitud), e => e.regla === 'cifras', titulo);
+  }
+});
+
+test('un 429 o un 5xx del proveedor se reintenta con espera y el borrador sale igual', async () => {
+  const esperas = [];
+  let n = 0;
+  const handler = createHandler({ ...CFG, esperar: async ms => { esperas.push(ms); } }, async () => {
+    n++;
+    if (n === 1) return new Response('{}', { status: 429, headers: { 'retry-after': '3' } });
+    if (n === 2) return new Response('{}', { status: 502 });
+    return proveedor(plan('ma'));
+  });
+  const r = await pedir(handler, JSON.stringify({ objetivo: 'ma', pedido: 'Revisar estructura para el comité', paquete }));
+  assert.equal(r.status, 200);
+  assert.equal(n, 3);
+  assert.deepEqual(esperas, [3000, 3000]);
+  assert.equal(handler.bitacora.consultar({ tipo: 'reintento_proveedor' }).length, 2);
+});
