@@ -1,5 +1,16 @@
 const el = id => document.getElementById(id);
-const statusText = message => { el('status').textContent = message; };
+// Mensaje bajo el botón: normal, «trabajando» (con spinner) o «mal» (error con borde rojo).
+const statusText = (message, clase = '') => { el('status').textContent = message; el('status').className = clase; };
+// Ayuda según el error, con el mismo criterio que GLM para Excel.
+function ayudaPara(msg) {
+  if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'El servidor local no responde. Abre «Abrir-GLM-PowerPoint.cmd» (o ejecuta npm start en esta carpeta) y pulsa Reintentar.';
+  if (/LLM_API_KEY|\b40[13]\b|api[ _-]?key|unauthori|authenticat/i.test(msg)) return 'Revisa LLM_API_KEY en el archivo .env y vuelve a abrir el servidor.';
+  if (/\b429\b|rate|quota|insufficient|balance|saldo|cuota/i.test(msg)) return 'El proveedor limitó las llamadas o no hay saldo. Espera un momento o revisa tu cuenta.';
+  if (/formato esperado/i.test(msg)) return 'Suele pasar con modelos pequeños: prueba de nuevo o cambia LLM_MODEL.';
+  if (/model/i.test(msg) && /not|exist|invalid|no existe/i.test(msg)) return 'Revisa LLM_MODEL en el archivo .env: tiene que ser el nombre exacto que da tu proveedor.';
+  return '';
+}
+const mostrarError = (prefijo, msg) => { const ayuda = ayudaPara(msg); statusText(prefijo + msg + (ayuda ? ' ' + ayuda : ''), 'mal'); };
 // Bitácora: eventos del panel al servidor (logs/glm-ppt-AAAA-MM-DD.jsonl). Ver AGENTS.md.
 const panelId = 'p' + Math.random().toString(36).slice(2, 10);
 const cola = [];
@@ -27,9 +38,25 @@ let deck = null;
 let pagina = 0;
 let ocupado = false;
 let paqueteExcel = null;
+let controlador = null;
+// Estado del servidor local y del modelo en la cabecera, como en GLM para Excel.
+async function verSalud() {
+  const e = el('estado');
+  try {
+    const r = await fetch('/api/salud', { cache: 'no-store' });
+    const j = await r.json();
+    if (j.key) { e.textContent = (j.modelo || 'modelo') + (j.proveedor ? ' · ' + j.proveedor : ''); e.className = 'estado ok'; }
+    else { e.textContent = 'falta la API key en .env'; e.className = 'estado mal'; }
+    e.title = 'GLM para PowerPoint' + (j.version ? ' v' + j.version : '');
+  } catch {
+    e.textContent = 'servidor local apagado: ábrelo con Abrir-GLM-PowerPoint.cmd'; e.className = 'estado mal';
+  }
+}
 Office.onReady(info => {
   soportado = info.host === Office.HostType.PowerPoint && Office.context.requirements.isSetSupported('PowerPointApi', '1.4');
   el('insert').disabled = !soportado;
+  el('aviso-api').hidden = soportado;
+  verSalud();
   const d = Office.context?.diagnostics || {};
   bitacora('panel_abierto', { nivel: soportado ? 'info' : 'aviso', host: String(info.host || ''), plataforma: d.platform, version_office: d.version, powerpoint_api_1_4: soportado });
   if (info.host === Office.HostType.PowerPoint) escucharExcel();
@@ -101,6 +128,7 @@ const evidenciaVisible = m => m.nombre + ' | ' + contextoMetrica(m) + ' | ' + ci
 
 function ocupacion(estado) {
   ocupado = estado;
+  el('reintentar').hidden = true;
   el('generate').disabled = estado;
   el('modo').disabled = estado;
   el('paquete').disabled = estado;
@@ -144,6 +172,8 @@ function mostrarPagina() {
   el('seccion').textContent = d.seccion;
   for (const [campo, id] of Object.entries(camposDeck)) el(id).value = d[campo];
   el('evidencia').textContent = d.evidencia.length ? d.evidencia.map(evidenciaVisible).join('\n') : 'Sin cifra vinculada a esta página.';
+  for (const id of ['lectura', 'riesgo', 'paso']) contar(id);
+  for (const id of Object.values(camposDeck)) marcarInvalido(id, false);
 }
 
 function navegar(direccion) {
@@ -153,6 +183,15 @@ function navegar(direccion) {
   editarPagina();
   pagina = destino;
   mostrarPagina();
+}
+
+function contar(id) { const c = el('c-' + id); if (c) c.textContent = el(id).value.length + '/150'; }
+for (const id of ['lectura', 'riesgo', 'paso']) el(id).oninput = () => { contar(id); marcarInvalido(id, false); };
+el('titulo-deck').oninput = () => marcarInvalido('titulo-deck', false);
+function marcarInvalido(id, malo) {
+  const n = el(id);
+  if (!n.setAttribute) return;
+  if (malo) n.setAttribute('aria-invalid', 'true'); else n.removeAttribute('aria-invalid');
 }
 
 el('anterior').onclick = () => navegar(-1);
@@ -179,13 +218,18 @@ el('generate').onclick = async () => {
   el('preview').hidden = true;
   el('preview-deck').hidden = true;
   deck = null;
-  statusText('Preparando borrador…');
   const t0 = Date.now();
+  controlador = typeof AbortController === 'function' ? new AbortController() : null;
+  el('cancelar').hidden = !controlador;
+  statusText('Preparando borrador…', 'trabajando');
+  const reloj = () => { if (ocupado && el('status').className === 'trabajando') { statusText('Preparando borrador… ' + Math.round((Date.now() - t0) / 1000) + ' s', 'trabajando'); setTimeout(reloj, 1000); } };
+  setTimeout(reloj, 1000);
   try {
     const solicitud = presentacion ? {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ objetivo, pedido: prompt, paquete: await leerPaqueteLocal() }),
     } : { method: 'POST', body: prompt };
+    if (controlador) solicitud.signal = controlador.signal;
     const response = await fetch(presentacion ? '/presentacion' : '/draft', solicitud);
     if (!response.ok) {
       let detalle = await response.text();
@@ -206,13 +250,22 @@ el('generate').onclick = async () => {
     statusText('Revisa el texto antes de insertarlo.');
     bitacora('borrador', { ok: true, ms: Date.now() - t0, caracteres: prompt.length, puntos: draft.bullets.length, pedido: prompt.slice(0, 500) });
   } catch (error) {
-    statusText(error.message);
+    if (error.name === 'AbortError') statusText('Cancelado. No se envió nada a PowerPoint.');
+    else { mostrarError('No pude preparar el borrador. ', error.message); el('reintentar').hidden = false; }
     bitacora('borrador', { nivel: 'error', ok: false, ms: Date.now() - t0, caracteres: prompt.length,
       error: presentacion ? 'No se pudo preparar la presentación' : textoError(error),
       pedido: presentacion ? undefined : prompt.slice(0, 500) });
   }
-  finally { ocupacion(false); }
+  finally {
+    controlador = null;
+    el('cancelar').hidden = true;
+    const mostrarReintentar = !el('reintentar').hidden;
+    ocupacion(false);
+    el('reintentar').hidden = !mostrarReintentar;
+  }
 };
+el('cancelar').onclick = () => { if (controlador) controlador.abort(); };
+el('reintentar').onclick = () => { el('reintentar').hidden = true; el('generate').onclick(); };
 el('insert').onclick = async () => {
   if (ocupado || !soportado) return;
   const title = el('title').value.trim();
@@ -234,7 +287,7 @@ el('insert').onclick = async () => {
     statusText('Diapositiva agregada al final de la presentación.');
     bitacora('insertar', { ok: true, ms: Date.now() - t0, puntos: points.length, caracteres_titulo: title.length });
   } catch (error) {
-    statusText('PowerPoint: ' + error.message);
+    statusText('PowerPoint: ' + error.message, 'mal');
     bitacora('insertar', { nivel: 'error', ok: false, ms: Date.now() - t0, puntos: points.length, error: textoError(error), codigo: error.code });
   }
   finally { ocupacion(false); }
@@ -349,8 +402,16 @@ el('insert-deck').onclick = async () => {
   if (!deck || ocupado || !soportado || el('preview-deck').hidden) return;
   editarPagina();
   const borrador = deck;
-  if (borrador.diapositivas.some(d => Object.keys(camposDeck).some(k => !d[k]))) {
-    return statusText('Completa el título, la lectura, el riesgo y el siguiente paso de cada diapositiva.');
+  const incompleta = borrador.diapositivas.findIndex(d => Object.keys(camposDeck).some(k => !d[k]));
+  if (incompleta >= 0) {
+    // Lleva a la primera diapositiva incompleta y marca el campo que falta.
+    const nombres = { titulo: 'el título', lectura: 'la lectura', riesgo: 'el riesgo', paso: 'el siguiente paso' };
+    const campo = Object.keys(camposDeck).find(k => !borrador.diapositivas[incompleta][k]);
+    pagina = incompleta;
+    mostrarPagina();
+    marcarInvalido(camposDeck[campo], true);
+    if (el(camposDeck[campo]).focus) el(camposDeck[campo]).focus();
+    return statusText('Completa ' + nombres[campo] + ' de la diapositiva ' + (incompleta + 1) + ' (y los campos vacíos de las demás) antes de insertar.', 'mal');
   }
   const t0 = Date.now();
   ocupacion(true);
@@ -369,7 +430,7 @@ el('insert-deck').onclick = async () => {
     statusText('Se agregaron ' + n + ' diapositivas editables al final de la presentación.');
     bitacora('insertar', { ok: true, ms: Date.now() - t0, modo: 'presentacion', diapositivas: n });
   } catch (error) {
-    statusText('PowerPoint: ' + error.message + '. Revisa las diapositivas agregadas antes de reintentar.');
+    statusText('PowerPoint: ' + error.message + '. Revisa las diapositivas agregadas antes de reintentar.', 'mal');
     bitacora('insertar', { nivel: 'error', ok: false, ms: Date.now() - t0, modo: 'presentacion', error: 'No se pudo insertar la presentación', codigo: error.code });
   } finally { ocupacion(false); }
 };
