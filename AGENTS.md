@@ -30,6 +30,7 @@ Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que
 |---|---|---|
 | `inicio` | servidor | puerto, proveedor, modelo, node, fuente_key (`propio` o `glm-excel`, nunca la key) |
 | `llamada_modelo` | servidor | modelo, ms, status, ok, tokens, caracteres_pedido, puntos, error |
+| `reintento_proveedor` | servidor | modelo, intento, motivo (`http 429`, `http 503`, `red`…): el proveedor limitó o falló y se reintentó con espera |
 | `bloqueado` | servidor | ruta y origen del pedido rechazado (`de_prueba` si lo provocó la prueba integral) |
 | `panel_abierto` | panel | host, plataforma, version_office, powerpoint_api_1_4 |
 | `borrador` | panel | ok, ms, caracteres, puntos, error |
