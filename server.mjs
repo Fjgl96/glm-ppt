@@ -6,6 +6,8 @@ import { homedir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crearBitacora } from './bitacora.mjs';
+import { leerEnv, cargarEntorno as cargarEntornoCore, CLAVES_AVANZADO } from './core/env-node.mjs';
+import { REINTENTABLES, pedirConReintento } from './core/reintento.mjs';
 import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -23,34 +25,11 @@ const SISTEMA = [
 // Configuración: el entorno manda; luego el .env de esta carpeta; y si aquí no hay key, el .env de glm-excel
 // en la carpeta de al lado, así los dos complementos usan la misma key sin copiarla. Del .env de Excel solo se
 // toman el proveedor y su puerto. La key nunca sale del servidor ni se escribe en la bitácora.
-export function leerEnv(archivo) {
-  const out = {};
-  if (!existsSync(archivo)) return out;
-  for (const linea of readFileSync(archivo, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    const m = /^\s*([\w.]+)\s*=\s*(.*?)\s*$/.exec(linea);
-    if (m && !linea.trim().startsWith('#')) out[m[1]] = m[2].replace(/^(["'])(.*)\1$/, '$2');
-  }
-  return out;
-}
-export const AVANZADO_DE_EXCEL = ['LLM_TEMPERATURE', 'LLM_MAX_TOKENS', 'LLM_REASONING_EFFORT', 'LLM_SEND_EFFORT'];
+// La lectura del .env viene de yupana-core (core/env-node.mjs), igual para las cuatro apps.
+export { leerEnv };
+export const AVANZADO_DE_EXCEL = CLAVES_AVANZADO;
 export function cargarEntorno({ raiz = ROOT, entorno = process.env } = {}) {
-  const propio = leerEnv(join(raiz, '.env'));
-  const deExcel = leerEnv(join(raiz, '..', 'glm-excel', '.env'));
-  const base = {};
-  if (deExcel.PORT) base.EXCEL_PORT = deExcel.PORT;
-  let fuente = propio.LLM_API_KEY || entorno.LLM_API_KEY ? 'propio' : '';
-  if (!fuente && deExcel.LLM_API_KEY) {
-    // Mismos valores por defecto que Yupana para Excel cuando su .env no fija la URL o el modelo.
-    const url = deExcel.LLM_BASE_URL || 'https://api.z.ai/api/paas/v4';
-    let zai = false; try { zai = /(^|\.)z\.ai$|bigmodel\.cn$/.test(new URL(url).host); } catch { /* URL inválida */ }
-    Object.assign(base, { LLM_BASE_URL: url, LLM_API_KEY: deExcel.LLM_API_KEY, LLM_MODEL: deExcel.LLM_MODEL || (zai ? 'glm-5.4' : '') });
-    // La sección «Avanzado» del panel de Excel (temperatura, máximo de tokens y esfuerzo) también vale aquí.
-    for (const k of AVANZADO_DE_EXCEL) if (deExcel[k] !== undefined && deExcel[k] !== '') base[k] = deExcel[k];
-    fuente = 'glm-excel';
-  }
-  const env = { ...base, ...propio, ...entorno };
-  Object.defineProperty(env, 'fuenteKey', { value: fuente, enumerable: false });
-  return env;
+  return cargarEntornoCore({ raiz, entorno, avanzado: true, puertoExcel: true });
 }
 
 // Límite de salida para el modo presentación: holgado para cinco secciones y aceptado por los proveedores comunes.
@@ -145,26 +124,8 @@ async function leerCuerpo(req, max) {
 
 // Reintento ante límites y caídas del proveedor: 429 y 5xx, o un fallo de red, se reintentan hasta 2 veces más,
 // esperando lo que pida Retry-After (máximo 20 s) o 1 s y luego 3 s. Un 4xx distinto de 429 no se reintenta: no se
-// arregla solo. Detener (signal) corta la espera. Irá a core/ en la etapa 2; hoy es igual en los tres servidores.
-export const REINTENTABLES = new Set([429, 500, 502, 503, 504]);
-export async function pedirConReintento(pedir, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)), intentos = 3, alReintentar, signal } = {}) {
-  for (let i = 1; ; i++) {
-    let r;
-    try { r = await pedir(); }
-    catch (error) {
-      if (i >= intentos || signal?.aborted || error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error;
-      if (alReintentar) alReintentar({ intento: i, motivo: 'red' });
-      await esperar(i === 1 ? 1000 : 3000);
-      continue;
-    }
-    if (!REINTENTABLES.has(r.status) || i >= intentos || signal?.aborted) return r;
-    const pide = Number(r.headers?.get?.('retry-after'));
-    try { await r.body?.cancel?.(); } catch { /* sin cuerpo */ }
-    if (alReintentar) alReintentar({ intento: i, motivo: 'http ' + r.status });
-    await esperar(Number.isFinite(pide) && pide > 0 ? Math.min(pide, 20) * 1000 : i === 1 ? 1000 : 3000);
-    if (signal?.aborted) { const e = new Error('Detenido por el usuario'); e.name = 'AbortError'; throw e; }
-  }
-}
+// arregla solo. Detener (signal) corta la espera. Viene de yupana-core (core/reintento.mjs).
+export { REINTENTABLES, pedirConReintento };
 
 export function createHandler(cfg, fetchImpl = globalThis.fetch) {
   const bit = cfg.bitacora || crearBitacora({ dir: cfg.logsDir, app: 'glm-ppt', version: VERSION, nivel: cfg.logNivel });

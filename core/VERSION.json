@@ -1,0 +1,16 @@
+{
+  "paquete": "yupana-core",
+  "version": "0.1.0",
+  "commit": "4ebc98833124aabf9f1891939180fac9746ec0d6",
+  "navegador": false,
+  "archivos": {
+    "bitacora.mjs": "4e915cfb8ba1eaf247fd9e0227eb9c7bba7c6a3ebf91d444e087a3350221b297",
+    "cifras.mjs": "24c49f7d6f40acd49a244445d5b2c6f5c77c14611d68b9f7e23b4347be34c3db",
+    "env-node.mjs": "e80759c43f9b7dee0b32ab2542ff15e1c55ab17e547aa30eb59dad59f8cc0aad",
+    "env.mjs": "c035d8135d05a952382dab237128e7f962f94357e6678c5b8c25a485fe1dffa0",
+    "index.mjs": "6d145587f82e5e640cf9c151a2ac5555e8012f0d715b2ec92c860942cc0d8604",
+    "politica.mjs": "52a7b762e02c01f5943c716f2eb8f487e83c866ebd3cd5c8c801d3bbbf6ef902",
+    "proveedor.mjs": "1696b41de7117e605762e48c3430f3a01392980bc7318a9cddbf362ed99a4dc1",
+    "reintento.mjs": "4d3ac27fa88c599f81f81107f269db42c88535fa7e42a40334b83af29ddd7a78"
+  }
+}

@@ -1,10 +1,12 @@
 {
   "name": "glm-ppt",
   "private": true,
-  "version": "0.4.2",
+  "version": "0.4.3",
+  "description": "Yupana para PowerPoint: complemento de PowerPoint open source que arma diapositivas y presentaciones con tu propio modelo (GLM u otro compatible con OpenAI).",
+  "license": "MIT",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/test.mjs tests/test-escenarios.mjs tests/test-presentacion.mjs tests/test-relevo-excel.mjs",
+    "test": "node --test tests/test.mjs tests/test-escenarios.mjs tests/test-presentacion.mjs tests/test-relevo-excel.mjs tests/test-core.mjs",
     "prueba-integral": "node scripts/prueba-integral.mjs",
     "logs": "node scripts/ver-logs.mjs",
     "certs": "npx --yes office-addin-dev-certs install",
