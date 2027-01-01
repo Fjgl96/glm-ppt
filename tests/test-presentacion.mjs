@@ -106,6 +106,17 @@ test('el panel conserva la colección hasta confirmar y agrega páginas, anexos 
   assert.equal(panel.diapositivas.length, 1);
   assert.match(panel.el('evidencia').textContent, /Estado de resultados/);
   assert.match(panel.el('estado-deck').textContent, /7 diapositivas/);
+  // Un campo vacío en la diapositiva 2: el panel lleva ahí, nombra el campo y no inserta.
+  panel.el('siguiente').onclick();
+  panel.el('riesgo').value = '';
+  panel.el('anterior').onclick();
+  await panel.el('insert-deck').onclick();
+  assert.equal(panel.diapositivas.length, 1);
+  assert.match(panel.el('posicion').textContent, /^2 de/);
+  assert.match(panel.el('status').textContent, /el riesgo de la diapositiva 2/);
+  panel.el('riesgo').value = 'Riesgo revisado';
+  assert.match(panel.el('c-riesgo').textContent, /^\d+\/150$/);
+  panel.el('anterior').onclick();
   panel.el('titulo-deck').value = 'Decisión revisada por la persona';
   panel.el('siguiente').onclick();
   panel.el('anterior').onclick();

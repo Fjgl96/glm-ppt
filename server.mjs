@@ -1,4 +1,4 @@
-// Servidor local de GLM para PowerPoint: sirve el panel por HTTPS (puerto 3011), redacta borradores con
+// Servidor local de Yupana para PowerPoint: sirve el panel por HTTPS (puerto 3011), redacta borradores con
 // el proveedor OpenAI-compatible (la key queda en .env) y escribe la bitácora en logs/ (ver AGENTS.md).
 import https from 'node:https';
 import { readFileSync, existsSync } from 'node:fs';
@@ -39,7 +39,7 @@ export function cargarEntorno({ raiz = ROOT, entorno = process.env } = {}) {
   if (deExcel.PORT) base.EXCEL_PORT = deExcel.PORT;
   let fuente = propio.LLM_API_KEY || entorno.LLM_API_KEY ? 'propio' : '';
   if (!fuente && deExcel.LLM_API_KEY) {
-    // Mismos valores por defecto que GLM para Excel cuando su .env no fija la URL o el modelo.
+    // Mismos valores por defecto que Yupana para Excel cuando su .env no fija la URL o el modelo.
     const url = deExcel.LLM_BASE_URL || 'https://api.z.ai/api/paas/v4';
     let zai = false; try { zai = /(^|\.)z\.ai$|bigmodel\.cn$/.test(new URL(url).host); } catch { /* URL inválida */ }
     Object.assign(base, { LLM_BASE_URL: url, LLM_API_KEY: deExcel.LLM_API_KEY, LLM_MODEL: deExcel.LLM_MODEL || (zai ? 'glm-5.4' : '') });
@@ -66,11 +66,11 @@ export function getConfig(env = cargarEntorno()) {
 }
 const proveedor = cfg => { try { return new URL(cfg.baseUrl).host; } catch { return ''; } };
 
-// Relevo con GLM para Excel (https://localhost:3000/api/paneles). Este servidor se registra en nombre del panel
+// Relevo con Yupana para Excel (https://localhost:3000/api/paneles). Este servidor se registra en nombre del panel
 // como «powerpoint» y solo acepta el pedido recibir_paquete. La conexión es de servidor a servidor: el panel
 // nunca habla con el puerto 3000 y la regla de origen de Excel no se relaja.
 export const LIBRO_PPT = 'Presentación de PowerPoint';
-const RECIBIDO = 'El paquete quedó en GLM para PowerPoint para revisión. No se insertó nada: la persona elige las cifras y genera el borrador.';
+const RECIBIDO = 'El paquete quedó en Yupana para PowerPoint para revisión. No se insertó nada: la persona elige las cifras y genera el borrador.';
 let certsExcel;
 export function pedirExcel(ruta, { method = 'GET', body, signal, puerto = 3000 } = {}) {
   if (certsExcel === undefined) {
@@ -167,7 +167,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     let solicitud;
     try { solicitud = leerSolicitudPresentacion(texto); }
     catch (error) { return json(res, 400, { error: error.message }); }
-    if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el Asistente GLM.' });
+    if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el servidor.' });
     let cortadas = 0;
     let limite = cfg.salidaPresentacion || SALIDA_PRESENTACION;
     let regla = '';
@@ -221,7 +221,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     const responder = resultado => excel('/api/paneles/' + id + '/respuesta', { method: 'POST', body: { pedido: p.id, resultado } }).catch(() => {});
     if (p.herramienta !== 'recibir_paquete') {
       bit.escribir({ tipo: 'paquete_excel', nivel: 'aviso', ok: false, herramienta: String(p.herramienta || '').slice(0, 40), error: 'Pedido no admitido' });
-      await responder({ error: 'GLM para PowerPoint solo recibe paquetes de cifras de Excel.' });
+      await responder({ error: 'Yupana para PowerPoint solo recibe paquetes de cifras de Excel.' });
       return null;
     }
     try {
@@ -231,7 +231,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     } catch (error) {
       // El contenido del paquete no se escribe en la bitácora.
       bit.escribir({ tipo: 'paquete_excel', nivel: 'aviso', ok: false, error: 'Paquete fuera del contrato' });
-      await responder({ error: 'GLM para PowerPoint no aceptó el paquete: ' + error.message });
+      await responder({ error: 'Yupana para PowerPoint no aceptó el paquete: ' + error.message });
       return null;
     }
   }
@@ -253,10 +253,10 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       res.on?.('close', () => corte.abort());
       let r;
       try { r = await excel('/api/paneles/' + id + '/pedidos', { signal: corte.signal }); }
-      catch { if (res.destroyed || res.writableEnded) return; return json(res, 502, { error: 'GLM para Excel no responde.' }); }
+      catch { if (res.destroyed || res.writableEnded) return; return json(res, 502, { error: 'Yupana para Excel no responde.' }); }
       if (res.destroyed || res.writableEnded) return;
       if (r.status === 404) return json(res, 404, { desconocido: true });
-      if (r.status !== 200) return json(res, 502, { error: 'GLM para Excel respondió con HTTP ' + r.status + '.' });
+      if (r.status !== 200) return json(res, 502, { error: 'Yupana para Excel respondió con HTTP ' + r.status + '.' });
       const p = r.datos?.pedido;
       return json(res, 200, { pedido: p ? await pedidoDeExcel(id, p) : null });
     }
@@ -337,7 +337,9 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
             tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
           if (reintenta) continue;
           res.writeHead(502);
-          return res.end(error.message.startsWith('El proveedor') ? error.message : 'No se pudo obtener el borrador. Revisa la conexión y vuelve a intentar.');
+          return res.end(error.message.startsWith('El proveedor') ? error.message : revisarBorrador
+            ? 'No se pudo obtener el borrador: el modelo no respondió con el formato esperado. Prueba de nuevo o con otro modelo.'
+            : 'No se pudo obtener el borrador: no llegué al proveedor. Revisa tu conexión y LLM_BASE_URL en el archivo .env.');
         }
       }
     } catch (error) {
@@ -353,7 +355,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const cfg = getConfig();
   if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) {
-    console.error('Falta la configuración del proveedor. Si ya usas GLM para Excel en la carpeta de al lado (../glm-excel), su .env basta.\n' +
+    console.error('Falta la configuración del proveedor. Si ya usas Yupana para Excel en la carpeta de al lado (../glm-excel), su .env basta.\n' +
       'Si no, copia .env.example como .env y completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY.');
     process.exit(1);
   }
@@ -363,19 +365,19 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   https.createServer({ key: readFileSync(join(dirCerts, 'localhost.key')), cert: readFileSync(join(dirCerts, 'localhost.crt')) }, handler)
     .on('error', error => {
       if (error.code !== 'EADDRINUSE') throw error;
-      console.error('El puerto 3011 ya está en uso: probablemente GLM para PowerPoint ya está corriendo en otra ventana.\n' +
+      console.error('El puerto 3011 ya está en uso: probablemente Yupana para PowerPoint ya está corriendo en otra ventana.\n' +
         'Ciérrala (Ctrl+C) o, en PowerShell: Get-NetTCPConnection -LocalPort 3011 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }');
       process.exit(1);
     })
     .listen(PUERTO, 'localhost', () => {
-      console.log(`GLM para PowerPoint v${VERSION} listo en ${ORIGEN}`);
+      console.log(`Yupana para PowerPoint v${VERSION} listo en ${ORIGEN}`);
       console.log(`Proveedor: ${proveedor(cfg)} · modelo: ${cfg.model}`);
-      if (cfg.fuenteKey === 'glm-excel') console.log('Configuración: la misma de GLM para Excel (../glm-excel/.env).');
+      if (cfg.fuenteKey === 'glm-excel') console.log('Configuración: la misma de Yupana para Excel (../glm-excel/.env).');
       pedirExcel('/api/paneles', { puerto: cfg.excelPuerto })
-        .then(r => console.log(r.status === 200 ? 'GLM para Excel: conectado. Los paquetes que envíes desde Excel llegan al panel.'
-          : `GLM para Excel respondió con HTTP ${r.status}. Actualízalo a la v0.11 o posterior para enviar paquetes.`))
-        .catch(e => console.log(e.code === 'ECONNREFUSED' ? 'GLM para Excel no está abierto. Cuando lo abras, el panel se conecta solo.'
-          : `No pude conectar con GLM para Excel (${e.code || e.message}). Si es por el certificado, ejecuta «npm run certs».`));
+        .then(r => console.log(r.status === 200 ? 'Yupana para Excel: conectado. Los paquetes que envíes desde Excel llegan al panel.'
+          : `Yupana para Excel respondió con HTTP ${r.status}. Actualízalo a la v0.11 o posterior para enviar paquetes.`))
+        .catch(e => console.log(e.code === 'ECONNREFUSED' ? 'Yupana para Excel no está abierto. Cuando lo abras, el panel se conecta solo.'
+          : `No pude conectar con Yupana para Excel (${e.code || e.message}). Si es por el certificado, ejecuta «npm run certs».`));
       if (handler.bitacora.dir) console.log(`Logs: ${handler.bitacora.dir} (nivel ${handler.bitacora.nivel}; resumen con «npm run logs»)`);
       handler.bitacora.escribir({ tipo: 'inicio', puerto: PUERTO, proveedor: proveedor(cfg), modelo: cfg.model, key: true, fuente_key: cfg.fuenteKey || undefined, node: process.version, plataforma: process.platform });
     });
