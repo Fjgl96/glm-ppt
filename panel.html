@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GLM para PowerPoint</title>
+  <title>Yupana para PowerPoint</title>
   <style>
-    /* Mismas variables que GLM para Excel; cambia solo el acento (color de PowerPoint). */
+    /* Mismas variables que Yupana para Excel; cambia solo el acento (color de PowerPoint). */
     :root {
       --bg: #ffffff; --fg: #1f2328; --muted: #5f6670; --line: #e5e7eb; --line-ctl: #858c96; --soft: #f6f7f9;
       --accent: #b7472a; --accent-fg: #ffffff; --ok: #107c41; --err-fg: #b42318; --err: #fdecec; --err-strong: #b42318;
@@ -64,13 +64,13 @@
 <body>
   <header>
     <div class="titulo">
-      <strong>GLM para PowerPoint</strong>
+      <strong>Yupana para PowerPoint</strong>
       <span id="estado" class="estado">conectando…</span>
     </div>
   </header>
   <main>
   <p id="aviso-api" class="aviso" hidden>Esta versión de PowerPoint no permite insertar diapositivas desde complementos (necesita PowerPointApi 1.4). Puedes generar y copiar el borrador.</p>
-  <p id="excel" hidden>Conectado con GLM para Excel: el paquete que envíes desde Excel llega aquí para revisión.</p>
+  <p id="excel" hidden>Conectado con Yupana para Excel: el paquete que envíes desde Excel llega aquí para revisión.</p>
   <label for="modo">Qué quieres preparar</label>
   <select id="modo">
     <option value="slide">Una diapositiva</option>
@@ -78,7 +78,7 @@
     <option value="estados">Análisis de estados financieros</option>
   </select>
   <div id="entrada-paquete" hidden>
-    <label for="paquete">Cifras desde GLM para Excel (opcional)</label>
+    <label for="paquete">Cifras desde Yupana para Excel (opcional)</label>
     <input type="file" id="paquete" accept=".json,application/json">
     <small>Si no lo envías desde Excel con «Cifras a PPT», puedes elegir aquí el archivo .json que exportó.</small>
     <div id="recibido" hidden><p id="recibido-texto"></p><button class="secundario" id="quitar-paquete">Quitar paquete</button></div>

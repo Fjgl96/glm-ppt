@@ -4,7 +4,7 @@ rem La key puede venir de ..\glm-excel\.env: no hace falta un .env propio.
 cd /d "%~dp0"
 netstat -ano | findstr /R /C:":3011 .*LISTENING" >nul
 if errorlevel 1 (
-  start "GLM PowerPoint" cmd /k npm start
+  start "Yupana PowerPoint" cmd /k npm start
   timeout /t 3 /nobreak >nul
 )
 rem Cache propia: la cache normal de npm da "Lock compromised" en esta maquina.

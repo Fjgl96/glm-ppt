@@ -62,7 +62,7 @@ Office.onReady(info => {
   if (info.host === Office.HostType.PowerPoint) escucharExcel();
 });
 
-// Relevo con GLM para Excel: el servidor local registra este panel como «powerpoint» y le pasa solo paquetes
+// Relevo con Yupana para Excel: el servidor local registra este panel como «powerpoint» y le pasa solo paquetes
 // ya validados. El paquete queda para revisión: nunca se genera ni se inserta nada sin que la persona lo pida.
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 function marcarExcel(conectado) { el('excel').hidden = !conectado; }
@@ -149,7 +149,7 @@ async function leerPaqueteLocal() {
   if (!file) return paqueteExcel;
   if (file.size > 65536) throw Error('El paquete de Excel supera el tamaño permitido.');
   try { return JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
-  catch { throw Error('Elige un paquete JSON exportado desde GLM para Excel.'); }
+  catch { throw Error('Elige un paquete JSON exportado desde Yupana para Excel.'); }
 }
 
 const camposDeck = { titulo: 'titulo-deck', lectura: 'lectura', riesgo: 'riesgo', paso: 'paso' };

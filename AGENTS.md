@@ -1,6 +1,6 @@
 # AGENTS.md: guía para agentes de código (Zcode, OpenCode, Claude Code…)
 
-Este repositorio es **GLM para PowerPoint** (glm-ppt): un complemento de PowerPoint que redacta un borrador de diapositiva con un modelo GLM, u otro compatible con la API de OpenAI, y lo inserta como diapositiva editable. Su repositorio hermano es **glm-excel** (`../glm-excel`), que es el proyecto principal: su `AGENTS.md` trae la arquitectura completa, las reglas y el ciclo de mejora. **Léelo también.** Aquí está solo lo propio de PowerPoint.
+Este repositorio es **Yupana para PowerPoint** (glm-ppt, antes «GLM para PowerPoint»): un complemento de PowerPoint que redacta un borrador de diapositiva con un modelo GLM, u otro compatible con la API de OpenAI, y lo inserta como diapositiva editable. Su repositorio hermano es **glm-excel** (`../glm-excel`), que es el proyecto principal: su `AGENTS.md` trae la arquitectura completa, las reglas y el ciclo de mejora. **Léelo también.** Aquí está solo lo propio de PowerPoint.
 
 Todo se escribe en español. La persona usa Windows con PowerShell.
 
