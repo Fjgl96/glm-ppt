@@ -295,3 +295,74 @@ test('si el .env cambia a una configuración incompleta a mitad de sesión, sigu
     assert.equal(modelos.at(-1)[1], 'm3', 'una configuración completa se toma de nuevo');
   } finally { console.log = log; s.close(); }
 });
+
+function servidorBorrador(cfg, f) {
+  const handler = createHandler(cfg, f);
+  return new Promise(ok => { const x = http.createServer(handler); x.listen(0, '127.0.0.1', () => ok({ x, handler })); }).then(({ x, handler }) => ({
+    handler,
+    pedir: (texto = 'resume el trimestre') => new Promise((ok, mal) => {
+      const req = http.request({ host: '127.0.0.1', port: x.address().port, path: '/draft', method: 'POST', headers: { host: 'localhost:3011', origin: 'https://localhost:3011' } }, res => { let d = ''; res.on('data', c => d += c); res.on('end', () => ok({ status: res.statusCode, texto: d })); });
+      req.on('error', mal); req.write(texto); req.end();
+    }),
+    cerrar: () => x.close(),
+  }));
+}
+const okBorrador = () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"title":"T","bullets":["a","b"]}' } }] }) });
+
+test('dos borradores a la vez: el reintento del primero va a su proveedor aunque el segundo haya releído otro', async () => {
+  const llamadas = [];
+  let soltar; const espera = new Promise(r => { soltar = r; });
+  const f = async (url, init) => {
+    const b = JSON.parse(init.body);
+    llamadas.push({ url, modelo: b.model, auth: init.headers.Authorization, contenido: b.messages[1].content });
+    if (llamadas.length === 1) { await espera; return { ok: false, status: 503, headers: { get: () => '0' }, body: { cancel: async () => {} } }; }
+    return okBorrador();
+  };
+  let env = { LLM_BASE_URL: 'https://prov-a.test/v1', LLM_MODEL: 'modelo-a', LLM_API_KEY: 'key-a' };
+  const cfg = { ...getConfig(env), logsDir: '', esperar: async () => {} };
+  cfg.recargar = () => ({ ...getConfig(env), logsDir: '', esperar: async () => {} });
+  const s = await servidorBorrador(cfg, f);
+  try {
+    const a = s.pedir('contenido A');
+    while (!llamadas.length) await new Promise(r => setTimeout(r, 5));
+    env = { LLM_BASE_URL: 'https://prov-b.test/v1', LLM_MODEL: 'modelo-b', LLM_API_KEY: 'key-b' };
+    assert.equal((await s.pedir('contenido B')).status, 200);
+    soltar();
+    assert.equal((await a).status, 200);
+    const deA = llamadas.filter(l => l.contenido === 'contenido A');
+    assert.equal(deA.length, 2);
+    assert.ok(deA.every(l => l.url.startsWith('https://prov-a.test/v1') && l.modelo === 'modelo-a' && l.auth === 'Bearer key-a'), JSON.stringify(deA));
+    const deB = llamadas.filter(l => l.contenido === 'contenido B');
+    assert.ok(deB.every(l => l.url.startsWith('https://prov-b.test/v1') && l.auth === 'Bearer key-b'));
+  } finally { s.cerrar(); }
+});
+
+test('la recarga rechaza una URL mal formada o http fuera de la PC, aunque los demás campos estén', async () => {
+  const urls = [];
+  const f = async (url) => { urls.push(url); return okBorrador(); };
+  let env = { LLM_BASE_URL: 'https://prov.test/v1', LLM_MODEL: 'm', LLM_API_KEY: 'k' };
+  const cfg = { ...getConfig(env), logsDir: '' };
+  cfg.recargar = () => ({ ...getConfig(env), logsDir: '' });
+  const s = await servidorBorrador(cfg, f);
+  const log = console.log; console.log = () => {};
+  try {
+    for (const mala of ['no es una url', 'http://prov.test/v1', 'ftp://prov.test/v1']) {
+      env = { LLM_BASE_URL: mala, LLM_MODEL: 'm', LLM_API_KEY: 'k' };
+      assert.equal((await s.pedir()).status, 200);
+    }
+    assert.ok(urls.every(u => u.startsWith('https://prov.test/v1')), JSON.stringify(urls));
+    assert.ok(s.handler.bitacora.consultar({ tipo: 'config_recarga' }).length >= 1);
+  } finally { console.log = log; s.cerrar(); }
+});
+
+test('el mensaje al panel sale del estado HTTP, nunca del texto de un error aunque empiece como uno del proveedor', async () => {
+  const f = async () => { throw new Error('El proveedor dijo: key-marcador-5555'); };
+  const cfg = { ...getConfig({ LLM_BASE_URL: 'https://prov.test/v1', LLM_MODEL: 'm', LLM_API_KEY: 'key-marcador-5555' }), logsDir: '', esperar: async () => {} };
+  const s = await servidorBorrador(cfg, f);
+  try {
+    const r = await s.pedir();
+    assert.equal(r.status, 502);
+    assert.ok(!r.texto.includes('key-marcador-5555') && !r.texto.includes('dijo'), r.texto);
+    assert.match(r.texto, /no llegué al proveedor/);
+  } finally { s.cerrar(); }
+});

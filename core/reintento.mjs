@@ -9,13 +9,19 @@ export var REINTENTABLES = new Set([429, 500, 502, 503, 504]);
 export var ESPERA_MAXIMA_S = 20;
 
 function cancelado(error) { return !!error && (error.name === 'AbortError' || error.name === 'TimeoutError'); }
-function abortado() { var e = new Error('Detenido por el usuario'); e.name = 'AbortError'; return e; }
+// El error de una señal que se activó: si fue por tiempo (AbortSignal.timeout), un TimeoutError, para que la app diga
+// «tardó demasiado» y no «cancelado»; si no, un AbortError (Detener).
+function abortado(signal) {
+  var r = signal && signal.reason;
+  if (r && r.name === 'TimeoutError') { var t = new Error('Se agotó el tiempo de espera'); t.name = 'TimeoutError'; return t; }
+  var e = new Error('Detenido por el usuario'); e.name = 'AbortError'; return e;
+}
 
-// Espera cancelable: si la señal se activa, termina en el acto con un AbortError (no espera los 20 s).
+// Espera cancelable: si la señal se activa, termina en el acto (no espera los 20 s).
 export function dormir(ms, signal) {
   return new Promise(function (resolver, rechazar) {
-    if (signal && signal.aborted) { rechazar(abortado()); return; }
-    var alAbortar = function () { clearTimeout(id); rechazar(abortado()); };
+    if (signal && signal.aborted) { rechazar(abortado(signal)); return; }
+    var alAbortar = function () { clearTimeout(id); rechazar(abortado(signal)); };
     var id = setTimeout(function () { if (signal) signal.removeEventListener('abort', alAbortar); resolver(); }, ms);
     if (signal) signal.addEventListener('abort', alAbortar, { once: true });
   });
@@ -36,7 +42,7 @@ export async function pedirConReintento(pedir, opciones) {
   var esperar = o.esperar || dormir, alReintentar = o.alReintentar, signal = o.signal;
   var intentos = o.intentos === undefined || o.intentos === null ? 3 : Number(o.intentos);
   for (var i = 1; ; i++) {
-    if (signal && signal.aborted) throw abortado();
+    if (signal && signal.aborted) throw abortado(signal);
     var r;
     try { r = await pedir(); }
     catch (error) {

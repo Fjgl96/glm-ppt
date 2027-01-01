@@ -9,6 +9,16 @@ var HOSTS_LOCALES = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 export function esHostLocal(host) { return HOSTS_LOCALES.has(String(host || '').toLowerCase().replace(/:\d+$/, '')); }
 export function hostDe(url) { try { return new URL(url).host; } catch (e) { return ''; } }
+// Origen (protocolo://host:puerto) de una URL de proveedor válida, o '' si no sirve: tiene que ser https, o http solo
+// para un modelo en la misma PC. Es lo que decide a qué proveedor va una key: el host solo no basta (http y https
+// del mismo host son orígenes distintos) y dos URL inválidas no son «el mismo proveedor».
+export function origenProveedor(url) {
+  try {
+    var u = new URL(String(url == null ? '' : url).trim());
+    if (!(u.protocol === 'https:' || (u.protocol === 'http:' && esHostLocal(u.hostname)))) return '';
+    return u.origin;
+  } catch (e) { return ''; }
+}
 export function esZai(url) { return /(^|\.)z\.ai$|bigmodel\.cn$/.test(hostDe(url)); }
 export function esOpenRouter(url) { return /(^|\.)openrouter\.ai$/.test(hostDe(url)); }
 export function urlChat(baseUrl) { return String(baseUrl || '').replace(/\/+$/, '') + '/chat/completions'; }
@@ -68,10 +78,10 @@ export function mensajeSinRespuesta(error, baseUrl) {
 }
 
 // Quita la key (o varias) de un texto antes de mostrarlo o guardarlo, y después lo acorta (primero se limpia, así un
-// recorte nunca deja media key a la vista). Una key de 6 caracteres o más se reemplaza donde aparezca. Una más corta
-// se reemplaza cuando aparece como palabra suelta (entre comillas, espacios o signos), que es como la repite un
-// proveedor; reemplazarla también dentro de otras palabras («k» en «unknown») rompería el mensaje. También tapa lo
-// que venga después de «Bearer», «api_key=», «token:», «password» o «authorization».
+// recorte nunca deja media key a la vista). Una key de 4 caracteres o más se reemplaza donde aparezca. Una de 1 a 3
+// se reemplaza cuando no está pegada a letras, números o «_» (antes de un punto o un guion también se tapa); dentro de
+// otra palabra se deja, porque reemplazar «k» en «unknown» rompería el mensaje y no revela nada. También tapa lo que
+// venga después de «Bearer», «api_key=», «token:», «password» o «authorization».
 function escaparRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 export function sinSecreto(texto, secretos, largo) {
   var t = String(texto == null ? '' : texto);
@@ -79,8 +89,8 @@ export function sinSecreto(texto, secretos, largo) {
   for (var i = 0; i < lista.length; i++) {
     var k = lista[i] == null ? '' : String(lista[i]);
     if (!k || t.indexOf(k) < 0) continue;
-    if (k.length >= 6) t = t.split(k).join('…');
-    else t = t.replace(new RegExp('(^|[^A-Za-z0-9_\\-.])' + escaparRe(k) + '(?=$|[^A-Za-z0-9_\\-.])', 'g'), '$1…');
+    if (k.length >= 4) t = t.split(k).join('…');
+    else t = t.replace(new RegExp('(^|[^A-Za-z0-9_])' + escaparRe(k) + '(?=$|[^A-Za-z0-9_])', 'g'), '$1…');
   }
   t = t.replace(/Bearer\s+[\x21-\x7e]+/gi, 'Bearer …')
     .replace(/((?:api[_-]?key|x-api-key|token|authorization|password|secret)["']?\s*[:=]\s*["']?)[^\s"',;}]+/gi, '$1…')

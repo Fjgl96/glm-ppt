@@ -1,17 +1,17 @@
 {
   "paquete": "yupana-core",
   "version": "0.1.0",
-  "commit": "8e8886f76bc6f830269e64dad6b76829541dccf4",
+  "commit": "abb776cf2e294d19cf0f8748fd2a343a896ec91d",
   "navegador": false,
   "archivos": {
     "bitacora.mjs": "4e915cfb8ba1eaf247fd9e0227eb9c7bba7c6a3ebf91d444e087a3350221b297",
     "cifras.mjs": "24c49f7d6f40acd49a244445d5b2c6f5c77c14611d68b9f7e23b4347be34c3db",
-    "env-node.mjs": "33bf88bd4d7888495a212a8121ab7c724c2203db508edcb07794d4cd201fbd06",
+    "env-node.mjs": "eac1342a85e642a391c69306e1b0473b851759a4dd0dad358a2f40bfd02ff704",
     "env.mjs": "3c55998673d5525ca1e9be6009118ea55f7f1f8ca29cf43d23485f6ae1832425",
     "errores.mjs": "7e1db4f585b4243f31be6611ab7775934622e862f064c30463870aad26a6b697",
     "index.mjs": "9aa4431d4aefc767681ed25188d07541c6e901b522d8f7ef799d6ce27ee28174",
     "politica.mjs": "2f00c02eade36bb532a32e9e59c4f4131dc28cef59d1e0efa7f85f60589a9e48",
-    "proveedor.mjs": "57426229344acdc825d04cee6f739f57a3d428d5802ce15dccfacc38d0862f36",
-    "reintento.mjs": "835e77852485db1f48cdaa8d4a54ffde1615d88e118ab95e0a2244a5711b9aa6"
+    "proveedor.mjs": "093be354de24bf28926faafe3f08769b8659d827b5d1108625994dffefebaebe",
+    "reintento.mjs": "0efa92ee04bbc6b8dc1eaa9994f833b0efd15ebb40891da7662e359b016996cf"
   }
 }

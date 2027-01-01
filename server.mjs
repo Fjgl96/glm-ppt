@@ -9,6 +9,7 @@ import { crearBitacora } from './bitacora.mjs';
 import { leerEnv, cargarEntorno as cargarEntornoCore, CLAVES_AVANZADO } from './core/env-node.mjs';
 import { REINTENTABLES, pedirConReintento } from './core/reintento.mjs';
 import { errorDiagnostico } from './core/errores.mjs';
+import { validarProveedor } from './core/proveedor.mjs';
 import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -56,6 +57,7 @@ export function getConfig(env = cargarEntorno()) {
     fuenteKey: env.fuenteKey || '',
     archivoCompartido: env.archivoCompartido || '',
     sinKeyPorProveedor: !!env.sinKeyPorProveedor,
+    urlInvalida: !!env.urlInvalida,
     // LLM_MAX_TOKENS (el «Máximo de tokens» de Excel) es un techo: el modo presentación empieza en 8192 y al
     // duplicarse por un corte no lo pasa. LLM_MAX_SALIDA sigue fijando el punto de partida propio de PowerPoint.
     salidaPresentacion: Math.min(Math.max(Math.trunc(Number(env.LLM_MAX_SALIDA)) || Math.min(SALIDA_PRESENTACION, maxTokens >= 1024 ? maxTokens : SALIDA_PRESENTACION), 1024), 65536),
@@ -150,31 +152,40 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     if (typeof cfg.recargar !== 'function') return;
     let nuevo;
     try { nuevo = cfg.recargar(); }
-    catch (error) { return avisarRecarga(errorDiagnostico(error, { secretos: cfg.apiKey, stack: false, largo: 200 }) + '.'); }
+    catch (error) { return avisarRecarga(errorDiagnostico(error, { secretos: secretos(), stack: false, largo: 200 }) + '.'); }
+    if (nuevo.urlInvalida) return avisarRecarga('La URL del proveedor en el .env no es válida.');
     if (nuevo.sinKeyPorProveedor) return avisarRecarga('El .env de PowerPoint apunta a otro proveedor que el de Excel y no tiene key propia.');
     if (!nuevo.baseUrl || !nuevo.model || !nuevo.apiKey) return avisarRecarga('La configuración del .env quedó incompleta.');
+    try { validarProveedor({ baseUrl: nuevo.baseUrl, model: nuevo.model, apiKey: nuevo.apiKey }); }
+    catch (error) { return avisarRecarga('La configuración del .env no es válida: ' + error.message); }
     ultimoAviso = '';
     Object.assign(cfg, nuevo);
   };
+  // Cada pedido se queda con la configuración que había al empezar (proveedor, modelo, key y «Avanzado»), también en
+  // sus reintentos: si el .env cambia mientras tanto, o llega otro pedido que lo relee, solo lo usan los pedidos nuevos.
+  // Las keys usadas se recuerdan (solo en memoria) para limpiarlas de cualquier error aunque ya no sean la actual.
+  const keysUsadas = new Set();
+  const congelar = () => { if (cfg.apiKey) keysUsadas.add(cfg.apiKey); return Object.freeze({ ...cfg }); };
+  const secretos = () => [...keysUsadas, cfg.apiKey];
   // Opcionales de la sección «Avanzado»; el proveedor que rechace uno con 400 recibe el pedido sin ellos.
-  const opcionales = () => {
+  const opcionales = (c) => {
     const o = {};
-    if (cfg.temperatura !== undefined) o.temperature = cfg.temperatura;
-    if (cfg.esfuerzo) { if (cfg.campoEsfuerzo === 'reasoning') o.reasoning = { effort: cfg.esfuerzo }; else o.reasoning_effort = cfg.esfuerzo; }
+    if (c.temperatura !== undefined) o.temperature = c.temperatura;
+    if (c.esfuerzo) { if (c.campoEsfuerzo === 'reasoning') o.reasoning = { effort: c.esfuerzo }; else o.reasoning_effort = c.esfuerzo; }
     return o;
   };
   // extra agrega campos estándar del pedido (por ejemplo max_tokens) sin tocar el resto.
-  const pedirUna = (cuerpo) => pedirConReintento(() => fetchImpl(cfg.baseUrl + '/chat/completions', {
+  const pedirUna = (c, cuerpo) => pedirConReintento(() => fetchImpl(c.baseUrl + '/chat/completions', {
     method: 'POST', signal: AbortSignal.timeout(120000),
-    headers: { Authorization: 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + c.apiKey, 'Content-Type': 'application/json' },
     body: JSON.stringify(cuerpo),
-  }), { esperar: cfg.esperar, alReintentar: x => bit.escribir({ tipo: 'reintento_proveedor', nivel: 'aviso', modelo: cfg.model, intento: x.intento, motivo: x.motivo }) });
-  async function pedirModelo(mensajes, extra = {}) {
-    const op = opcionales();
-    const respuesta = await pedirUna({ model: cfg.model, messages: mensajes, ...op, ...extra });
+  }), { esperar: c.esperar, alReintentar: x => bit.escribir({ tipo: 'reintento_proveedor', nivel: 'aviso', modelo: c.model, intento: x.intento, motivo: x.motivo }) });
+  async function pedirModelo(c, mensajes, extra = {}) {
+    const op = opcionales(c);
+    const respuesta = await pedirUna(c, { model: c.model, messages: mensajes, ...op, ...extra });
     if (respuesta.status !== 400 || !Object.keys(op).length) return respuesta;
-    bit.escribir({ tipo: 'reintento_proveedor', nivel: 'aviso', modelo: cfg.model, intento: 1, motivo: 'parametro_opcional', parametros: Object.keys(op) });
-    return pedirUna({ model: cfg.model, messages: mensajes, ...extra });
+    bit.escribir({ tipo: 'reintento_proveedor', nivel: 'aviso', modelo: c.model, intento: 1, motivo: 'parametro_opcional', parametros: Object.keys(op) });
+    return pedirUna(c, { model: c.model, messages: mensajes, ...extra });
   }
 
   async function presentacion(req, res) {
@@ -185,8 +196,9 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     catch (error) { return json(res, 400, { error: error.message }); }
     refrescar();
     if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el servidor.' });
+    const c = congelar();
     let cortadas = 0;
-    let limite = cfg.salidaPresentacion || SALIDA_PRESENTACION;
+    let limite = c.salidaPresentacion || SALIDA_PRESENTACION;
     let regla = '';
     const reglas = [];
     for (let intento = 1; intento <= 2; intento++) {
@@ -198,16 +210,16 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       try {
         // Las cinco secciones en JSON no caben en el límite de salida por omisión de algunos proveedores,
         // sobre todo con modelos que razonan antes de responder: se pide espacio explícito.
-        const response = await pedirModelo(mensajesPresentacion(solicitud, intento === 2 && (previa || true)), { max_tokens: limite });
+        const response = await pedirModelo(c, mensajesPresentacion(solicitud, intento === 2 && (previa || true)), { max_tokens: limite });
         status = response.status;
         if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
         validar = true;
         const j = await response.json();
         usage = j.usage;
         fin = j.choices?.[0]?.finish_reason;
-        if (fin === 'length') { cortadas++; limite = Math.min(limite * 2, cfg.techoSalida || 65536); regla = 'cortada'; throw Error('Respuesta cortada por el límite de salida'); }
+        if (fin === 'length') { cortadas++; limite = Math.min(limite * 2, c.techoSalida || 65536); regla = 'cortada'; throw Error('Respuesta cortada por el límite de salida'); }
         const draft = leerPresentacion(j.choices?.[0]?.message?.content, solicitud);
-        bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento,
+        bit.escribir({ tipo: 'llamada_modelo', modelo: c.model, ms: Date.now() - t0, status, ok: true, intento,
           tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
           modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length, fin, max_tokens: limite });
         return json(res, 200, draft);
@@ -217,10 +229,10 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         const reintenta = validar && intento === 1;
         // El reintento es la última oportunidad: siempre recibe el doble de espacio, también cuando el
         // primer intento falló por otra regla (si fue por corte, el límite ya se duplicó arriba).
-        if (reintenta && regla !== 'cortada') limite = Math.min(limite * 2, cfg.techoSalida || 65536);
+        if (reintenta && regla !== 'cortada') limite = Math.min(limite * 2, c.techoSalida || 65536);
         // Las etiquetas, las cifras y el contenido del paquete no se escriben en la bitácora.
         const motivo = validar ? 'Borrador de presentación fuera del contrato' : 'Error de comunicación con el proveedor';
-        bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0,
+        bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: c.model, ms: Date.now() - t0,
           status, ok: false, intento, error: motivo, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
           modo: 'presentacion', perfil: solicitud.perfil, fin, regla: regla || undefined });
         if (reintenta) continue;
@@ -331,6 +343,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       if (!input.trim()) { res.writeHead(400); return res.end(); }
       refrescar();
       if (!listo()) { res.writeHead(500); return res.end('Completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY en el archivo .env y reinicia «npm start».'); }
+      const c = congelar();
       const cantidad = cantidadSolicitada(input);
       const exacta = cantidad ? ` El arreglo bullets debe contener exactamente ${cantidad} elementos.` : '';
       for (let intento = 1; intento <= 2; intento++) {
@@ -338,7 +351,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         let status = 0, usage, revisarBorrador = false;
         try {
           const sistema = SISTEMA + exacta + (intento === 2 ? ' La respuesta anterior no cumplió el formato. Genera de nuevo solo el objeto JSON con title y bullets.' : '');
-          const response = await pedirModelo([{ role: 'system', content: sistema }, { role: 'user', content: input }]);
+          const response = await pedirModelo(c, [{ role: 'system', content: sistema }, { role: 'user', content: input }]);
           status = response.status;
           if (!response.ok) throw Error('El proveedor respondió con HTTP ' + response.status);
           revisarBorrador = true;
@@ -346,22 +359,23 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
           usage = j.usage;
           const draft = leerBorrador(j.choices?.[0]?.message?.content);
           if (cantidad && draft.bullets.length !== cantidad) throw Error(`El borrador trajo ${draft.bullets.length} viñetas y se pidieron ${cantidad}.`);
-          bit.escribir({ tipo: 'llamada_modelo', modelo: cfg.model, ms: Date.now() - t0, status, ok: true, intento, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
+          bit.escribir({ tipo: 'llamada_modelo', modelo: c.model, ms: Date.now() - t0, status, ok: true, intento, tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
             caracteres_pedido: input.length, puntos: draft.bullets.length, pedido: bit.debug ? input.slice(0, 500) : undefined });
           return json(res, 200, draft);
         } catch (error) {
           const reintenta = revisarBorrador && intento === 1;
-          bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, intento, error: revisarBorrador ? 'Borrador fuera del contrato' : errorDiagnostico(error, { secretos: cfg.apiKey, stack: false, largo: 300 }),
+          bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: c.model, ms: Date.now() - t0, status, ok: false, intento, error: revisarBorrador ? 'Borrador fuera del contrato' : errorDiagnostico(error, { secretos: secretos(), stack: false, largo: 300 }),
             tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
           if (reintenta) continue;
+          // El mensaje sale del estado HTTP (un número) o es uno fijo: nunca del texto de un error.
           res.writeHead(502);
-          return res.end(error.message.startsWith('El proveedor') ? error.message : revisarBorrador
+          return res.end(status && !revisarBorrador ? `El proveedor respondió con HTTP ${status}.` : revisarBorrador
             ? 'No se pudo obtener el borrador: el modelo no respondió con el formato esperado. Prueba de nuevo o con otro modelo.'
             : 'No se pudo obtener el borrador: no llegué al proveedor. Revisa tu conexión y LLM_BASE_URL en el archivo .env.');
         }
       }
     } catch (error) {
-      bit.escribir({ tipo: 'error_servidor', nivel: 'error', ruta, error: errorDiagnostico(error, { secretos: cfg.apiKey, largo: 800 }) });
+      bit.escribir({ tipo: 'error_servidor', nivel: 'error', ruta, error: errorDiagnostico(error, { secretos: secretos(), largo: 800 }) });
       if (!res.headersSent) res.writeHead(500);
       res.end();
     }
@@ -376,6 +390,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   catch (error) { console.error(error.message + '. Revisa que el archivo no esté abierto en otro programa ni bloqueado.'); process.exit(1); }
   const cfg = getConfig(entorno);
   cfg.recargar = () => getConfig(cargarEntorno());
+  if (cfg.urlInvalida) {
+    console.error('La URL del proveedor (LLM_BASE_URL) no es válida: tiene que empezar con https:// (o http://localhost para un modelo en tu PC).');
+    process.exit(1);
+  }
   if (cfg.sinKeyPorProveedor) {
     console.error('El .env de esta carpeta apunta a otro proveedor que el de Yupana para Excel, así que no uso la key de Excel.\n' +
       'Pon LLM_API_KEY en el .env de esta carpeta, o borra LLM_BASE_URL para usar el mismo proveedor que Excel.');
