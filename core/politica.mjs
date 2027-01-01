@@ -17,11 +17,13 @@ export var NIVELES = ['libre', 'deshacer', 'confirmar', 'siempre', 'bloqueado'];
 export var MODOS = ['riesgosas', 'siempre', 'nunca'];
 
 var TABLA = {
-  leer: 'libre', buscar: 'libre', borrador: 'libre', navegar: 'libre', desplazar: 'libre',
-  escribir: 'deshacer', formato: 'deshacer', insertar: 'deshacer', crear: 'deshacer', clic: 'deshacer', escribir_campo: 'deshacer',
+  leer: 'libre', buscar: 'libre', borrador: 'libre', navegar: 'libre', desplazar: 'libre', mostrar: 'libre',
+  escribir: 'deshacer', formato: 'deshacer', insertar: 'deshacer', crear: 'deshacer', escribir_campo: 'deshacer',
+  navegar_otro_dominio: 'confirmar',
   sobrescribir: 'confirmar', ordenar: 'confirmar', reemplazar: 'confirmar', mover: 'confirmar', combinar: 'confirmar',
   borrar: 'confirmar', codigo: 'confirmar', otro_documento: 'confirmar',
   enviar: 'siempre', descargar: 'siempre', preferencia: 'siempre', codigo_riesgoso: 'siempre', compartir: 'siempre',
+  desconocida: 'siempre',
   credencial: 'bloqueado', pagar: 'bloqueado',
 };
 
@@ -32,20 +34,35 @@ var MOTIVOS = {
   otro_documento: 'Cambia otro archivo abierto.', enviar: 'Envía información fuera de la página o del documento.',
   descargar: 'Descarga un archivo a tu PC.', preferencia: 'Queda guardado para las próximas conversaciones.',
   codigo_riesgoso: 'Ejecuta código que borra archivos o se conecta a internet.', compartir: 'Comparte contenido con otras personas.',
+  navegar_otro_dominio: 'Lleva a otro sitio web.', desconocida: 'No se sabe qué hace esta acción: se pregunta antes, en cualquier modo.',
   credencial: 'Yupana nunca escribe contraseñas, códigos de acceso ni datos de tarjeta.', pagar: 'Yupana nunca paga ni confirma compras.',
 };
 
-// Nivel de una acción. «accion» es { tipo, sobreDatos, campo } donde:
-//   tipo       uno de los de la tabla; un tipo desconocido se trata como «confirmar» (ante la duda, se pregunta).
+// Acciones que las apps pueden deshacer (Excel guarda una instantánea; Word y el navegador, el texto anterior).
+var REVERSIBLES = { escribir: 1, formato: 1, insertar: 1, crear: 1, escribir_campo: 1, sobrescribir: 1, ordenar: 1, reemplazar: 1, mover: 1, combinar: 1, borrar: 1 };
+
+var propio = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+
+// Un clic vale según lo que hace. Sin «efecto» conocido, se trata como desconocido: un botón puede publicar, enviar,
+// comprar o borrar, y no siempre se puede deshacer.
+var EFECTO_CLIC = { mostrar: 'mostrar', navegar: 'navegar', enviar: 'enviar', borrar: 'borrar', descargar: 'descargar', pagar: 'pagar', compartir: 'compartir', publicar: 'compartir' };
+
+// Nivel de una acción. «accion» es { tipo, sobreDatos, campo, efecto, otroDominio } donde:
+//   tipo       uno de los de la tabla; uno desconocido pasa a «desconocida», que se pregunta en cualquier modo.
+//   efecto     en un clic: mostrar, navegar, enviar, borrar, descargar, pagar, compartir o publicar. Sin efecto, desconocida.
+//   otroDominio en «navegar»: true si lleva a otro sitio (se confirma).
 //   sobreDatos true si una escritura cae sobre celdas o texto que no estaban vacíos (pasa a «sobrescribir»).
 //   campo      en el navegador, el tipo del campo de la página: password, tarjeta o código de un solo uso bloquean.
 export function nivelDe(accion) {
   var a = accion || {};
   var tipo = String(a.tipo || '');
   if (a.campo && /password|contrase|tarjeta|card|cc-|cvv|cvc|otp|one-time/i.test(String(a.campo))) tipo = 'credencial';
+  else if (tipo === 'clic') tipo = propio(EFECTO_CLIC, String(a.efecto || '')) ? EFECTO_CLIC[a.efecto] : 'desconocida';
   else if ((tipo === 'escribir' || tipo === 'escribir_campo' || tipo === 'insertar') && a.sobreDatos) tipo = 'sobrescribir';
-  var nivel = Object.prototype.hasOwnProperty.call(TABLA, tipo) ? TABLA[tipo] : 'confirmar';
-  return { nivel: nivel, tipo: tipo, motivo: MOTIVOS[tipo] || (nivel === 'confirmar' ? 'Acción no reconocida: se pregunta antes.' : '') };
+  if (tipo === 'navegar' && a.otroDominio) tipo = 'navegar_otro_dominio';
+  if (!propio(TABLA, tipo)) tipo = 'desconocida';
+  var nivel = TABLA[tipo];
+  return { nivel: nivel, tipo: tipo, motivo: propio(MOTIVOS, tipo) ? MOTIVOS[tipo] : '' };
 }
 
 // ¿Hay que preguntar antes? Según el nivel y el modo que eligió la persona en el panel:
@@ -67,6 +84,6 @@ export function decidir(accion, modo) {
     nivel: d.nivel, tipo: d.tipo, motivo: d.motivo,
     permitido: d.nivel !== 'bloqueado',
     preguntar: hayQuePreguntar(d.nivel, modo),
-    deshacer: d.nivel === 'deshacer' || d.nivel === 'confirmar',
+    deshacer: propio(REVERSIBLES, d.tipo),
   };
 }

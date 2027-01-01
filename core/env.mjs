@@ -19,6 +19,7 @@ export function parseEnv(texto) {
 }
 
 // Cambia o agrega claves en el texto de un .env y deja igual el resto (comentarios, orden y fin de línea).
+// Si una clave aparece varias veces, queda una sola línea, en el lugar de la última.
 // Un valor con salto de línea se rechaza, para que nadie pueda colar otra clave.
 export function actualizarEnv(texto, cambios) {
   var base = String(texto == null ? '' : texto);
@@ -32,8 +33,10 @@ export function actualizarEnv(texto, cambios) {
     if (!/^[\w.]+$/.test(k)) throw new Error('Clave no válida: ' + k);
     if (/[\r\n]/.test(v)) throw new Error('Valor no válido para ' + k);
     var re = new RegExp('^\\s*(?:export\\s+)?' + k.replace(/\./g, '\\.') + '\\s*=');
+    // parseEnv se queda con la ÚLTIMA aparición: se cambia esa y se quitan las anteriores, para que leer después
+    // de guardar devuelva justo lo guardado.
     var idx = -1;
-    for (var i = 0; i < lineas.length; i++) if (re.test(lineas[i])) { idx = i; break; }
+    for (var i = lineas.length - 1; i >= 0; i--) if (re.test(lineas[i])) { if (idx < 0) idx = i; else { lineas.splice(i, 1); idx--; } }
     if (idx >= 0) lineas[idx] = k + '=' + v;
     else if (lineas.length && lineas[lineas.length - 1] === '') lineas.splice(lineas.length - 1, 0, k + '=' + v);
     else lineas.push(k + '=' + v);

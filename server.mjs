@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { crearBitacora } from './bitacora.mjs';
 import { leerEnv, cargarEntorno as cargarEntornoCore, CLAVES_AVANZADO } from './core/env-node.mjs';
 import { REINTENTABLES, pedirConReintento } from './core/reintento.mjs';
+import { errorDiagnostico } from './core/errores.mjs';
 import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -53,6 +54,8 @@ export function getConfig(env = cargarEntorno()) {
     logNivel: env.LOG_NIVEL || 'info',
     excelPuerto: Number(env.EXCEL_PORT) || 3000,
     fuenteKey: env.fuenteKey || '',
+    archivoCompartido: env.archivoCompartido || '',
+    sinKeyPorProveedor: !!env.sinKeyPorProveedor,
     // LLM_MAX_TOKENS (el «Máximo de tokens» de Excel) es un techo: el modo presentación empieza en 8192 y al
     // duplicarse por un corte no lo pasa. LLM_MAX_SALIDA sigue fijando el punto de partida propio de PowerPoint.
     salidaPresentacion: Math.min(Math.max(Math.trunc(Number(env.LLM_MAX_SALIDA)) || Math.min(SALIDA_PRESENTACION, maxTokens >= 1024 ? maxTokens : SALIDA_PRESENTACION), 1024), 65536),
@@ -133,7 +136,26 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
   const listo = () => cfg.baseUrl && cfg.model && cfg.apiKey;
   // Si el servidor lee la configuración de los .env, la vuelve a leer en cada borrador: así un cambio
   // hecho en el panel «Modelo» de Excel vale aquí sin reiniciar.
-  const refrescar = () => { if (typeof cfg.recargar === 'function') { try { Object.assign(cfg, cfg.recargar()); } catch { /* sigue la anterior */ } } };
+  // Antes de cada borrador relee el .env (así un cambio en «Modelo» de Excel llega sin reiniciar). La configuración
+  // nueva reemplaza a la activa solo si está completa: si el .env no se puede leer, o quedó a medias (por ejemplo,
+  // otra URL sin key propia), sigue la anterior y queda un aviso en la bitácora y la consola, una vez por motivo.
+  let ultimoAviso = '';
+  const avisarRecarga = (motivo) => {
+    if (motivo === ultimoAviso) return;
+    ultimoAviso = motivo;
+    console.log('Aviso: ' + motivo + ' Sigo con la configuración anterior.');
+    bit.escribir({ tipo: 'config_recarga', nivel: 'aviso', motivo });
+  };
+  const refrescar = () => {
+    if (typeof cfg.recargar !== 'function') return;
+    let nuevo;
+    try { nuevo = cfg.recargar(); }
+    catch (error) { return avisarRecarga(errorDiagnostico(error, { secretos: cfg.apiKey, stack: false, largo: 200 }) + '.'); }
+    if (nuevo.sinKeyPorProveedor) return avisarRecarga('El .env de PowerPoint apunta a otro proveedor que el de Excel y no tiene key propia.');
+    if (!nuevo.baseUrl || !nuevo.model || !nuevo.apiKey) return avisarRecarga('La configuración del .env quedó incompleta.');
+    ultimoAviso = '';
+    Object.assign(cfg, nuevo);
+  };
   // Opcionales de la sección «Avanzado»; el proveedor que rechace uno con 400 recibe el pedido sin ellos.
   const opcionales = () => {
     const o = {};
@@ -329,7 +351,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
           return json(res, 200, draft);
         } catch (error) {
           const reintenta = revisarBorrador && intento === 1;
-          bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, intento, error: String(error.message).slice(0, 300),
+          bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: cfg.model, ms: Date.now() - t0, status, ok: false, intento, error: revisarBorrador ? 'Borrador fuera del contrato' : errorDiagnostico(error, { secretos: cfg.apiKey, stack: false, largo: 300 }),
             tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, pedido: bit.debug ? input.slice(0, 500) : undefined });
           if (reintenta) continue;
           res.writeHead(502);
@@ -339,7 +361,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         }
       }
     } catch (error) {
-      bit.escribir({ tipo: 'error_servidor', nivel: 'error', ruta, error: String(error.stack || error.message).slice(0, 800) });
+      bit.escribir({ tipo: 'error_servidor', nivel: 'error', ruta, error: errorDiagnostico(error, { secretos: cfg.apiKey, largo: 800 }) });
       if (!res.headersSent) res.writeHead(500);
       res.end();
     }
@@ -349,8 +371,16 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const cfg = getConfig();
+  let entorno;
+  try { entorno = cargarEntorno(); }
+  catch (error) { console.error(error.message + '. Revisa que el archivo no esté abierto en otro programa ni bloqueado.'); process.exit(1); }
+  const cfg = getConfig(entorno);
   cfg.recargar = () => getConfig(cargarEntorno());
+  if (cfg.sinKeyPorProveedor) {
+    console.error('El .env de esta carpeta apunta a otro proveedor que el de Yupana para Excel, así que no uso la key de Excel.\n' +
+      'Pon LLM_API_KEY en el .env de esta carpeta, o borra LLM_BASE_URL para usar el mismo proveedor que Excel.');
+    process.exit(1);
+  }
   if (!cfg.baseUrl || !cfg.model || !cfg.apiKey) {
     console.error('Falta la configuración del proveedor. Si ya usas Yupana para Excel en la carpeta de al lado (../glm-excel), su .env basta.\n' +
       'Si no, copia .env.example como .env y completa LLM_BASE_URL, LLM_MODEL y LLM_API_KEY.');
@@ -369,7 +399,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     .listen(PUERTO, 'localhost', () => {
       console.log(`Yupana para PowerPoint v${VERSION} listo en ${ORIGEN}`);
       console.log(`Proveedor: ${proveedor(cfg)} · modelo: ${cfg.model}`);
-      if (cfg.fuenteKey === 'glm-excel') console.log('Configuración: la misma de Yupana para Excel (../glm-excel/.env).');
+      if (cfg.fuenteKey === 'glm-excel') console.log(`Configuración: la misma de Yupana para Excel (${cfg.archivoCompartido || 'su .env'}).`);
       pedirExcel('/api/paneles', { puerto: cfg.excelPuerto })
         .then(r => console.log(r.status === 200 ? 'Yupana para Excel: conectado. Los paquetes que envíes desde Excel llegan al panel.'
           : `Yupana para Excel respondió con HTTP ${r.status}. Actualízalo a la v0.11 o posterior para enviar paquetes.`))

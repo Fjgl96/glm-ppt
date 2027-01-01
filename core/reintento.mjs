@@ -9,7 +9,17 @@ export var REINTENTABLES = new Set([429, 500, 502, 503, 504]);
 export var ESPERA_MAXIMA_S = 20;
 
 function cancelado(error) { return !!error && (error.name === 'AbortError' || error.name === 'TimeoutError'); }
-function dormir(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function abortado() { var e = new Error('Detenido por el usuario'); e.name = 'AbortError'; return e; }
+
+// Espera cancelable: si la señal se activa, termina en el acto con un AbortError (no espera los 20 s).
+export function dormir(ms, signal) {
+  return new Promise(function (resolver, rechazar) {
+    if (signal && signal.aborted) { rechazar(abortado()); return; }
+    var alAbortar = function () { clearTimeout(id); rechazar(abortado()); };
+    var id = setTimeout(function () { if (signal) signal.removeEventListener('abort', alAbortar); resolver(); }, ms);
+    if (signal) signal.addEventListener('abort', alAbortar, { once: true });
+  });
+}
 
 // Cuántos milisegundos esperar antes del intento i + 1. «retryAfter» es el valor de la cabecera, en segundos.
 export function esperaPara(intento, retryAfter) {
@@ -18,25 +28,27 @@ export function esperaPara(intento, retryAfter) {
   return intento === 1 ? 1000 : 3000;
 }
 
-// pedir: función que devuelve una Response (fetch). Opciones: esperar(ms) (para pruebas), intentos (3 en total),
-// alReintentar({ intento, motivo }) para la bitácora, signal para cortar la espera si la persona pulsa Detener.
+// pedir: función que devuelve una Response (fetch). Opciones: esperar(ms, signal) (para pruebas), intentos (3 en total;
+// 0 o 1 hacen un solo intento, como antes), alReintentar({ intento, motivo }) para la bitácora, y signal: si la
+// persona pulsa Detener, la espera termina en el acto y no se hace otro intento.
 export async function pedirConReintento(pedir, opciones) {
   var o = opciones || {};
-  var esperar = o.esperar || dormir, intentos = o.intentos || 3, alReintentar = o.alReintentar, signal = o.signal;
+  var esperar = o.esperar || dormir, alReintentar = o.alReintentar, signal = o.signal;
+  var intentos = o.intentos === undefined || o.intentos === null ? 3 : Number(o.intentos);
   for (var i = 1; ; i++) {
+    if (signal && signal.aborted) throw abortado();
     var r;
     try { r = await pedir(); }
     catch (error) {
       if (i >= intentos || (signal && signal.aborted) || cancelado(error)) throw error;
       if (alReintentar) alReintentar({ intento: i, motivo: 'red' });
-      await esperar(esperaPara(i));
+      await esperar(esperaPara(i), signal);
       continue;
     }
     if (!REINTENTABLES.has(r.status) || i >= intentos || (signal && signal.aborted)) return r;
     var retryAfter = r.headers && typeof r.headers.get === 'function' ? r.headers.get('retry-after') : null;
     try { if (r.body && typeof r.body.cancel === 'function') await r.body.cancel(); } catch (e) { /* sin cuerpo */ }
     if (alReintentar) alReintentar({ intento: i, motivo: 'http ' + r.status });
-    await esperar(esperaPara(i, retryAfter));
-    if (signal && signal.aborted) { var e2 = new Error('Detenido por el usuario'); e2.name = 'AbortError'; throw e2; }
+    await esperar(esperaPara(i, retryAfter), signal);
   }
 }
