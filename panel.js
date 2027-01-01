@@ -1,7 +1,7 @@
 const el = id => document.getElementById(id);
 // Mensaje bajo el botón: normal, «trabajando» (con spinner) o «mal» (error con borde rojo).
 const statusText = (message, clase = '') => { el('status').textContent = message; el('status').className = clase; };
-// Ayuda según el error, con el mismo criterio que GLM para Excel.
+// Ayuda según el error, con el mismo criterio que Yupana para Excel.
 function ayudaPara(msg) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'El servidor local no responde. Abre «Abrir-GLM-PowerPoint.cmd» (o ejecuta npm start en esta carpeta) y pulsa Reintentar.';
   if (/LLM_API_KEY|\b40[13]\b|api[ _-]?key|unauthori|authenticat/i.test(msg)) return 'Revisa LLM_API_KEY en el archivo .env y vuelve a abrir el servidor.';
@@ -39,7 +39,7 @@ let pagina = 0;
 let ocupado = false;
 let paqueteExcel = null;
 let controlador = null;
-// Estado del servidor local y del modelo en la cabecera, como en GLM para Excel.
+// Estado del servidor local y del modelo en la cabecera, como en Yupana para Excel.
 async function verSalud() {
   const e = el('estado');
   try {
@@ -47,7 +47,7 @@ async function verSalud() {
     const j = await r.json();
     if (j.key) { e.textContent = (j.modelo || 'modelo') + (j.proveedor ? ' · ' + j.proveedor : ''); e.className = 'estado ok'; }
     else { e.textContent = 'falta la API key en .env'; e.className = 'estado mal'; }
-    e.title = 'GLM para PowerPoint' + (j.version ? ' v' + j.version : '');
+    e.title = 'Yupana para PowerPoint' + (j.version ? ' v' + j.version : '');
   } catch {
     e.textContent = 'servidor local apagado: ábrelo con Abrir-GLM-PowerPoint.cmd'; e.className = 'estado mal';
   }
@@ -62,7 +62,7 @@ Office.onReady(info => {
   if (info.host === Office.HostType.PowerPoint) escucharExcel();
 });
 
-// Relevo con GLM para Excel: el servidor local registra este panel como «powerpoint» y le pasa solo paquetes
+// Relevo con Yupana para Excel: el servidor local registra este panel como «powerpoint» y le pasa solo paquetes
 // ya validados. El paquete queda para revisión: nunca se genera ni se inserta nada sin que la persona lo pida.
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 function marcarExcel(conectado) { el('excel').hidden = !conectado; }
@@ -149,7 +149,7 @@ async function leerPaqueteLocal() {
   if (!file) return paqueteExcel;
   if (file.size > 65536) throw Error('El paquete de Excel supera el tamaño permitido.');
   try { return JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
-  catch { throw Error('Elige un paquete JSON exportado desde GLM para Excel.'); }
+  catch { throw Error('Elige un paquete JSON exportado desde Yupana para Excel.'); }
 }
 
 const camposDeck = { titulo: 'titulo-deck', lectura: 'lectura', riesgo: 'riesgo', paso: 'paso' };
