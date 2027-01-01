@@ -1,7 +1,7 @@
 const el = id => document.getElementById(id);
 // Mensaje bajo el botón: normal, «trabajando» (con spinner) o «mal» (error con borde rojo).
 const statusText = (message, clase = '') => { el('status').textContent = message; el('status').className = clase; };
-// Ayuda según el error, con el mismo criterio que GLM para Excel.
+// Ayuda según el error, con el mismo criterio que Yupana para Excel.
 function ayudaPara(msg) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'El servidor local no responde. Abre «Abrir-GLM-PowerPoint.cmd» (o ejecuta npm start en esta carpeta) y pulsa Reintentar.';
   if (/LLM_API_KEY|\b40[13]\b|api[ _-]?key|unauthori|authenticat/i.test(msg)) return 'Revisa LLM_API_KEY en el archivo .env y vuelve a abrir el servidor.';
@@ -39,7 +39,7 @@ let pagina = 0;
 let ocupado = false;
 let paqueteExcel = null;
 let controlador = null;
-// Estado del servidor local y del modelo en la cabecera, como en GLM para Excel.
+// Estado del servidor local y del modelo en la cabecera, como en Yupana para Excel.
 async function verSalud() {
   const e = el('estado');
   try {
@@ -47,7 +47,7 @@ async function verSalud() {
     const j = await r.json();
     if (j.key) { e.textContent = (j.modelo || 'modelo') + (j.proveedor ? ' · ' + j.proveedor : ''); e.className = 'estado ok'; }
     else { e.textContent = 'falta la API key en .env'; e.className = 'estado mal'; }
-    e.title = 'GLM para PowerPoint' + (j.version ? ' v' + j.version : '');
+    e.title = 'Yupana para PowerPoint' + (j.version ? ' v' + j.version : '');
   } catch {
     e.textContent = 'servidor local apagado: ábrelo con Abrir-GLM-PowerPoint.cmd'; e.className = 'estado mal';
   }
