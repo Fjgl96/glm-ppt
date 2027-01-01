@@ -14,7 +14,7 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-Lo que pongas en el `.env` propio (o en las variables de entorno) manda sobre lo de `glm-excel`. Al arrancar, el servidor dice de dónde tomó la configuración y si el servidor de Excel (puerto 3000, o el `PORT` del `.env` de `glm-excel`) está abierto. A mano: `npm start` en una terminal y `npm run sideload` en otra. El servidor utiliza HTTPS local en el puerto 3011.
+Lo que pongas en el `.env` propio (o en las variables de entorno) manda sobre lo de `glm-excel`. También vale la sección «Avanzado» del panel «Modelo» de Excel: la temperatura, el esfuerzo de razonamiento cuando es un nivel fijo (en OpenRouter va como `reasoning.effort`) y el máximo de tokens como techo del modo presentación. El servidor vuelve a leer los `.env` en cada borrador, así que un cambio hecho en Excel vale aquí sin reiniciar. Al arrancar, el servidor dice de dónde tomó la configuración y si el servidor de Excel (puerto 3000, o el `PORT` del `.env` de `glm-excel`) está abierto. A mano: `npm start` en una terminal y `npm run sideload` en otra. El servidor utiliza HTTPS local en el puerto 3011.
 
 ## Pruebas y logs
 - `npm test`: pruebas del servidor y del panel, sin PowerPoint ni modelo.

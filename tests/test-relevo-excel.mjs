@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
+import http from 'node:http';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { createHandler, getConfig, ORIGEN, LIBRO_PPT } from '../server.mjs';
 import { crearBitacora } from '../bitacora.mjs';
 import { panelSimulado } from './panel-falso.mjs';
@@ -150,14 +154,11 @@ test('el panel carga el paquete de Excel para revisión y no inserta nada', asyn
 });
 
 test('una sola configuración: sin key propia usa la de glm-excel de la carpeta de al lado', async () => {
-  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
-  const { join } = await import('node:path');
-  const { tmpdir } = await import('node:os');
   const { cargarEntorno } = await import('../server.mjs');
   const dir = mkdtempSync(join(tmpdir(), 'glm-config-'));
   const ppt = join(dir, 'glm-ppt'), xl = join(dir, 'glm-excel');
   mkdirSync(ppt); mkdirSync(xl);
-  writeFileSync(join(xl, '.env'), '﻿# comentario\r\nLLM_API_KEY="clave-excel"\r\nPORT=3005\r\nLLM_MAX_TOKENS=999\r\n');
+  writeFileSync(join(xl, '.env'), '﻿# comentario\r\nLLM_API_KEY="clave-excel"\r\nPORT=3005\r\nLLM_MAX_TOKENS=999\r\nLLM_TIMEOUT=5\r\n');
   let env = cargarEntorno({ raiz: ppt, entorno: {} });
   let cfg = getConfig(env);
   assert.equal(cfg.apiKey, 'clave-excel');
@@ -165,7 +166,9 @@ test('una sola configuración: sin key propia usa la de glm-excel de la carpeta 
   assert.equal(cfg.model, 'glm-5.4');
   assert.equal(cfg.excelPuerto, 3005);
   assert.equal(cfg.fuenteKey, 'glm-excel');
-  assert.equal(env.LLM_MAX_TOKENS, undefined, 'de Excel solo se toman el proveedor y su puerto');
+  assert.equal(env.LLM_TIMEOUT, undefined, 'de Excel solo se toman el proveedor, su puerto y la sección «Avanzado»');
+  assert.equal(env.LLM_MAX_TOKENS, '999', 'el «Máximo de tokens» de Excel también vale aquí');
+  assert.equal(cfg.salidaPresentacion, 8192, 'un máximo menor que 1024 no cuenta');
 
   writeFileSync(join(ppt, '.env'), 'LLM_BASE_URL=https://otro.test/v1\nLLM_MODEL=propio\nLLM_API_KEY=clave-ppt\n');
   cfg = getConfig(cargarEntorno({ raiz: ppt, entorno: {} }));
@@ -175,4 +178,61 @@ test('una sola configuración: sin key propia usa la de glm-excel de la carpeta 
   const solo = join(mkdtempSync(join(tmpdir(), 'glm-solo-')), 'glm-ppt');
   mkdirSync(solo);
   assert.equal(getConfig(cargarEntorno({ raiz: solo, entorno: {} })).apiKey, '');
+});
+
+test('la sección «Avanzado» de Excel vale en PowerPoint: temperatura, esfuerzo fijo y techo de salida', async () => {
+  const { cargarEntorno } = await import('../server.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'glm-avanzado-'));
+  const ppt = join(dir, 'glm-ppt'), xl = join(dir, 'glm-excel');
+  mkdirSync(ppt); mkdirSync(xl);
+  writeFileSync(join(xl, '.env'), 'LLM_BASE_URL=https://openrouter.ai/api/v1\nLLM_MODEL=deepseek/x\nLLM_API_KEY=k\nLLM_TEMPERATURE=0.3\nLLM_MAX_TOKENS=4096\nLLM_REASONING_EFFORT=high\nLLM_SEND_EFFORT=true\n');
+  let cfg = getConfig(cargarEntorno({ raiz: ppt, entorno: {} }));
+  assert.equal(cfg.temperatura, 0.3);
+  assert.equal(cfg.esfuerzo, 'high');
+  assert.equal(cfg.campoEsfuerzo, 'reasoning', 'OpenRouter lee reasoning.effort');
+  assert.equal(cfg.salidaPresentacion, 4096, 'el máximo de Excel es un techo');
+  assert.equal(cfg.techoSalida, 4096);
+  writeFileSync(join(xl, '.env'), 'LLM_API_KEY=k\nLLM_MAX_TOKENS=32768\nLLM_REASONING_EFFORT=high\nLLM_SEND_EFFORT=false\n');
+  cfg = getConfig(cargarEntorno({ raiz: ppt, entorno: {} }));
+  assert.equal(cfg.temperatura, undefined);
+  assert.equal(cfg.esfuerzo, '', '«No enviar» gana');
+  assert.equal(cfg.campoEsfuerzo, 'reasoning_effort');
+  assert.equal(cfg.salidaPresentacion, 8192, 'con un máximo alto, la presentación sigue empezando en 8192');
+  assert.equal(cfg.techoSalida, 32768);
+  writeFileSync(join(xl, '.env'), 'LLM_API_KEY=k\nLLM_SEND_EFFORT=true\n');
+  assert.equal(getConfig(cargarEntorno({ raiz: ppt, entorno: {} })).esfuerzo, '', 'según «Velocidad» no aplica: PowerPoint no tiene ese selector');
+});
+
+test('el borrador envía los opcionales de «Avanzado», los quita si el proveedor los rechaza y toma los cambios sin reiniciar', async () => {
+  const cuerpos = [];
+  let rechazar = false;
+  const f = async (url, init) => {
+    const b = JSON.parse(init.body); cuerpos.push(b);
+    if (rechazar && (b.temperature !== undefined || b.reasoning)) return { ok: false, status: 400, json: async () => ({ error: { message: 'unsupported' } }) };
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"title":"T","bullets":["a","b"]}' } }] }) };
+  };
+  let env = { LLM_BASE_URL: 'https://openrouter.ai/api/v1', LLM_MODEL: 'm', LLM_API_KEY: 'k', LLM_TEMPERATURE: '0.2', LLM_REASONING_EFFORT: 'low', LLM_SEND_EFFORT: 'true' };
+  const cfg = { ...getConfig(env), logsDir: '' };
+  cfg.recargar = () => ({ ...getConfig(env), logsDir: '' });
+  const handler = createHandler(cfg, f);
+  const s = await new Promise(ok => { const x = http.createServer(handler); x.listen(0, '127.0.0.1', () => ok(x)); });
+  const pedir = () => new Promise((ok, mal) => {
+    const req = http.request({ host: '127.0.0.1', port: s.address().port, path: '/draft', method: 'POST', headers: { host: 'localhost:3011', origin: 'https://localhost:3011' } }, res => { let d = ''; res.on('data', c => d += c); res.on('end', () => ok({ status: res.statusCode, texto: d })); });
+    req.on('error', mal); req.write('resume el trimestre'); req.end();
+  });
+  try {
+    assert.equal((await pedir()).status, 200);
+    assert.equal(cuerpos.at(-1).temperature, 0.2);
+    assert.deepEqual(cuerpos.at(-1).reasoning, { effort: 'low' });
+    assert.equal(cuerpos.at(-1).reasoning_effort, undefined);
+    rechazar = true;
+    assert.equal((await pedir()).status, 200, 'sigue sin los opcionales');
+    assert.equal(cuerpos.at(-1).temperature, undefined);
+    assert.equal(cuerpos.at(-1).reasoning, undefined);
+    env = { LLM_BASE_URL: 'https://openrouter.ai/api/v1', LLM_MODEL: 'otro', LLM_API_KEY: 'k' };
+    rechazar = false;
+    await pedir();
+    assert.equal(cuerpos.at(-1).model, 'otro', 'el cambio del .env vale sin reiniciar');
+    assert.equal(cuerpos.at(-1).temperature, undefined);
+  } finally { s.close(); }
 });
