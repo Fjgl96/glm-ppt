@@ -9,7 +9,7 @@ import { crearBitacora } from './bitacora.mjs';
 import { leerEnv, cargarEntorno as cargarEntornoCore, CLAVES_AVANZADO } from './core/env-node.mjs';
 import { REINTENTABLES, pedirConReintento } from './core/reintento.mjs';
 import { errorDiagnostico } from './core/errores.mjs';
-import { validarProveedor } from './core/proveedor.mjs';
+import { validarProveedor, normalizarFin } from './core/proveedor.mjs';
 import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -216,7 +216,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         validar = true;
         const j = await response.json();
         usage = j.usage;
-        fin = j.choices?.[0]?.finish_reason;
+        fin = normalizarFin(j.choices?.[0]?.finish_reason);   // a la bitácora solo van motivos conocidos
         if (fin === 'length') { cortadas++; limite = Math.min(limite * 2, c.techoSalida || 65536); regla = 'cortada'; throw Error('Respuesta cortada por el límite de salida'); }
         const draft = leerPresentacion(j.choices?.[0]?.message?.content, solicitud);
         bit.escribir({ tipo: 'llamada_modelo', modelo: c.model, ms: Date.now() - t0, status, ok: true, intento,

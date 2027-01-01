@@ -219,3 +219,11 @@ test('un 429 o un 5xx del proveedor se reintenta con espera y el borrador sale i
   assert.deepEqual(esperas, [3000, 3000]);
   assert.equal(handler.bitacora.consultar({ tipo: 'reintento_proveedor' }).length, 2);
 });
+
+test('un finish_reason inventado por el proveedor no llega a la bitácora de presentaciones', async () => {
+  const handler = createHandler({ ...CFG, logsDir: '' }, async () => Response.json({ choices: [{ message: { content: JSON.stringify(plan('ma')) }, finish_reason: 'marcador-confidencial-fin' }] }));
+  const r = await pedir(handler, JSON.stringify({ objetivo: 'ma', pedido: 'Revisar estructura para el comité', paquete }));
+  assert.equal(r.status, 200);
+  const todo = JSON.stringify(handler.bitacora.consultar({ n: 1000 }));
+  assert.ok(!todo.includes('marcador-confidencial-fin') && todo.includes('"fin":"otro"'), todo);
+});

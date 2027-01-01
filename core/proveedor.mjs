@@ -52,11 +52,22 @@ export function validarProveedor(input, actual) {
   var apiKey = String(i.apiKey || '').trim();
   if (apiKey && !/^[\x21-\x7e]{1,512}$/.test(apiKey)) throw new Error('La API key tiene caracteres no válidos o espacios.');
   if (!apiKey) {
-    if (a.apiKey && a.host === u.host) apiKey = a.apiKey;
+    // La key guardada se mantiene solo si el proveedor es el mismo: mismo origen (protocolo, host y puerto).
+    if (a.apiKey && origenProveedor(a.baseUrl) && origenProveedor(a.baseUrl) === origenProveedor(url)) apiKey = a.apiKey;
     else if (local) apiKey = 'ollama';
     else throw new Error('Pega la API key de tu proveedor.');
   }
   return { baseUrl: url, model: model, apiKey: apiKey, host: u.host };
+}
+
+// finish_reason tal como llega del proveedor va a la bitácora y a la consola: solo se aceptan los motivos conocidos de
+// las API compatibles con OpenAI; cualquier otro texto se guarda como «otro», para que un proveedor no pueda meter lo
+// que quiera en los logs.
+var FINES = ['stop', 'length', 'tool_calls', 'content_filter', 'function_call', 'end_turn', 'max_tokens', 'eos', 'network_error', 'sensitive', 'model_context_window_exceeded'];
+export function normalizarFin(fin) {
+  if (fin === undefined || fin === null || fin === '') return undefined;
+  var f = String(fin).toLowerCase();
+  return FINES.indexOf(f) >= 0 ? f : 'otro';
 }
 
 // Mensaje para la persona según el estado HTTP del proveedor.
@@ -85,9 +96,13 @@ export function mensajeSinRespuesta(error, baseUrl) {
 function escaparRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 export function sinSecreto(texto, secretos, largo) {
   var t = String(texto == null ? '' : texto);
-  var lista = Array.isArray(secretos) ? secretos : [secretos];
+  // Sin repetidas y de la más larga a la más corta: si una key es el comienzo de otra (al rotarla), primero se tapa la
+  // larga entera; al revés quedaría su final a la vista.
+  var lista = (Array.isArray(secretos) ? secretos : [secretos]).map(function (k) { return k == null ? '' : String(k); })
+    .filter(function (k, i, todas) { return k && todas.indexOf(k) === i; })
+    .sort(function (a, b) { return b.length - a.length; });
   for (var i = 0; i < lista.length; i++) {
-    var k = lista[i] == null ? '' : String(lista[i]);
+    var k = lista[i];
     if (!k || t.indexOf(k) < 0) continue;
     if (k.length >= 4) t = t.split(k).join('…');
     else t = t.replace(new RegExp('(^|[^A-Za-z0-9_])' + escaparRe(k) + '(?=$|[^A-Za-z0-9_])', 'g'), '$1…');
