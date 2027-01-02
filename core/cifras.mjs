@@ -11,7 +11,7 @@ var ESCALAS = [
 var NUMERO = /\d+(?:[.,\u00a0]\d+)*/g;
 
 // Valor de una secuencia de dígitos con separadores. Con los dos separadores, el último es el decimal. Con uno solo:
-// si se repite o lo siguen exactamente 3 dígitos es de miles (1.200 o 1,200 = 1200); si no, es el decimal (1,25 = 1.25).
+// salvo con cero inicial, si se repite o lo siguen exactamente 3 dígitos es de miles (1.200 o 1,200 = 1200); si no, es el decimal (1,25 = 1.25).
 export function valorNumero(s) {
   var t = String(s).replace(/\u00a0/g, ' ');
   var seps = t.match(/[.,]/g) || [];
@@ -19,16 +19,15 @@ export function valorNumero(s) {
   if (seps.length) {
     var ultimo = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
     var unico = new Set(seps).size === 1;
-    var miles = unico && (seps.length > 1 || /^\d{3}$/.test(t.slice(ultimo + 1)));
+    var miles = !/^0[.,]\d+$/.test(t) && unico && (seps.length > 1 || /^\d{3}$/.test(t.slice(ultimo + 1)));
     if (!miles) { entero = t.slice(0, ultimo); decimal = t.slice(ultimo + 1); }
   }
   return Number(entero.replace(/\D/g, '') + (decimal ? '.' + decimal.replace(/\D/g, '') : ''));
 }
 
-// Lista de cifras del texto: { texto, valor, base }, sin repetir valores. «texto» es como se ve (con su escala), para
-// los avisos; «base» es el número sin la escala (4,8 en «4,8 millones»), para los bancos de escenarios.
-export function numeros(t) {
-  var s = String(t == null ? '' : t), out = [], vistos = new Set();
+// Conserva repeticiones y posiciones para comparar el contexto de cada importe.
+export function apariciones(t) {
+  var s = String(t == null ? '' : t), out = [];
   var re = new RegExp(NUMERO.source, 'g'), m;
   while ((m = re.exec(s))) {
     // «2026 100» son dos cifras: solo el espacio duro (\u00a0) separa miles.
@@ -42,9 +41,19 @@ export function numeros(t) {
     }
     if (!Number.isFinite(valor)) continue;
     var clave = Number(valor.toPrecision(12));
-    if (vistos.has(clave)) continue;
-    vistos.add(clave);
-    out.push({ texto: texto, valor: clave, base: Number(base.toPrecision(12)) });
+    out.push({ texto: texto, valor: clave, base: Number(base.toPrecision(12)), inicio: m.index, fin: m.index + crudo.length });
+  }
+  return out;
+}
+
+// Lista de cifras del texto: { texto, valor, base }, sin repetir valores. «texto» es como se ve (con su escala), para
+// los avisos; «base» es el número sin la escala (4,8 en «4,8 millones»), para los bancos de escenarios.
+export function numeros(t) {
+  var vistos = new Set(), out = [];
+  for (const cifra of apariciones(t)) {
+    if (vistos.has(cifra.valor)) continue;
+    vistos.add(cifra.valor);
+    out.push({ texto: cifra.texto, valor: cifra.valor, base: cifra.base });
   }
   return out;
 }

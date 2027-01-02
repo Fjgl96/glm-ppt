@@ -1,5 +1,27 @@
 // El modelo organiza la historia. La aplicación coloca valores y fuentes del paquete de Excel.
+import { direccionDeclarada } from './core/criterio.mjs';
+
 export const PERFILES = Object.freeze({
+  gestion: {
+    nombre: 'Resultados para directorio',
+    secciones: {
+      decision: ['Decisión solicitada', 'Explica qué debe resolver el directorio y qué evidencia falta'],
+      desvio: ['Real frente a presupuesto', 'Aclara moneda, periodo y escenario. Distingue precio, volumen y mezcla solo con evidencia'],
+      rentabilidad: ['Rentabilidad', 'Separa resultado recurrente de partidas extraordinarias y costos de ingresos'],
+      liquidez: ['Caja y liquidez', 'Distingue ventas de cobros y señala vencimientos y restricciones'],
+      acciones: ['Plan de acción', 'Indica acción, responsable, fecha y señal de seguimiento. Marca los datos ausentes como pendientes'],
+    },
+  },
+  proyecto: {
+    nombre: 'Comité de financiamiento de proyectos',
+    secciones: {
+      decision: ['Solicitud al comité', 'Describe alcance, monto solicitado en la evidencia y condiciones previas'],
+      construccion: ['Construcción y fondeo', 'Separa aportes, deuda puente, avance de obra, sobrecostos y garantías'],
+      capacidad: ['Capacidad de pago', 'Distingue CFADS, servicio de deuda, DSCR mínimo y umbrales contractuales. Si falta el mínimo, pídelo'],
+      riesgos: ['Riesgos y escenarios', 'Separa caso base y estrés. Identifica el periodo crítico y los mitigantes documentados'],
+      salida: ['Refinanciación y condiciones', 'Expón vencimiento, alternativa si falla la salida y condiciones pendientes sin asumir aprobación'],
+    },
+  },
   ma: {
     nombre: 'Propuesta de M&A',
     secciones: {
@@ -34,6 +56,8 @@ const TIEMPO = /\b(?:19|20)\d{2}\b|\b[QTHS][1-4]\b|\b[1-4][QTS]\b|\b\d{1,2}\s+(?
 function fallo(regla, mensaje) { const e = Error(mensaje); e.regla = regla; return e; }
 
 export const PISTAS_REINTENTO = Object.freeze({
+  direccion: 'La dirección descrita contradice los valores citados. Revisa el periodo y la métrica o usa un título neutral.',
+  escenarios: 'Identifica expresamente en la lectura los escenarios comparados o cita un solo escenario.',
   cifras: 'La respuesta anterior tenía montos, porcentajes o símbolos de dinero en título, lectura, riesgo o paso. Escribe esas frases sin esas cifras (los años, trimestres y plazos sí se permiten); los números van solo por ID de evidencia.',
   largo: 'La respuesta anterior pasó el límite de caracteres. El título va hasta 100 y lectura, riesgo y paso hasta 150 cada uno: acorta las frases.',
   campo: 'La respuesta anterior dejó vacío o con saltos de línea algún título, lectura, riesgo o paso. Completa cada campo en una sola línea.',
@@ -87,7 +111,7 @@ export function leerSolicitudPresentacion(texto) {
   try { cuerpo = JSON.parse(texto); } catch { throw Error('La solicitud debe ser JSON válido.'); }
   objeto(cuerpo, 'solicitud');
   const perfil = cuerpo.objetivo;
-  if (!Object.hasOwn(PERFILES, perfil)) throw Error('Elige M&A o análisis de estados financieros.');
+  if (!Object.hasOwn(PERFILES, perfil)) throw Error('Elige uno de los perfiles de presentación disponibles.');
   if (typeof cuerpo.pedido !== 'string' || !cuerpo.pedido.trim() || cuerpo.pedido.length > 12000) {
     throw Error('Indica el objetivo específico, la audiencia o la decisión en hasta 12000 caracteres.');
   }
@@ -119,7 +143,7 @@ export function mensajesPresentacion({ perfil, pedido, paquete }, reintento) {
 
 function textoNarrativo(valor, max, etiqueta) {
   const t = campo(valor, max, etiqueta);
-  if (TEXTO_CALCULO.test(t.replace(TIEMPO, ' '))) throw fallo('cifras', 'El texto del modelo incluye cifras sin vínculo. Usa los IDs de evidencia.');
+  if (TEXTO_CALCULO.test(t.replace(TIEMPO, ' ')) || cantidadEnPalabras(t)) throw fallo('cifras', 'El texto del modelo incluye cifras sin vínculo. Usa los IDs de evidencia.');
   return t;
 }
 
@@ -168,6 +192,7 @@ export function leerPresentacion(contenido, { perfil, paquete }) {
       throw fallo('evidencia', 'Sección fuera de orden o evidencia ajena al paquete.');
     }
     const evidencia = s.evidencia.map(id => metricas.get(id));
+    validarLectura(s, evidencia);
     return {
       seccion, titulo: textoNarrativo(s.titulo, 100, 'título'),
       lectura: textoNarrativo(s.lectura, 150, 'lectura'),
@@ -183,4 +208,45 @@ export function leerPresentacion(contenido, { perfil, paquete }) {
     pendientes: paquete?.pendientes ?? [],
     diapositivas,
   };
+}
+
+function cantidadEnPalabras(t) {
+  return /\b(?:se (?:duplican?|triplican?|duplico|triplico)|(?:el|al|del) (?:doble|triple)|(?:a |en )?la mitad|(?:un|dos) tercios?|(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) veces|(?:un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\w+|veint\w+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien) (?:por ciento|puntos? (?:basicos|porcentuales)|millones|mil))\b/i.test(palabras(t));
+}
+const palabras = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function periodoOrdenado(s) {
+  const t = palabras(s);
+  if (/^(?:19|20)\d{2}$/.test(t)) return ['anual', +t];
+  const sem = /^(?:[hs]([12])|([12])[sh])\s+((?:19|20)\d{2})$/.exec(t);
+  if (sem) return ['semestre', 2*Number(sem[3])+Number(sem[1] || sem[2])];
+  const m = /^(?:[qt]([1-4])|([1-4])t)\s+((?:19|20)\d{2})$/.exec(t);
+  return m ? ['trimestre', 4*Number(m[3])+Number(m[1] || m[2])] : null;
+}
+function validarLectura(s, evidencia) {
+  if (evidencia.length < 2 || typeof s.titulo !== 'string' || typeof s.lectura !== 'string') return;
+  const primera = evidencia[0];
+  if (!evidencia.every(m => palabras(m.nombre) === palabras(primera.nombre) && m.unidad === primera.unidad)) return;
+  const escenarios = new Set(evidencia.map(m => palabras(m.escenario)));
+  if (escenarios.size > 1) {
+    const frase = ' ' + palabras(s.titulo + ' ' + s.lectura).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    if ([...escenarios].some(e => !frase.includes(' ' + e.replace(/[^a-z0-9]+/g, ' ') + ' '))) {
+      throw fallo('escenarios', 'Indica los escenarios citados antes de compararlos.');
+    }
+    return;
+  }
+  const serie = evidencia.map(m => ({ p: periodoOrdenado(m.periodo), valor: m.valor }));
+  if (serie.some(m => !m.p || m.p[0] !== serie[0].p[0]) || new Set(serie.map(m => m.p[1])).size !== serie.length) return;
+  serie.sort((a,b) => a.p[1]-b.p[1]);
+  const cambio = Math.sign(serie[serie.length-1].valor - serie[0].valor);
+  if (serie.some((m, i) => i && m.valor !== serie[i - 1].valor && Math.sign(m.valor - serie[i - 1].valor) !== cambio)) return;
+  const metrica = palabras(primera.nombre);
+  for (const frase of [s.titulo, s.lectura]) {
+    const t = palabras(frase);
+    if (/\b(no|si|podria|podrian|riesgo|espera|seria|sin)\b/.test(t)) continue;
+    const tema = t.match(/\b(margen|ventas|deuda|ebitda|costos|caja|utilidad|ingresos|gastos|dscr)\b/g) || [];
+    if (!tema.length || tema.some(n => !metrica.includes(n))) continue;
+    const favorable = /\b(margen|ventas|utilidad|ingresos|ebitda|dscr)\b/.test(metrica);
+    const direccion = direccionDeclarada(frase, favorable);
+    if (direccion && direccion !== cambio) throw fallo('direccion', 'El sentido de la afirmación contradice la serie de evidencia.');
+  }
 }

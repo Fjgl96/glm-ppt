@@ -5,3 +5,4 @@ export * from './proveedor.mjs';
 export * from './env.mjs';
 export * from './politica.mjs';
 export * from './errores.mjs';
+export * from './criterio.mjs';

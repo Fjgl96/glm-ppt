@@ -227,3 +227,18 @@ test('un finish_reason inventado por el proveedor no llega a la bitácora de pre
   const todo = JSON.stringify(handler.bitacora.consultar({ n: 1000 }));
   assert.ok(!todo.includes('marcador-confidencial-fin') && todo.includes('"fin":"otro"'), todo);
 });
+
+for (const perfil of ['gestion', 'proyecto']) {
+  test('vista previa sin insertar para ' + perfil, async () => {
+    const handler = createHandler(CFG, async () => proveedor(plan(perfil)));
+    const panel = panelSimulado({ inicial: [['Anterior']], presentacion: body => pedir(handler, body) });
+    panel.el('modo').value = perfil;
+    panel.el('modo').onchange();
+    panel.el('prompt').value = 'Explicar el cierre al comité';
+    panel.el('paquete').files = [new Blob([JSON.stringify(paquete)])];
+    panel.el('preview-deck').hidden = true;
+    await panel.el('generate').onclick();
+    assert.equal(panel.el('preview-deck').hidden, false);
+    assert.equal(panel.diapositivas.length, 1);
+  });
+}
