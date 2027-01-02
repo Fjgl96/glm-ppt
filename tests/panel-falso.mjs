@@ -3,9 +3,10 @@ import vm from 'node:vm';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export function panelSimulado({ respuesta, fallaPowerPoint, draft, presentacion, excel, inicial = [] } = {}) {
+export function panelSimulado({ respuesta, fallaPowerPoint, chat, excel, inicial = [], disenos = ['Title Slide', 'Title and Content', 'Blank'], fallaAlDibujar } = {}) {
   const diapositivas = structuredClone(inicial);
-  const nodos = {}, eventos = [], llamadasPP = [];
+  const nodos = {}, eventos = [], llamadasPP = [], pedidos = [], hilo = [];
+  const YupanaHilo = { usuario: texto => hilo.push({ rol: 'usuario', texto }), archivar: (titulo, texto) => hilo.push({ rol: 'previa', titulo, texto }), nota: x => { hilo.at(-1).nota = x; }, quitarUltimo: () => hilo.pop(), limpiar: () => { hilo.length = 0; }, bajar() {} };
   const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null });
   const fetchFalso = async (url, init) => {
     if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
@@ -14,29 +15,70 @@ export function panelSimulado({ respuesta, fallaPowerPoint, draft, presentacion,
       if (excel) return excel(url, init);
       return { ok: true, status: 200, json: async () => ({ conectado: false }) };
     }
-    if (url === '/presentacion' && presentacion) return presentacion(init.body);
-    if (url === '/draft' && draft) return draft(init.body);
-    if (url === '/draft') return respuesta.ok ? { ok: true, json: async () => respuesta.json } : { ok: false, text: async () => respuesta.texto };
+    if (url === '/api/chat') {
+      const cuerpo = JSON.parse(init.body);
+      pedidos.push(cuerpo);
+      if (chat) return chat(init.body);
+      return respuesta.ok ? { ok: true, json: async () => respuesta.json } : { ok: false, status: 502, json: async () => ({ error: respuesta.texto }) };
+    }
     throw Error('ruta inesperada ' + url);
   };
+  // Como el PowerPoint real: add() no devuelve nada, las colecciones se leen solo tras load() y sync(), y cada
+  // diapositiva nace con los marcadores de su diseño. Cada diapositiva de la prueba es la lista de sus textos.
+  const MARCADORES = { 'Title Slide': ['Title 1', 'Subtitle 2'], 'Title and Content': ['Title 1', 'Content Placeholder 2'], 'Título y objetos': ['Título 1', 'Marcador de contenido 2'] };
+  const ids = new Map(); let serie = 0;
+  const marcadores = new Map();
+  function contextoPP() {
+    const pendientes = [];
+    const coleccion = (leer, extra = {}) => {
+      let items;
+      return { load() { pendientes.push(() => { items = leer(); }); }, get items() { if (!items) throw Error('PropertyNotLoaded'); return items; }, ...extra };
+    };
+    const patron = { id: 'patron', load() {}, layouts: coleccion(() => disenos.map(name => ({ id: 'd-' + name, name }))) };
+    const formas = slide => coleccion(() => (marcadores.get(slide) || []).map(m => m.figura), {
+      addTextBox(texto, pos) {
+        if (fallaAlDibujar) throw Error(fallaAlDibujar);
+        slide.push(texto); llamadasPP.push({ texto, pos });
+        return { textFrame: { textRange: { font: {} } } };
+      },
+      addGeometricShape(tipo, pos) { llamadasPP.push({ tipo, pos }); return { fill: { setSolidColor() {} }, lineFormat: {} }; },
+    });
+    const vista = slide => {
+      if (!ids.has(slide)) ids.set(slide, 's' + ++serie);
+      return { id: ids.get(slide), slideMaster: patron, shapes: formas(slide), delete() { diapositivas.splice(diapositivas.indexOf(slide), 1); } };
+    };
+    return {
+      presentation: {
+        slides: coleccion(() => diapositivas.map(vista), {
+          add(o) {
+            const nombre = o ? o.layoutId.slice(2) : disenos[0];
+            const slide = []; diapositivas.push(slide);
+            marcadores.set(slide, (MARCADORES[nombre] || []).map(name => {
+              const m = { figura: { id: name, name, delete() { marcadores.set(slide, marcadores.get(slide).filter(x => x !== m)); },
+                textFrame: { textRange: { set text(v) { slide.push(v); llamadasPP.push({ texto: v, marcador: name }); } } } } };
+              return m;
+            }));
+          },
+        }),
+        slideMasters: coleccion(() => [patron]),
+        pageSetup: { load() {}, slideWidth: 960, slideHeight: 540 },
+        setSelectedSlides(lista) { llamadasPP.push({ seleccion: lista }); },
+      },
+      sync: async () => { while (pendientes.length) pendientes.shift()(); },
+    };
+  }
+  const marcadoresDe = i => (marcadores.get(diapositivas[i]) || []).map(m => m.figura.name);
   const PowerPoint = { run: async fn => {
     if (fallaPowerPoint) { const e = Error(fallaPowerPoint); e.code = 'GeneralException'; throw e; }
-    const ctx = { presentation: { slides: { add: () => {
-      const slide = []; diapositivas.push(slide);
-      return { shapes: {
-        addTextBox(texto, pos) { slide.push(texto); llamadasPP.push({ texto, pos }); return { textFrame: { textRange: { font: {} } } }; },
-        addGeometricShape(tipo, pos) { llamadasPP.push({ tipo, pos }); return { fill: { setSolidColor() {} }, lineFormat: {} }; },
-      } };
-    } } }, sync: async () => {} };
-    return fn(ctx);
+    return fn(contextoPP());
   } };
   let listo;
   const Office = { HostType: { PowerPoint: 'PowerPoint' }, onReady: f => { listo = f; }, context: { requirements: { isSetSupported: () => true }, diagnostics: { platform: 'PC', version: '16.0' } } };
   const timers = [];
-  const ctx = { document: { getElementById: el }, Office, PowerPoint, fetch: fetchFalso, navigator: {}, Blob, JSON, Date, Math, String, Error, Promise,
+  const ctx = { document: { getElementById: el }, Office, PowerPoint, YupanaHilo, fetch: fetchFalso, navigator: {}, Blob, JSON, Date, Math, String, Error, Promise,
     setTimeout: f => { timers.push(f); return timers.length; }, clearTimeout: () => {}, addEventListener: () => {} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'panel.js'), 'utf8'), ctx);
   listo({ host: 'PowerPoint' });
   const vaciar = async () => { while (timers.length) timers.shift()(); await new Promise(r => setTimeout(r, 0)); };
-  return { diapositivas, el, eventos, llamadasPP, vaciar };
+  return { marcadoresDe, pedidos, hilo, ctx, diapositivas, el, eventos, llamadasPP, vaciar };
 }

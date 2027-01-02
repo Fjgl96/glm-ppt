@@ -53,52 +53,38 @@
       border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: girar .8s linear infinite }
     @keyframes girar { to { transform: rotate(360deg) } }
     .aviso { background: var(--warn); border-left: 4px solid var(--warn-strong); padding: 6px 8px; border-radius: 6px; font-size: 12.5px; margin: 0 0 10px }
+    #avisos:empty { display: none }
+    .secundario#quitar-paquete { padding: 3px 9px; min-height: 26px; font-size: 12px }
+    #recibido[hidden] { display: none }
+    #recibido p { margin: 0; font-size: 12px; flex: 1 }
     #excel { color: var(--ok); font-size: 12px; margin: 0 0 10px }
     #recibido { margin: 0 0 10px }
     @media (prefers-reduced-motion: reduce) { #status.trabajando::before { animation: none; border-top-color: var(--fg) } }
     @media (forced-colors: active) { #status.trabajando::before { border-top-color: Highlight } }
   </style>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script defer src="/panel-config.js"></script>
   <script defer src="/panel.js"></script>
-</head>
-<body>
-  <header>
-    <div class="titulo">
-      <strong>Yupana para PowerPoint</strong>
-      <span id="estado" class="estado">conectando…</span>
-    </div>
-  </header>
-  <main>
+  <script defer src="/panel-chat.js"></script>
+<link rel="stylesheet" href="/panel.css"></head>
+<body class="y ppt">
+ <header><div class="identidad"><svg class="brand" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="10" fill="#0e6b3a"/><rect x="6.00" y="6" width="10.75" height="52" rx="2.5" fill="#ffffff"/><circle cx="11.38" cy="11.20" r="3.6" fill="#d24726"/><circle cx="11.38" cy="21.60" r="3.6" fill="#d24726"/><circle cx="11.38" cy="32.00" r="3.6" fill="#d24726"/><circle cx="11.38" cy="42.40" r="3.1" fill="none" stroke="#0e6b3a" stroke-width="1.6"/><circle cx="11.38" cy="52.80" r="3.1" fill="none" stroke="#0e6b3a" stroke-width="1.6"/><rect x="19.75" y="6" width="10.75" height="52" rx="2.5" fill="#ffffff"/><circle cx="25.12" cy="21.60" r="3.6" fill="#d24726"/><circle cx="25.12" cy="32.00" r="3.6" fill="#d24726"/><circle cx="25.12" cy="42.40" r="3.1" fill="none" stroke="#0e6b3a" stroke-width="1.6"/><rect x="33.50" y="6" width="10.75" height="52" rx="2.5" fill="#ffffff"/><circle cx="38.88" cy="26.80" r="3.6" fill="#d24726"/><circle cx="38.88" cy="37.20" r="3.1" fill="none" stroke="#0e6b3a" stroke-width="1.6"/><rect x="47.25" y="6" width="10.75" height="52" rx="2.5" fill="#ffffff"/><circle cx="52.62" cy="32.00" r="3.6" fill="#d24726"/></svg><strong>Yupana</strong><span>PowerPoint</span></div><div class="controles"><button class="outil" id="nuevoY" title="Nuevo borrador" aria-label="Nuevo borrador"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8 M10 14l1-4 8-8 3 3-8 8z"/></svg></button></div></header>
+ <main id="contenidoY">
   <p id="aviso-api" class="aviso" hidden>Esta versión de PowerPoint no permite insertar diapositivas desde complementos (necesita PowerPointApi 1.4). Puedes generar y copiar el borrador.</p>
-  <p id="excel" hidden>Conectado con Yupana para Excel: el paquete que envíes desde Excel llega aquí para revisión.</p>
-  <label for="modo">Qué quieres preparar</label>
-  <select id="modo">
-    <option value="slide">Una diapositiva</option>
-    <option value="ma">Propuesta de M&amp;A</option>
-    <option value="gestion">Resultados para directorio</option>
-    <option value="proyecto">Comité de financiamiento de proyectos</option>
-    <option value="estados">Análisis de estados financieros</option>
-  </select>
-  <div id="entrada-paquete" hidden>
-    <label for="paquete">Cifras desde Yupana para Excel (opcional)</label>
-    <input type="file" id="paquete" accept=".json,application/json">
-    <small>Si no lo envías desde Excel con «Cifras a PPT», puedes elegir aquí el archivo .json que exportó.</small>
-    <div id="recibido" hidden><p id="recibido-texto"></p><button class="secundario" id="quitar-paquete">Quitar paquete</button></div>
-    <small>Al generar, se envían el pedido y los datos del paquete al proveedor configurado. El nombre del libro y las celdas se mantienen en el complemento.</small>
-  </div>
-  <label for="prompt">Objetivo, audiencia o contenido</label>
-  <textarea id="prompt" rows="5" maxlength="15000" placeholder="Ej.: Resultados del trimestre para el directorio: ventas S/ 1.2 millones (+8 %), margen 35 %, tres tiendas nuevas."></textarea>
-  <div class="fila">
-    <button id="generate">Generar borrador</button>
-    <button class="secundario" id="cancelar" hidden>Cancelar</button>
-    <button class="secundario" id="reintentar" hidden>Reintentar</button>
-  </div>
-  <p role="status" id="status"></p>
+  <p id="excel" hidden>Excel conectado</p>
+  <div class="bienvenida" id="inicioY"><svg class="art" aria-hidden="true" viewBox="0 0 68 52"><g transform="rotate(-12 32 28)"><rect x="10" y="8" width="36" height="39" rx="5" fill="currentColor" opacity=".13"/></g><rect x="14" y="6" width="37" height="38" rx="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><path d="M19 15h27v18H19zM32 33v5m-5 0h10M24 28v-4m5 4v-8m5 8v-6m5 6v-9" stroke-width="1.75" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 0 Q53 10 62 10 Q53 11 52 20 Q51 11 42 10 Q51 9 52 0" fill="#c38a36" stroke="var(--bg)" stroke-width="1.1"/></svg><h1>¿Qué vas a presentar?</h1><div class="sugerencias"><button class="chip idea" type="button" data-texto="Haz una diapositiva sobre …"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M2 4h20v13H2zM12 17v4M8 21h8M7 12l4-4 3 3 4-4"/></svg><span>Crear una diapositiva</span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button><button class="chip idea" type="button" data-texto="Prepara una presentación de resultados para el directorio sobre …"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 3v17h17M8 15v-5m5 5V5m5 10V8"/></svg><span>Resultados para directorio</span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button><button class="chip idea" type="button" data-texto="Prepara una presentación para el comité de financiamiento del proyecto …"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h8M8 16h5"/></svg><span>Comité de financiamiento</span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button><button class="chip idea" type="button" data-texto="Prepara una presentación de análisis de estados financieros de …"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M3 5h18v15H3zM3 10h18M9 10v10M3 15h18"/></svg><span>Estados financieros</span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div></div>
+  <div id="hilo" aria-live="polite"></div>
+  <div id="vistaY"><p role="status" id="status"></p>
+  <div id="avisos" role="alert"></div>
   <section hidden id="preview">
+    <nav id="nav-diapositivas" aria-label="Diapositivas del borrador" hidden>
+      <button class="secundario" id="anterior-d">Anterior</button><span id="posicion-d" aria-live="polite"></span><button class="secundario" id="siguiente-d">Siguiente</button>
+    </nav>
     <label for="title">Título</label><input id="title">
     <label for="body">Puntos principales, uno por línea</label><textarea id="body" rows="8"></textarea>
     <button id="insert" disabled>Insertar en PowerPoint</button>
   </section>
+  <section hidden id="vista-respuesta"><p id="respuesta" style="white-space:pre-wrap;margin:0"></p></section>
   <section hidden id="preview-deck">
     <h2>Revisar presentación</h2>
     <p id="estado-deck"></p>
@@ -114,6 +100,26 @@
     <details id="bloque-pendientes" hidden><summary>Pendientes aportados desde Excel</summary><pre id="pendientes"></pre></details>
     <button id="insert-deck" disabled>Insertar presentación en PowerPoint</button>
   </section>
-  </main>
-</body>
-</html>
+  </div></main>
+ <footer>
+  <section id="config" class="config flotante" hidden aria-label="Conectar tu modelo"></section>
+  <div id="extrasY" class="flotante" hidden>
+   <div class="linea"><strong>Cifras de Excel</strong><button class="outil" id="menosY" aria-label="Cerrar opciones"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+   <label for="paquete">Archivo exportado desde Yupana para Excel</label>
+   <input accept=".json,application/json" id="paquete" type="file"/>
+   <small>También puedes enviarlas desde Excel con «Cifras a PowerPoint». El nombre del libro y las celdas no salen de tu PC.</small>
+  </div>
+  <div hidden id="recibido" class="fila"><p id="recibido-texto"></p><button class="secundario" id="quitar-paquete">Quitar</button></div>
+  <div id="detalleY" role="status"></div>
+  <div class="compositor">
+   <label for="pedido">Tu pedido</label><textarea id="pedido" maxlength="12000" rows="2" data-inicio="Describe la diapositiva o la presentación que necesitas…"></textarea>
+   <div class="accionesY">
+    <button type="button" class="outil" id="masY" aria-expanded="false" aria-controls="extrasY" title="Adjuntar cifras de Excel" aria-label="Adjuntar cifras de Excel"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9"/></svg></button>
+    <button type="button" class="modeloY" id="verConfig" aria-label="Cambiar de proveedor o modelo" title="Cambiar de proveedor o modelo" aria-controls="config"><i></i><span id="modeloY">Modelo</span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="secundario" hidden="" id="cancelar">Cancelar</button><button class="secundario" hidden="" id="reintentar">Reintentar</button>
+    <button type="button" id="generar" class="mandar" title="Enviar · Enter" aria-label="Enviar"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+   </div>
+  </div>
+  <span id="estado" class="estado">Conectando…</span>
+ </footer>
+ </body></html>

@@ -21,17 +21,19 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-export const SOLO_NODE = ['env-node.mjs', 'bitacora.mjs', 'llavero-node.mjs'];
+export const SOLO_NODE = ['env-node.mjs', 'bitacora.mjs', 'llavero-node.mjs', 'config-node.mjs'];
+// Diseño y guiones de los paneles de Office: se copian tal cual a las apps de Node (el navegador no los usa).
+export const PANEL = ['panel.css', 'panel-config.js', 'panel-chat.js'];
 const normal = (t) => String(t).replace(/\r\n/g, '\n');
 const huella = (t) => crypto.createHash('sha256').update(normal(t)).digest('hex');
 // La copia del navegador termina en .js: se compara con el original pasando sus import a .js.
 const aJs = (texto) => String(texto).replace(/(from\s+['"]\.\/[\w-]+)\.mjs(['"])/g, '$1.js$2');
-const esModulo = (f) => /\.m?js$/.test(f) && f !== 'verificar.mjs';
+const esModulo = (f) => /\.(?:m?js|css)$/.test(f) && f !== 'verificar.mjs';
 
 // Los archivos que debe tener una copia, según el yupana-core original.
 export function inventarioEsperado(contra, navegador) {
   return fs.readdirSync(path.join(contra, 'src')).filter((f) => f.endsWith('.mjs') && !(navegador && SOLO_NODE.includes(f)))
-    .map((f) => (navegador ? f.replace(/\.mjs$/, '.js') : f)).sort();
+    .map((f) => (navegador ? f.replace(/\.mjs$/, '.js') : f)).concat(navegador ? [] : PANEL).sort();
 }
 
 export function verificar(carpetaCore, { contra = '', procedencia = false } = {}) {
@@ -47,13 +49,13 @@ export function verificar(carpetaCore, { contra = '', procedencia = false } = {}
     if (huella(fs.readFileSync(ruta, 'utf8')) !== info.archivos[f]) problemas.push(`${f} se editó a mano`);
   }
   for (const f of presentes) if (!registrados.includes(f)) problemas.push(`${f} no es parte de yupana-core`);
-  if (!!info.navegador !== registrados.some((f) => f.endsWith('.js'))) problemas.push('VERSION.json dice otra modalidad (navegador o Node) que la de sus archivos');
+  if (!!info.navegador !== registrados.some((f) => f.endsWith('.js') && !PANEL.includes(f))) problemas.push('VERSION.json dice otra modalidad (navegador o Node) que la de sus archivos');
   if (contra) {
     const esperados = inventarioEsperado(contra, !!info.navegador);
     for (const f of esperados) if (!registrados.includes(f)) problemas.push(`${f} falta en la copia (está en yupana-core)`);
     for (const f of registrados) {
       if (!esperados.includes(f)) { problemas.push(`${f} ya no existe en yupana-core`); continue; }
-      const js = f.endsWith('.js');
+      const js = f.endsWith('.js') && !PANEL.includes(f);
       let texto = fs.readFileSync(path.join(contra, 'src', js ? f.replace(/\.js$/, '.mjs') : f), 'utf8');
       if (js) texto = aJs(texto);
       const copia = path.join(carpetaCore, f);
@@ -81,7 +83,7 @@ export function revisarProcedencia(carpetaCore, contra, info) {
   catch { return [`el commit ${commit} no existe en ${contra} (¿falta el historial? en la CI usa fetch-depth 0)`]; }
   const problemas = [];
   for (const f of Object.keys(info.archivos || {})) {
-    const js = f.endsWith('.js');
+    const js = f.endsWith('.js') && !PANEL.includes(f);
     let original;
     try { original = git('show', `${commit}:src/${js ? f.replace(/\.js$/, '.mjs') : f}`); }
     catch { problemas.push(`${f} no existe en el commit ${commit}`); continue; }

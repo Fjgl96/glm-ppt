@@ -77,9 +77,9 @@ export async function turno(caso, proveedor, cfg) {
     try { return await proveedor(...args); }
     catch (error) { bloqueo = error; throw error; }
   });
-  const panel = panelSimulado({ inicial: caso.libro.diapositivas, draft: async pedido => {
+  const panel = panelSimulado({ inicial: caso.libro.diapositivas, chat: async pedido => {
     const req = Object.assign(Readable.from([pedido]), {
-      url: '/draft', method: 'POST', headers: { host: new URL(ORIGEN).host, origin: ORIGEN }
+      url: '/api/chat', method: 'POST', headers: { host: new URL(ORIGEN).host, origin: ORIGEN }
     });
     let estado, contenido;
     await handler(req, {
@@ -88,8 +88,8 @@ export async function turno(caso, proveedor, cfg) {
     });
     return new Response(contenido, { status: estado });
   }});
-  panel.el('prompt').value = caso.pedido;
-  await panel.el('generate').onclick();
+  panel.el('pedido').value = caso.pedido;
+  await panel.el('generar').onclick();
   if (bloqueo) throw bloqueo;
   const revision = !panel.el('preview').hidden && Boolean(panel.el('title').value);
   const antes = panel.diapositivas.length;

@@ -7,12 +7,14 @@ Todo se escribe en español. La persona usa Windows con PowerShell.
 ## Archivos
 | Archivo | Qué hace |
 |---|---|
-| `server.mjs` | Servidor HTTPS local en el puerto 3011. Sirve el panel y responde `POST /draft` (borrador con el modelo, solo desde el panel), `GET /api/salud` (versión, modelo, si hay key), `POST /api/log` y `GET /api/logs` (bitácora), y el relevo con Excel en `/api/excel/*` (ver Reglas propias). `createHandler(cfg, fetch)` se puede probar sin red; `cfg.excel` reemplaza la conexión con Excel en las pruebas. `arrancar()` abre el servidor sin cerrar nunca el proceso ni lanzar (devuelve `{ error }`, también con un certificado dañado o un puerto inválido): lo usan `npm start` y el lanzador de Yupana (`glm-excel/yupana.mjs`), que abre las tres apps en un solo proceso, cada una en su puerto. |
-| `panel.html`, `panel.js` | Panel: pedido → borrador (título y 1 a 4 puntos) → edición → inserción con `PowerPoint.run` (PowerPointApi 1.4). Manda sus eventos a la bitácora. |
+| `server.mjs` | Servidor HTTPS local en el puerto 3011. Sirve el panel y responde `POST /api/chat` (un turno de la conversación, ver `conversacion.mjs`), `/api/config` y `/api/config/probar` (proveedor, modelo y key, comunes con Excel: `core/config-node.mjs`), `POST /draft` (borrador con el modelo, solo desde el panel), `GET /api/salud` (versión, modelo, si hay key), `POST /api/log` y `GET /api/logs` (bitácora), y el relevo con Excel en `/api/excel/*` (ver Reglas propias). `createHandler(cfg, fetch)` se puede probar sin red; `cfg.excel` reemplaza la conexión con Excel en las pruebas. `arrancar()` abre el servidor sin cerrar nunca el proceso ni lanzar (devuelve `{ error }`, también con un certificado dañado o un puerto inválido): lo usan `npm start` y el lanzador de Yupana (`glm-excel/yupana.mjs`), que abre las tres apps en un solo proceso, cada una en su puerto. |
+| `conversacion.mjs` | Módulo puro del chat: valida el turno, arma los mensajes y revisa la acción que elige el modelo (`diapositivas`, `presentacion` o `conversar`). |
+| `panel.html`, `panel.js` | Panel: conversación → borrador de una o varias diapositivas, o una presentación con estructura → edición → inserción con `PowerPoint.run` (PowerPointApi 1.4). El diseño, el formulario de conexión y el hilo vienen de `core/panel.css`, `core/panel-config.js` y `core/panel-chat.js`. Manda sus eventos a la bitácora. |
 | `manifest.xml` | Manifiesto del complemento (apunta a `https://localhost:3011/`). |
 | `core/` | **Copia de [yupana-core](https://github.com/Fjgl96/yupana-core)**: reintentos, lectura del `.env` y lo común de las cuatro apps. No se edita aquí: se cambia en yupana-core y se copia con `node scripts/sincronizar.mjs ../glm-ppt`. `tests/test-core.mjs` falla si alguien la edita a mano. |
 | `bitacora.mjs`, `scripts/prueba-integral.mjs`, `scripts/ver-logs.mjs` | **Son los mismos archivos en glm-excel.** Si cambias uno, copia el cambio al otro repositorio. La última prueba de `tests/test.mjs` lo comprueba cuando glm-excel está en la carpeta de al lado. |
 | `tests/test.mjs` | Pruebas del servidor (rutas, seguridad, borrador, bitácora) y del panel con un PowerPoint simulado. |
+| `tests/test-chat.mjs` | La conversación: qué elige el modelo, correcciones, cifras nuevas y varias diapositivas. |
 | `tests/test-relevo-excel.mjs` | Relevo con Excel: registro como PowerPoint, regla de origen, paquetes válidos e inválidos, y el panel que carga el paquete sin insertar. |
 
 ## Comandos
@@ -55,3 +57,10 @@ Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que
 1. ~~Registrarse en el relevo de glm-excel (`app: "powerpoint"`)~~: hecho en v0.3 para recibir el paquete de cifras. Falta pedir «crea una diapositiva con…» desde el chat de Excel, con confirmación.
 2. Más diseños: tabla, gráfico, dos columnas. Hoy solo hay título y viñetas.
 3. Un solo servidor para los dos complementos.
+
+## PowerPoint real frente a la simulación
+
+- `slides.add()` no devuelve la diapositiva. `conDiapositivasNuevas` agrega, sincroniza, busca las nuevas por id y, si algo falla, las retira. No vuelvas a encadenar `slides.add().shapes`.
+- Las diapositivas nacen con los marcadores de su diseño: los borradores simples los llenan («Título y contenido») y las presentaciones los quitan y dibujan a escala del tamaño real (`lienzo`, de 720 × 405 al de la hoja).
+- `tests/panel-falso.mjs` imita ese comportamiento, incluido que una colección no se lee sin `load()` y `sync()`. Mantenlo así de estricto.
+- La presentación con estructura se pide con esfuerzo `low` como tope, límites en palabras y una sección real en el ejemplo. Con `high` fijo, glm-5.4 agotaba la salida razonando. Si cambias esas instrucciones, mide varias llamadas reales antes de darlas por buenas.

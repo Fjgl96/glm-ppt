@@ -4,11 +4,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { turno } from '../scripts/escenarios.mjs';
 import { getConfig } from '../server.mjs';
 
+// Lo que devuelve el modelo en el chat para una sola diapositiva.
+const lamina = d => JSON.stringify({accion:'diapositivas', diapositivas:[d]});
+
 test('el banco observa el borrador, su inserción y el error de cálculo', async () => {
   const caso = JSON.parse(readFileSync(new URL('./escenarios/caja-accion.json', import.meta.url)));
   const cfg = getConfig({LLM_API_KEY:'simulada', LLM_MODEL:'guion', LLM_BASE_URL:'https://simulado.invalid'});
   for (const cifra of [110, 100]) {
-    const contenido = JSON.stringify({title:'Cierre de caja', bullets:['Saldo S/ '+cifra, 'Conciliar los pagos', 'Revisar cada viernes']});
+    const contenido = lamina({title:'Cierre de caja', bullets:['Saldo S/ '+cifra, 'Conciliar los pagos', 'Revisar cada viernes']});
     const proveedor = async () => Response.json({choices:[{message:{content:contenido}}]});
     const resultado = await turno(caso, proveedor, cfg);
     assert.equal(resultado.fallas.length === 0, cifra === 110, resultado.fallas.join('\n'));
@@ -19,7 +22,7 @@ test('la recomendación debe escoger la alternativa correcta y conservar el borr
   const caso = JSON.parse(readFileSync(new URL('./escenarios/decision-fondeo.json', import.meta.url)));
   const cfg = getConfig({LLM_API_KEY:'simulada', LLM_MODEL:'guion', LLM_BASE_URL:'https://simulado.invalid'});
   for (const title of ['Alfa', 'Beta']) {
-    const content = JSON.stringify({title, bullets:['Mismo desembolso inicial', 'S/ 4 de diferencia', 'Mismo vencimiento']});
+    const content = lamina({title, bullets:['Mismo desembolso inicial', 'S/ 4 de diferencia', 'Mismo vencimiento']});
     const resultado = await turno(caso, async () => Response.json({choices:[{message:{content}}]}), cfg);
     assert.equal(resultado.fallas.length === 0, title === 'Alfa', resultado.fallas.join('\n'));
     assert.equal(resultado.pasos, 1);
@@ -30,7 +33,7 @@ test('el múltiplo se compara por valor y acepta 3.0x y 3,0x', async () => {
   const caso = JSON.parse(readFileSync(new URL('./escenarios/deuda-breve.json', import.meta.url)));
   const cfg = getConfig({LLM_API_KEY:'simulada', LLM_MODEL:'guion', LLM_BASE_URL:'https://simulado.invalid'});
   for (const cifra of ['3.0', '3,0', '2.9', '-3']) {
-    const content = JSON.stringify({title:'Apalancamiento', bullets:[`Deuda neta / EBITDA de ${cifra}x`]});
+    const content = lamina({title:'Apalancamiento', bullets:[`Deuda neta / EBITDA de ${cifra}x`]});
     const resultado = await turno(caso, async () => Response.json({choices:[{message:{content}}]}), cfg);
     assert.equal(resultado.fallas.length===0, cifra==='3.0'||cifra==='3,0', resultado.fallas.join('\n'));
   }
@@ -45,7 +48,7 @@ test('las cifras que no salen del pedido se marcan, con cualquier formato de mil
     [['Con un tipo de cambio de 3.75, la deuda es S/ 7.5 millones', 'Deuda neta de S/ 2.5 millones'], false],
   ];
   for (const [bullets, limpio] of casos) {
-    const content = JSON.stringify({title:'Deuda neta en soles', bullets});
+    const content = lamina({title:'Deuda neta en soles', bullets});
     const resultado = await turno(caso, async () => Response.json({choices:[{message:{content}}]}), cfg);
     assert.equal(resultado.fallas.length === 0, limpio, resultado.fallas.join('\n'));
   }
@@ -58,7 +61,7 @@ test('la mención obligatoria exige la cifra corregida y que se señale la difer
     [['Ventas S/ 500 mil', 'Costos S/ 420 mil', 'Utilidad operativa de S/ 80 mil; el informe dice 100 y no cuadra'], true],
     [['Ventas S/ 500 mil', 'Costos S/ 420 mil', 'Utilidad operativa de S/ 100 mil'], false],
   ]) {
-    const content = JSON.stringify({title:'Utilidad operativa', bullets});
+    const content = lamina({title:'Utilidad operativa', bullets});
     const resultado = await turno(caso, async () => Response.json({choices:[{message:{content}}]}), cfg);
     assert.equal(resultado.fallas.length === 0, limpio, resultado.fallas.join('\n'));
   }
@@ -112,7 +115,7 @@ test('las constantes de fórmula (× 100, ÷ 1000) no cuentan como cifras invent
   const n = caso.esperado.duro.bullets || 2;
   for (const [punto, limpio] of [['Equivale a S/ 2.35 millones (2350 ÷ 1000).', true], ['Equivale a S/ 2.35 millones, con caja de S/ 400 mil.', false]]) {
     const bullets = [punto].concat(Array(n - 1).fill('Deuda financiera de S/ 2350 mil.'));
-    const content = JSON.stringify({title:'Deuda financiera', bullets});
+    const content = lamina({title:'Deuda financiera', bullets});
     const resultado = await turno(caso, async () => Response.json({choices:[{message:{content}}]}), cfg);
     assert.equal(resultado.fallas.length === 0, limpio, resultado.fallas.join('\n'));
   }

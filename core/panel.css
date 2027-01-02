@@ -1,0 +1,104 @@
+/* Diseño común de los paneles de Yupana en Excel, Word y PowerPoint. Cada app pone su color con la clase del body. */
+body.y{--ink:#1e302c;--sub:#5a6765;--edge:#dfe4e2;--fog:#f5f7f6;--shadow:0 3px 15px #12241f0a,0 1px 3px #12241f08;--a:var(--accent);--muted:var(--sub);margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.y.word{--a:#265f9c}.y.ppt{--a:#aa4629}.y.excel{--a:#146447}
+.y *{box-sizing:border-box}.y [hidden],.y .soloY{display:none!important}
+.y button{font-family:inherit;cursor:pointer}.y button:disabled{cursor:default}
+.y button:focus-visible,.y select:focus-visible,.y summary:focus-visible,.y input:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.y header{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:48px;padding:8px 12px;border-bottom:1px solid var(--edge);flex:none}
+.identidad,.controles,.linea,.accionesY,.filaY,.y button.outil,.modeloY{display:flex;align-items:center;gap:6px}
+.identidad{gap:8px;letter-spacing:-.3px}.identidad strong{font-size:15px;font-weight:650;color:var(--ink)}
+.identidad span{font-size:12px;color:var(--sub);letter-spacing:0}
+.brand{height:26px;width:26px}.ico{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.y button.outil,.y .accionesY button.modeloY,.y .botones button.sec:not(#verConfig),.y .botones button.modeloY{background:none;border:none;color:var(--sub);margin:0;padding:6px;border-radius:8px;justify-content:center;min-height:30px;min-width:30px}
+.y button.outil:hover:not(:disabled),.y .accionesY .modeloY:hover,.y .botones button.sec:hover:not(:disabled),.y .botones button.modeloY:hover,.y .outil[aria-expanded=true]{background:var(--fog);color:var(--ink)}
+.y .bienvenida{width:min(100%,330px);flex:none;margin:auto;text-align:center;padding:18px 4px 28px}
+.art{width:62px;height:50px;color:var(--a)}
+.y h1{font:500 clamp(21px,6.6vw,27px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.8px;color:var(--ink);margin:13px auto 22px;text-wrap:balance}
+.y .sugerencias{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0 auto;width:min(100%,273px)}
+.y button.idea{background:none;display:flex;align-items:center;gap:12px;font-size:13.5px;line-height:1.3;font-weight:400;min-height:39px;padding:9px 10px;margin:0;border:1px solid transparent;border-radius:10px;color:var(--ink);text-align:left}
+.y button.idea:hover,.y button.idea:focus-visible{background:var(--fog);border-color:var(--edge)}
+.y .idea .ico:first-child{color:var(--a);width:18px;height:18px}.y .idea .ico:last-child{margin-left:auto;opacity:.52;width:15px;height:15px}
+.y .idea:hover .ico:last-child{opacity:1;color:var(--a)}
+.y #contenidoY,.y #chat{min-height:0;flex:1 1 auto;display:flex;flex-direction:column;overflow:auto;padding:10px 12px;gap:0;scrollbar-width:thin}
+.y #chat{gap:6px}.y #contenidoY>*{flex:none}
+.y #contenidoY #excel{order:0;align-self:center;font-size:11.5px;background:none;color:var(--sub);padding:0;margin:0;text-align:center;border:0}
+.y #excel::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#209169;vertical-align:middle;margin-right:6px}
+.y #vistaY:has(#status:empty):not(:has(section:not([hidden]))):not(:has(#avisos:not(:empty))){display:none}
+.y #status:empty,.y #avisos:empty,.y #detalleY:empty{display:none}.y #status{margin:6px 0 8px}
+.y footer,.y #form{padding:7px 12px 12px;display:block;flex:none;position:relative;background:var(--bg);border:0}
+.y .compositor{border:1px solid #cbd4d1;box-shadow:var(--shadow);border-radius:18px;padding:9px 9px 7px;background:var(--bg)}
+.y .compositor:focus-within{border-color:var(--a);box-shadow:0 0 0 2px color-mix(in srgb,var(--a) 9%,transparent)}
+.y .compositor textarea,.y #entrada{display:block;resize:none;outline:none;background:none;box-shadow:none;border:0;min-height:56px;height:56px;max-height:min(120px,24vh);width:100%;padding:8px 5px;margin:0 0 4px;color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.y textarea::placeholder{color:var(--sub);opacity:.92}
+.y .filaY{display:flex;gap:4px;align-items:center;margin:0 0 3px}
+.y .selectY{min-width:0;flex:0 1 auto}.y .selectY select{width:auto;max-width:100%;height:29px;margin:0;padding:3px 5px;font-size:12px;border:1px solid transparent;border-radius:8px;background:var(--fog);color:var(--ink);text-overflow:ellipsis;cursor:pointer}
+.y .selectY select:hover{border-color:var(--edge)}.y #alcance{max-width:100%}
+.y .selectY label,.y .compositor>label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;white-space:nowrap}
+.y .accionesY,.y .botones{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin:0}
+.y .accionesY button.modeloY,.y .botones button.modeloY{font-size:12px;font-weight:500;min-width:0;gap:5px;padding:5px 6px;max-width:calc(100% - 81px)}
+.y .modeloY span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.y .modeloY.activo i{display:block;width:6px;height:6px;border-radius:50%;background:#18815b;flex:none}
+.y .modeloY svg{width:14px;height:14px}
+.y .mandar,.y #generar,.y #generate,.y #enviar{width:34px;height:34px;min-width:34px;min-height:34px;border:none;color:white;background:var(--a);display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0 0 0 auto;padding:0;flex:none}
+.y .mandar:hover{filter:brightness(1.12)}.y .mandar .ico{width:19px;height:19px;stroke-width:2}
+.y .mandar:disabled{background:var(--disabled-bg)!important;color:var(--sub)!important}
+.y .accionesY:has(#cancelar:not([hidden])) .mandar{display:none!important}
+.y #cancelar,.y #detener{margin-left:auto;padding:6px 10px}.y #reintentar{font-size:12px;padding:5px 8px}
+.y .flotante{position:absolute;z-index:5;bottom:12px;left:12px;right:12px;max-height:calc(100vh - 75px);overflow:auto;border:1px solid var(--edge);border-radius:16px;background:var(--bg);box-shadow:0 5px 28px #162e2626;padding:14px}
+.y #extrasY{bottom:calc(100% - 3px);max-height:calc(100vh - 275px)}
+.y .linea{justify-content:space-between;gap:5px}.y .flotante .linea strong{font-size:15px}
+.y .flotante label{display:block;font-size:12px;margin-top:10px}
+.y .flotante input[type=text],.y .flotante select{width:100%;padding:7px 8px;border:1px solid var(--line-ctl);border-radius:8px;margin:5px 0 6px;font:inherit;color:var(--ink);background:var(--bg)}
+.y .flotante small,.y #servidorY{display:block;font-size:12px;color:var(--sub);margin:4px 0 13px;overflow-wrap:anywhere}
+.y .flotante .linkY{padding:0 1px;background:none;color:var(--a);font-size:12px;text-align:left}
+.y #detalleY{font-size:12px;color:var(--a);padding:2px 6px 6px}
+.y .estadoExcel:empty{display:none}.y .estado,.y #conectados{margin:0;font-size:11.5px;line-height:1.5;padding:1px 12px;text-align:center}.y #estado:not(.soloY){display:block;white-space:normal}
+.y #opciones{margin:0;padding:0 4px 6px;font-size:11.5px;color:var(--sub)}
+.y #opciones summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;min-height:23px}
+.y #opciones summary::-webkit-details-marker{display:none}.y #opciones summary svg{width:14px;height:14px}
+.y #deshacer:disabled{display:none}.y .botones button.sec{display:inline-flex;align-items:center}
+.y #opcionesResumen{color:var(--sub)}.y .insignia{font-size:10px;min-width:16px}
+.y #verBacklog{position:relative}.y #insignia{position:absolute;right:-2px;top:-2px}.y #insignia[hidden]{display:none}
+.y .fila:not(.botones){flex-wrap:wrap}.y #vistaY button{padding:6px 9px;font-size:13px}
+.y #config:not(.flotante){flex-shrink:0}.y #vistaY textarea{line-height:1.5;border-radius:10px}
+@media(max-height:540px){.y .bienvenida{padding:6px 2px 10px}.y h1{margin:5px 0 12px;font-size:21px}.y .art{width:40px;height:32px}.y .sugerencias{gap:0}.y button.idea{min-height:33px;padding-block:6px}}
+@media(max-height:415px){.y .art{display:none}.y #extrasY{bottom:6px;max-height:85vh}}
+@media(max-width:315px){.y header,.y #contenidoY,.y #chat,.y footer,.y #form{padding-inline:8px}.y .identidad span{display:none}.y .accionesY,.y .botones{gap:1px}.y .idea{font-size:13px}.y .selectY select{font-size:11.5px;padding-inline:2px}.y .compositor{padding-inline:6px}}
+@media(prefers-color-scheme:dark){body.y{--ink:#edf3f1;--sub:#b0bcb8;--edge:#3b4644;--fog:#2b3433;--a:#75bb9e}.y.word{--a:#8fbbff}.y.ppt{--a:#f49978}.y .compositor{border-color:#52635f}.y .mandar svg{color:#17211f}}
+@media(forced-colors:active){.y .mandar,.y button.idea{border:1px solid ButtonText}}
+
+
+/* Conexión con el modelo */
+.config { border-bottom: 1px solid var(--line); background: var(--soft); max-height: 70vh; overflow-y: auto; }
+.cf-barra { display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12.5px; }
+.cf-barra .espacio { flex: 1; }
+.cf-form { display: flex; flex-direction: column; gap: 4px; padding: 0 12px 10px; font-size: 12.5px; }
+.cf-form label { font-weight: 600; margin-top: 4px; }
+.cf-form input, .cf-form select { width: 100%; font-size: 13px; }
+.cf-intro, .cf-nota { margin: 0; font-size: 12px; }
+.cf-botones { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.cf-resultado { margin: 4px 0 0; font-size: 12.5px; min-height: 1em; }
+.cf-avanzado { margin-top: 8px; border-top: 1px solid var(--line-ctl); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.cf-avanzado > summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.cf-avanzado[open] > summary { margin-bottom: 2px; }
+.cf-avanzado label { display: block; }
+.cf-aviso { margin: 2px 0; padding: 6px 8px; font-size: 12.5px; border-left: 4px solid var(--err-strong); color: var(--err-fg); background: var(--err); }
+#cfDefecto { align-self: flex-start; margin-top: 6px; }
+.cf-resultado.ok { color: var(--ok); }
+.cf-resultado.mal { color: var(--err-fg); }
+.y .config.flotante { background: var(--bg); border: 1px solid var(--edge); max-height: calc(100vh - 75px); padding: 8px 2px; margin: 0; }
+.y .cf-form input, .y .cf-form select { padding: 7px 8px; margin: 2px 0 4px; border: 1px solid var(--line-ctl); border-radius: 8px; background: var(--bg); color: var(--ink); font-family: inherit; }
+.y .cf-barra button { min-height: 28px; padding: 2px 9px; background: none; color: var(--sub); border: 0; font-size: 17px; }
+.y .cf-botones button.sec { background: none; color: var(--ink); border: 1px solid var(--line-ctl); }
+
+/* Conversación de Word y PowerPoint */
+.y #hilo { display: flex; flex-direction: column; gap: 10px; }
+.y #hilo:empty { display: none; }
+.y .dicho { align-self: flex-end; max-width: 88%; background: var(--fog); border-radius: 14px 14px 4px 14px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.y .dicho small { display: block; margin: 3px 0 0; color: var(--sub); font-size: 11.5px; }
+.y .previa { border-left: 2px solid var(--edge); padding: 1px 0 1px 10px; color: var(--sub); font-size: 13px; }
+.y .previa summary { cursor: pointer; color: var(--ink); }
+.y .previa pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 6px 0; max-height: 220px; overflow: auto; }
+.y #vistaY section { background: none; border: 0; border-radius: 0; padding: 0; margin: 10px 0 4px; }
+.y #vistaY section textarea, .y #vistaY section input { width: 100%; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); }
+/* Office pone su propia pestaña sobre el borde derecho del panel: se le deja sitio. */
+body.y:not(.excel) header{padding-right:28px}
