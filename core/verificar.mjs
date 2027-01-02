@@ -21,7 +21,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-export const SOLO_NODE = ['env-node.mjs', 'bitacora.mjs'];
+export const SOLO_NODE = ['env-node.mjs', 'bitacora.mjs', 'llavero-node.mjs'];
 const normal = (t) => String(t).replace(/\r\n/g, '\n');
 const huella = (t) => crypto.createHash('sha256').update(normal(t)).digest('hex');
 // La copia del navegador termina en .js: se compara con el original pasando sus import a .js.
