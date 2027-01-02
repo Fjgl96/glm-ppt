@@ -5,7 +5,7 @@
 Complemento local para generar un borrador, editar su título y puntos e insertarlo como diapositiva editable. Solo la instrucción escrita en el panel se envía al proveedor.
 
 ## Inicio en Windows
-Con Node.js 20.6 o posterior y PowerPoint de escritorio con PowerPointApi 1.4, la forma corta es hacer doble clic en `Abrir-GLM-PowerPoint.cmd`: arranca el servidor si no está corriendo y carga el complemento en PowerPoint. La primera vez ejecuta antes `npm run certs` en PowerShell, en esta carpeta.
+Con Node.js 20.6 o posterior y PowerPoint de escritorio con PowerPointApi 1.4, la forma corta es hacer doble clic en `Abrir-GLM-PowerPoint.cmd`: arranca el servidor si no está corriendo y carga el complemento en PowerPoint. Si la carpeta está junto a `glm-excel`, arranca Yupana completo: Excel, Word y PowerPoint en un solo proceso y una sola ventana. La primera vez ejecuta antes `npm run certs` en PowerShell, en esta carpeta.
 
 Una sola configuración: si `glm-excel` está en la carpeta de al lado y ya tiene su `.env`, el servidor usa esa misma key, URL y modelo, y no hace falta otro `.env`. Si quieres una configuración distinta para PowerPoint, crea la tuya:
 
