@@ -1,7 +1,7 @@
 {
   "paquete": "yupana-core",
-  "version": "0.4.0",
-  "commit": "bc6b337ff5118b98e1e90145d5b1f5537eafdc3b",
+  "version": "0.5.0",
+  "commit": "aea355b5f4f758cccf305b59246c96e3bc00a9e3",
   "navegador": false,
   "archivos": {
     "bitacora.mjs": "4e915cfb8ba1eaf247fd9e0227eb9c7bba7c6a3ebf91d444e087a3350221b297",
@@ -11,13 +11,14 @@
     "env-node.mjs": "bb64bc483cf9867d79e52effe081d48113d7017206e21fdb1a687621b4d77e19",
     "env.mjs": "3c55998673d5525ca1e9be6009118ea55f7f1f8ca29cf43d23485f6ae1832425",
     "errores.mjs": "7e1db4f585b4243f31be6611ab7775934622e862f064c30463870aad26a6b697",
-    "index.mjs": "72f0614d1597d28277151171182c8a115baa12ce323de37808f8e3a588191164",
+    "index.mjs": "08bbdbb6f7820c0e68ca39bb27c95044edcc3d42c2ca66ac82b88ae47b808ef3",
     "llavero-node.mjs": "da4a278767646e5a244d78920e199ff000f829eed10137e8b8c90258677b8fe1",
     "panel-chat.js": "f33651213cd78cac2c1416553171176faf06976901ceb8646b3f350c3d3868c8",
-    "panel-config.js": "7981d56138215233c04f81d984b28041df1cefa9072cbb295c1f46a60fd337b8",
+    "panel-config.js": "e67656331d7c665f59bf22f48f465ede6f433824c36d1f02582b43754ef5125a",
     "panel.css": "0fe5535e9f299ecca07f5ea55bc8f30c0ebfd8e562226c50813f19b10dbebb8b",
     "politica.mjs": "2f00c02eade36bb532a32e9e59c4f4131dc28cef59d1e0efa7f85f60589a9e48",
-    "proveedor.mjs": "2b44d8d824e84465567f79b1ce1d74374a7c9032dfd9a1327a4e6a079f0965d4",
-    "reintento.mjs": "0efa92ee04bbc6b8dc1eaa9994f833b0efd15ebb40891da7662e359b016996cf"
+    "proveedor.mjs": "f206e272c56aec43a743139b06e33d8755ddf2f7d2faaaf708629f1c4b0d919b",
+    "reintento.mjs": "0efa92ee04bbc6b8dc1eaa9994f833b0efd15ebb40891da7662e359b016996cf",
+    "vista.mjs": "0d1cfb98fa6ca92010a87409c26d3689d5ce5f75b86465467e6a2015986de26a"
   }
 }

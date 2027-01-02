@@ -40,6 +40,12 @@ Elige una diapositiva o uno de cuatro perfiles financieros. Puedes preparar una 
 
 Al generar, Yupana revisa el título y la lectura contra la evidencia. En series comparables de una sola métrica detecta contradicciones como «el margen mejora» cuando cae. Si se mezclan escenarios, exige nombrarlos. También reconoce algunas cantidades en palabras, como «se duplicó». Revisa personalmente las causas, las hipótesis y las series con cambios de dirección.
 
+## Revisar cómo se ve
+
+El botón del ojo captura la diapositiva seleccionada, busca textos encimados o cortados, letra muy chica y poco contraste, y propone arreglos. Nada cambia hasta que pulses **Corregir**; después puedes deshacerlo. Las diapositivas que Yupana acaba de insertar se revisan y ajustan solas.
+
+Solo cambia posición, tamaño, letra, color y alineación. Si el ajuste empeora la diapositiva, la deja como estaba. La captura y los textos de la diapositiva van a tu proveedor de IA. Necesita un modelo que vea imágenes y un PowerPoint que permita capturar diapositivas (PowerPointApi 1.8).
+
 ## Paquete desde Excel (v0.3)
 
 Con Yupana para Excel v0.11 abierto en el mismo equipo, el panel muestra «Conectado con Yupana para Excel». En Excel, la tarjeta del paquete para presentaciones trae **Enviar a PowerPoint**: las cifras llegan a este panel sin descargar ni adjuntar el archivo. El panel muestra «Paquete recibido de Excel», pasa a «Propuesta de M&A» si estabas en una diapositiva sin borrador, y espera a que escribas el objetivo y generes. Nada se inserta sin tu revisión. «Quitar paquete» lo descarta; si adjuntas un archivo, manda el archivo.

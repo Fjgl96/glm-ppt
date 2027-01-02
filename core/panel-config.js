@@ -7,9 +7,10 @@
   var PROVEEDORES = [
     { id: "zai", nombre: "Z.ai (GLM)", url: "https://api.z.ai/api/paas/v4", modelo: "glm-5.4",
       nota: "Usa la API general de pago por uso de Z.ai, no el GLM Coding Plan: su política no permite usarlo aquí." },
-    { id: "deepseek", nombre: "DeepSeek", url: "https://api.deepseek.com/v1", modelo: "deepseek-chat", nota: "" },
-    { id: "openrouter", nombre: "OpenRouter", url: "https://openrouter.ai/api/v1", modelo: "z-ai/glm-4.6",
-      nota: "Con OpenRouter eliges entre muchos modelos; el que uses tiene que soportar herramientas (tool calling)." },
+    { id: "deepseek", nombre: "DeepSeek", url: "https://api.deepseek.com/v1", modelo: "deepseek-flash",
+      nota: "«deepseek-flash» es siempre la última V4.1 Flash y también lee imágenes. La key se saca en platform.deepseek.com." },
+    { id: "openrouter", nombre: "OpenRouter", url: "https://openrouter.ai/api/v1", modelo: "deepseek/deepseek-v4.1-flash-1214",
+      nota: "Una sola key para muchos modelos: para cambiar, escribe otro nombre tal como sale en openrouter.ai/models. Tiene que aceptar herramientas («tools»)." },
     { id: "ollama", nombre: "Ollama en tu PC", url: "http://localhost:11434/v1", modelo: "qwen2.5:14b",
       nota: "No necesita key. Los modelos locales pequeños pueden fallar al usar herramientas." },
     { id: "otro", nombre: "Otro compatible con OpenAI", url: "", modelo: "", nota: "Cualquier proveedor con /chat/completions y tool calling." },
@@ -19,7 +20,7 @@
   var ESFUERZOS = [["", "Por defecto del proveedor"], ["auto", "Según «Velocidad» (Opciones)"], ["low", "Bajo, siempre"],
     ["medium", "Medio, siempre"], ["high", "Alto, siempre"], ["no", "No enviar"]];
   var NOTAS_ESFUERZO = {
-    "": "Con Z.ai cada paso pide el suyo según «Velocidad»; a los demás proveedores no se les envía.",
+    "": "Con Z.ai, OpenRouter y DeepSeek cada paso pide el suyo según «Velocidad»; a los demás proveedores no se les envía.",
     auto: "Cada paso usa el nivel de «Velocidad» y sube cuando corrige un error.",
     low: "Fijo en todos los pasos: «Velocidad» deja de cambiar cuánto piensa el modelo.",
     medium: "Fijo en todos los pasos: «Velocidad» deja de cambiar cuánto piensa el modelo.",

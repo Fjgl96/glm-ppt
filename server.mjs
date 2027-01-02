@@ -9,10 +9,12 @@ import { crearBitacora } from './bitacora.mjs';
 import { leerEnv, cargarEntorno as cargarEntornoCore, CLAVES_AVANZADO } from './core/env-node.mjs';
 import { REINTENTABLES, pedirConReintento } from './core/reintento.mjs';
 import { errorDiagnostico } from './core/errores.mjs';
-import { validarProveedor, normalizarFin } from './core/proveedor.mjs';
+import { validarProveedor, normalizarFin, recibeEsfuerzo } from './core/proveedor.mjs';
 import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
 import { leerTurno, mensajesTurno, leerRespuestaTurno, pedidoPresentacion } from './conversacion.mjs';
 import { atenderConfig } from './core/config-node.mjs';
+import { modelosVision, sinRazonar } from './core/vista.mjs';
+import { leerVista, mensajesVista, leerRespuestaVista } from './vista.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
@@ -52,9 +54,12 @@ export function getConfig(env = cargarEntorno()) {
     // Opcionales del pedido. PowerPoint hace una sola llamada por borrador, así que solo envía un esfuerzo
     // cuando es un nivel fijo («Velocidad» es del panel de Excel). En OpenRouter va como reasoning.effort.
     temperatura: Number.isFinite(temperatura) && temperatura >= 0 && temperatura <= 2 ? temperatura : undefined,
-    esfuerzo: ESFUERZOS.has(nivel) && String(env.LLM_SEND_EFFORT).toLowerCase() !== 'false' ? nivel : '',
+    esfuerzo: ESFUERZOS.has(nivel) && String(env.LLM_SEND_EFFORT).toLowerCase() !== 'false' ? nivel
+      // Sin indicación, GLM razona al máximo y DeepSeek en alto; para preparar diapositivas basta con poco.
+      : !nivel && String(env.LLM_SEND_EFFORT).toLowerCase() !== 'false' && recibeEsfuerzo(env.LLM_BASE_URL) ? 'low' : '',
     campoEsfuerzo: /(^|\.)openrouter\.ai$/.test(host) ? 'reasoning' : 'reasoning_effort',
     baseUrl: String(env.LLM_BASE_URL || '').replace(/\/+$/, ''), model: env.LLM_MODEL || '', apiKey: env.LLM_API_KEY || '',
+    visionModels: modelosVision(env.LLM_BASE_URL, env.LLM_MODEL, env.LLM_VISION_MODEL),
     logsDir: env.LOGS_DIR ? resolve(ROOT, env.LOGS_DIR) : process.env.NODE_TEST_CONTEXT ? '' : join(ROOT, 'logs'),
     logNivel: env.LOG_NIVEL || 'info',
     excelPuerto: Number(env.EXCEL_PORT) || 3000,
@@ -259,6 +264,40 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     }
   }
 
+  // Mira la captura de una diapositiva y propone ajustes de formato. La bitácora guarda solo cuántos, nunca el contenido.
+  async function vista(req, res) {
+    const texto = await leerCuerpo(req, 12000000);
+    if (texto === null) return json(res, 413, { error: 'La captura de la diapositiva es demasiado grande.' });
+    let v;
+    try { v = leerVista(JSON.parse(texto || 'null')); }
+    catch (error) { return json(res, 400, { error: error instanceof SyntaxError ? 'JSON inválido' : error.message }); }
+    refrescar();
+    if (!listo()) return json(res, 500, { error: 'Conecta tu modelo desde el botón de abajo.' });
+    const c = congelar(), modelos = c.visionModels?.length ? c.visionModels : [c.model];
+    let detalle = '';
+    for (const model of modelos) {
+      const t0 = Date.now();
+      let status = 0, usage;
+      try {
+        // Sin esfuerzo: encontrar defectos en una captura no mejora con razonamiento y tarda el triple.
+        const response = await pedirUna(c, { model, messages: mensajesVista(v), max_tokens: 4096, ...sinRazonar(c.baseUrl) });
+        status = response.status;
+        if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
+        const j = await response.json();
+        usage = j.usage;
+        const r = leerRespuestaVista(j.choices?.[0]?.message?.content, v);
+        if (!r) throw Error('El modelo no respondió con el formato esperado.');
+        bit.escribir({ tipo: 'llamada_modelo', modelo: model, ms: Date.now() - t0, status, ok: true, modo: 'vista', defectos: r.defectos.length, cambios: r.cambios.length,
+          tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens });
+        return json(res, 200, { ...r, modelo: model });
+      } catch (error) {
+        detalle = status ? error.message : 'No se pudo conectar con el proveedor.';
+        bit.escribir({ tipo: 'llamada_modelo', nivel: 'aviso', modelo: model, ms: Date.now() - t0, status, ok: false, modo: 'vista', error: status === 200 ? 'Respuesta fuera del contrato' : 'Error de comunicación con el proveedor' });
+      }
+    }
+    return json(res, 502, { error: detalle });
+  }
+
   // Un turno de la conversación: diapositivas sueltas, una presentación con estructura o solo una respuesta. El modelo
   // elige; si es una presentación, la arma crearPresentacion con las cifras de Excel y sus fuentes.
   async function conversar(req, res) {
@@ -404,11 +443,12 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       // Relevo con Excel: GET con la regla de mismo origen; un POST además declara el origen del panel.
       if (ruta.startsWith('/api/excel/') && (req.method === 'GET' || req.headers.origin === ORIGEN)) return await relevo(req, res, ruta, url);
       // El borrador solo lo pide el panel (el navegador siempre declara el origen en un POST).
-      if (req.method !== 'POST' || !['/draft', '/presentacion', '/api/chat'].includes(ruta) || req.headers.origin !== ORIGEN) {
+      if (req.method !== 'POST' || !['/draft', '/presentacion', '/api/chat', '/api/vista'].includes(ruta) || req.headers.origin !== ORIGEN) {
         bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, metodo: req.method });
         res.writeHead(403); return res.end();
       }
       if (ruta === '/presentacion') return await presentacion(req, res);
+      if (ruta === '/api/vista') return await vista(req, res);
       if (ruta === '/api/chat') return await conversar(req, res);
       const input = await leerCuerpo(req, 16000);
       if (input === null) { res.writeHead(413); return res.end(); }
