@@ -402,7 +402,7 @@ export function leerCerts(dir = join(homedir(), '.office-addin-dev-certs')) {
   return { key: readFileSync(join(dir, 'localhost.key')), cert: readFileSync(join(dir, 'localhost.crt')) };
 }
 
-export function arrancar({ entorno, certs, puerto = PUERTO, crearServidor, log = console.log, avisarExcel = true } = {}) {
+export function arrancar({ entorno, certs, puerto = PUERTO, crearServidor, dirCerts, log = console.log, avisarExcel = true } = {}) {
   let cfg;
   try {
     cfg = getConfig(entorno || cargarEntorno());
@@ -411,11 +411,11 @@ export function arrancar({ entorno, certs, puerto = PUERTO, crearServidor, log =
   } catch (error) { return Promise.resolve({ error: error.message + '. Revisa que el archivo no esté abierto en otro programa ni bloqueado.' }); }
   const { error } = revisarArranque(cfg);
   if (error) return Promise.resolve({ error });
-  if (certs === undefined) certs = leerCerts();
-  if (!certs && !crearServidor) return Promise.resolve({ error: 'Faltan los certificados HTTPS de desarrollo. Ejecuta «npm run certs».' });
-  // Un certificado dañado o un puerto inválido lanzan al crear o al escuchar: también vuelven como { error }.
+  // Un certificado ilegible o dañado, o un puerto inválido, lanzan al leer, crear o escuchar: también vuelven como { error }.
   let handler, server;
   try {
+    if (certs === undefined) certs = dirCerts ? leerCerts(dirCerts) : leerCerts();
+    if (!certs && !crearServidor) return Promise.resolve({ error: 'Faltan los certificados HTTPS de desarrollo. Ejecuta «npm run certs».' });
     handler = createHandler(cfg);
     server = crearServidor ? crearServidor(handler) : https.createServer(certs, handler);
   } catch (e) { return Promise.resolve({ error: 'No pude abrir el servidor de PowerPoint (¿certificado dañado? Ejecuta «npm run certs»): ' + String(e && e.message || e).split('\n')[0] }); }

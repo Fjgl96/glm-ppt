@@ -18,7 +18,7 @@ goto esperar
 :solo
 start "Yupana PowerPoint" cmd /k npm start
 :esperar
-for /l %%i in (1,1,30) do (
+for /l %%i in (1,1,10) do (
   call :salud
   if not errorlevel 1 goto abrir
   timeout /t 1 /nobreak >nul

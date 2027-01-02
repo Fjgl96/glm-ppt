@@ -54,3 +54,14 @@ test('package.json declara la versión 1 del contrato de arranque que busca el l
   assert.deepEqual(pkg.yupana, { arranque: 1 });
   assert.equal(typeof arrancar, 'function');
 });
+
+test('arrancar: un certificado que existe pero no se puede leer vuelve como mensaje, sin excepción', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'certs-'));
+  fs.mkdirSync(path.join(dir, 'localhost.key'));          // existe, pero es una carpeta: leerla lanza EISDIR
+  fs.writeFileSync(path.join(dir, 'localhost.crt'), 'x');
+  const r = await arrancar({ entorno: BUENO, dirCerts: dir, log: silencio, avisarExcel: false });
+  assert.match(r.error, /certificado/);
+});
