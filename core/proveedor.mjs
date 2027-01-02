@@ -21,6 +21,17 @@ export function origenProveedor(url) {
 }
 export function esZai(url) { return /(^|\.)z\.ai$|bigmodel\.cn$/.test(hostDe(url)); }
 export function esOpenRouter(url) { return /(^|\.)openrouter\.ai$/.test(hostDe(url)); }
+// DeepSeek, en su API o a través de OpenRouter. Razona en alto si no se le indica otra cosa y, cuando el pedido lleva
+// herramientas, exige recibir de vuelta el razonamiento de todos los turnos anteriores.
+export function esDeepSeek(url, modelo) {
+  return /(^|\.)deepseek\.com$/.test(hostDe(url)) || (esOpenRouter(url) && /^~?deepseek\//i.test(String(modelo || '')));
+}
+// Proveedores a los que se les indica cuánto razonar aunque no se haya fijado un nivel: sin indicación usan el alto o el
+// máximo. OpenRouter ignora el parámetro en los modelos que no razonan.
+export function recibeEsfuerzo(url) { return esZai(url) || esOpenRouter(url) || esDeepSeek(url); }
+// Proveedores que piden de vuelta el razonamiento de todos los turnos con herramientas. En OpenRouter lo piden varios
+// modelos (DeepSeek, Kimi, Qwen, MiniMax). Z.ai permite descartarlo, y así la entrada no crece.
+export function pideRazonamiento(url) { return esOpenRouter(url) || esDeepSeek(url); }
 export function urlChat(baseUrl) { return String(baseUrl || '').replace(/\/+$/, '') + '/chat/completions'; }
 
 // Modelo por defecto cuando la configuración no trae uno: solo en Z.ai se conoce un buen valor.

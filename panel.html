@@ -59,6 +59,7 @@
     #recibido p { margin: 0; font-size: 12px; flex: 1 }
     #excel { color: var(--ok); font-size: 12px; margin: 0 0 10px }
     #recibido { margin: 0 0 10px }
+    #revision ul { margin: 6px 0; padding-left: 18px; font-size: 12.5px } #revision p { margin: 0 0 8px; font-size: 12px; color: var(--muted) }
     @media (prefers-reduced-motion: reduce) { #status.trabajando::before { animation: none; border-top-color: var(--fg) } }
     @media (forced-colors: active) { #status.trabajando::before { border-top-color: Highlight } }
   </style>
@@ -100,7 +101,11 @@
     <details id="bloque-pendientes" hidden><summary>Pendientes aportados desde Excel</summary><pre id="pendientes"></pre></details>
     <button id="insert-deck" disabled>Insertar presentación en PowerPoint</button>
   </section>
-  </div></main>
+  </div>
+  <section hidden id="revision" aria-live="polite">
+   <strong id="revision-titulo"></strong><ul id="revision-lista"></ul><p id="revision-nota" class="muted"></p>
+   <div class="fila"><button type="button" id="corregir">Corregir</button><button type="button" class="secundario" id="deshacer-vista">Deshacer ajustes</button><button type="button" class="secundario" id="cerrar-revision">Dejar así</button></div>
+  </section></main>
  <footer>
   <section id="config" class="config flotante" hidden aria-label="Conectar tu modelo"></section>
   <div id="extrasY" class="flotante" hidden>
@@ -108,13 +113,15 @@
    <label for="paquete">Archivo exportado desde Yupana para Excel</label>
    <input accept=".json,application/json" id="paquete" type="file"/>
    <small>También puedes enviarlas desde Excel con «Cifras a PowerPoint». El nombre del libro y las celdas no salen de tu PC.</small>
+   <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="verSola" checked style="width:auto;margin:0"/>Revisar sola lo que inserto (envía una captura a tu proveedor de IA)</label>
   </div>
   <div hidden id="recibido" class="fila"><p id="recibido-texto"></p><button class="secundario" id="quitar-paquete">Quitar</button></div>
   <div id="detalleY" role="status"></div>
   <div class="compositor">
    <label for="pedido">Tu pedido</label><textarea id="pedido" maxlength="12000" rows="2" data-inicio="Describe la diapositiva o la presentación que necesitas…"></textarea>
    <div class="accionesY">
-    <button type="button" class="outil" id="masY" aria-expanded="false" aria-controls="extrasY" title="Adjuntar cifras de Excel" aria-label="Adjuntar cifras de Excel"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9"/></svg></button>
+    <button type="button" class="outil" id="masY" aria-expanded="false" aria-controls="extrasY" title="Cifras de Excel y opciones" aria-label="Cifras de Excel y opciones"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9"/></svg></button>
+    <button type="button" class="outil" id="mirar" title="Mira la diapositiva seleccionada y propone qué corregir del formato. La captura se envía a tu proveedor de IA." aria-label="Revisar cómo se ve"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
     <button type="button" class="modeloY" id="verConfig" aria-label="Cambiar de proveedor o modelo" title="Cambiar de proveedor o modelo" aria-controls="config"><i></i><span id="modeloY">Modelo</span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     <button class="secundario" hidden="" id="cancelar">Cancelar</button><button class="secundario" hidden="" id="reintentar">Reintentar</button>
     <button type="button" id="generar" class="mandar" title="Enviar · Enter" aria-label="Enviar"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>

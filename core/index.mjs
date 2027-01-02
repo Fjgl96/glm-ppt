@@ -6,3 +6,4 @@ export * from './env.mjs';
 export * from './politica.mjs';
 export * from './errores.mjs';
 export * from './criterio.mjs';
+export * from './vista.mjs';

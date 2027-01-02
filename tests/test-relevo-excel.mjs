@@ -198,7 +198,7 @@ test('la sección «Avanzado» de Excel vale en PowerPoint: temperatura, esfuerz
   assert.equal(cfg.salidaPresentacion, 8192, 'con un máximo alto, la presentación sigue empezando en 8192');
   assert.equal(cfg.techoSalida, 32768);
   writeFileSync(join(xl, '.env'), 'LLM_API_KEY=k\nLLM_SEND_EFFORT=true\n');
-  assert.equal(getConfig(cargarEntorno({ raiz: ppt, entorno: {} })).esfuerzo, '', 'según «Velocidad» no aplica: PowerPoint no tiene ese selector');
+  assert.equal(getConfig(cargarEntorno({ raiz: ppt, entorno: {} })).esfuerzo, 'low', 'según «Velocidad»: PowerPoint no tiene ese selector y usa el bajo, para que el modelo no razone al máximo');
 });
 
 test('el borrador envía los opcionales de «Avanzado», los quita si el proveedor los rechaza y toma los cambios sin reiniciar', async () => {

@@ -158,7 +158,7 @@ test('panel: borrador, edición e inserción como diapositiva, con sus eventos e
   assert.deepEqual(p.llamadasPP.slice(0, 2), [{ texto: 'Ventas 2027', marcador: 'Title 1' }, { texto: 'S/ 1,2 millones\nMargen 35 %\nTres tiendas nuevas', marcador: 'Content Placeholder 2' }]);
   assert.match(p.el('status').textContent, /agregada/);
   await p.vaciar();
-  assert.deepEqual(p.eventos.map(e => [e.tipo, e.ok]), [['panel_abierto', undefined], ['borrador', true], ['insertar', true]]);
+  assert.deepEqual(p.eventos.map(e => [e.tipo, e.ok]), [['panel_abierto', undefined], ['borrador', true], ['insertar', true], ['revision_vista', true]]);
   assert.equal(p.eventos[2].puntos, 3);
 });
 
@@ -262,4 +262,12 @@ test('archivos compartidos idénticos en glm-ppt y glm-excel', { skip: !fs.exist
   const distintos = ['bitacora.mjs', 'scripts/prueba-integral.mjs', 'scripts/ver-logs.mjs']
     .filter(f => !fs.existsSync(path.join(ROOT, '..', 'glm-excel', f)) || leer(path.join(ROOT, f)) !== leer(path.join(ROOT, '..', 'glm-excel', f)));
   assert.deepEqual(distintos, [], 'Copia estos archivos al otro repositorio en el mismo ciclo (AGENTS.md de glm-excel, regla 4): ' + distintos.join(', '));
+});
+
+test('GLM, OpenRouter y DeepSeek usan esfuerzo bajo salvo que haya uno fijo o se pida no enviarlo', () => {
+  const ds = { LLM_BASE_URL: 'https://api.deepseek.com', LLM_MODEL: 'deepseek-flash', LLM_API_KEY: 'k' };
+  for (const url of ['https://api.deepseek.com', 'https://api.z.ai/api/paas/v4', 'https://openrouter.ai/api/v1']) assert.equal(getConfig({ ...ds, LLM_BASE_URL: url }).esfuerzo, 'low', url);
+  assert.equal(getConfig({ ...ds, LLM_REASONING_EFFORT: 'high' }).esfuerzo, 'high');
+  assert.equal(getConfig({ ...ds, LLM_SEND_EFFORT: 'false' }).esfuerzo, '');
+  assert.equal(getConfig({ ...ds, LLM_BASE_URL: 'https://prov.test/v1' }).esfuerzo, '');
 });

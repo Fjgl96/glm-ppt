@@ -9,12 +9,14 @@ Todo se escribe en español. La persona usa Windows con PowerShell.
 |---|---|
 | `server.mjs` | Servidor HTTPS local en el puerto 3011. Sirve el panel y responde `POST /api/chat` (un turno de la conversación, ver `conversacion.mjs`), `/api/config` y `/api/config/probar` (proveedor, modelo y key, comunes con Excel: `core/config-node.mjs`), `POST /draft` (borrador con el modelo, solo desde el panel), `GET /api/salud` (versión, modelo, si hay key), `POST /api/log` y `GET /api/logs` (bitácora), y el relevo con Excel en `/api/excel/*` (ver Reglas propias). `createHandler(cfg, fetch)` se puede probar sin red; `cfg.excel` reemplaza la conexión con Excel en las pruebas. `arrancar()` abre el servidor sin cerrar nunca el proceso ni lanzar (devuelve `{ error }`, también con un certificado dañado o un puerto inválido): lo usan `npm start` y el lanzador de Yupana (`glm-excel/yupana.mjs`), que abre las tres apps en un solo proceso, cada una en su puerto. |
 | `conversacion.mjs` | Módulo puro del chat: valida el turno, arma los mensajes y revisa la acción que elige el modelo (`diapositivas`, `presentacion` o `conversar`). |
+| `vista.mjs` | Módulo puro de la revisión visual: valida la captura y las formas, arma los mensajes y revisa los ajustes que propone el modelo (solo posición, tamaño, letra, color y alineación). Lo usa `POST /api/vista`. |
 | `panel.html`, `panel.js` | Panel: conversación → borrador de una o varias diapositivas, o una presentación con estructura → edición → inserción con `PowerPoint.run` (PowerPointApi 1.4). El diseño, el formulario de conexión y el hilo vienen de `core/panel.css`, `core/panel-config.js` y `core/panel-chat.js`. Manda sus eventos a la bitácora. |
 | `manifest.xml` | Manifiesto del complemento (apunta a `https://localhost:3011/`). |
 | `core/` | **Copia de [yupana-core](https://github.com/Fjgl96/yupana-core)**: reintentos, lectura del `.env` y lo común de las cuatro apps. No se edita aquí: se cambia en yupana-core y se copia con `node scripts/sincronizar.mjs ../glm-ppt`. `tests/test-core.mjs` falla si alguien la edita a mano. |
 | `bitacora.mjs`, `scripts/prueba-integral.mjs`, `scripts/ver-logs.mjs` | **Son los mismos archivos en glm-excel.** Si cambias uno, copia el cambio al otro repositorio. La última prueba de `tests/test.mjs` lo comprueba cuando glm-excel está en la carpeta de al lado. |
 | `tests/test.mjs` | Pruebas del servidor (rutas, seguridad, borrador, bitácora) y del panel con un PowerPoint simulado. |
 | `tests/test-chat.mjs` | La conversación: qué elige el modelo, correcciones, cifras nuevas y varias diapositivas. |
+| `tests/test-vista.mjs` | Revisión visual: ajustes aceptados, ruta, y el panel que propone, corrige, revierte y deshace. |
 | `tests/test-relevo-excel.mjs` | Relevo con Excel: registro como PowerPoint, regla de origen, paquetes válidos e inválidos, y el panel que carga el paquete sin insertar. |
 
 ## Comandos
@@ -38,6 +40,8 @@ Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que
 | `panel_abierto` | panel | host, plataforma, version_office, powerpoint_api_1_4 |
 | `borrador` | panel | ok, ms, caracteres, puntos, error |
 | `insertar` | panel | ok, ms, puntos, error y código del error de PowerPoint |
+| `revision_vista` | panel | ok, ms, error; con el botón: vista, defectos, cambios; tras insertar (`automatica`): diapositivas, corregidos, pendientes |
+| `ajuste_vista` | panel | ok, ms, cambios, quedan, revertido, deshecho, error. Nunca textos de la diapositiva |
 | `error_panel` | panel | error de JavaScript y dónde ocurrió |
 | `paquete_excel` | servidor | ok, metricas, pendientes; si se rechazó, error y la herramienta pedida. Nunca el contenido del paquete |
 
@@ -50,6 +54,7 @@ Los logs se guardan en `logs/glm-ppt-AAAA-MM-DD.jsonl`, con el mismo formato que
 ## Reglas propias
 - `/draft` solo acepta pedidos con `Origin: https://localhost:3011`. El resto de las rutas de API exige el mismo origen (`mismoOrigen`). No se relaja.
 - El relevo con Excel (`/api/excel/registrar`, `/api/excel/pedidos`, `/api/excel/respuesta`) lo hace el servidor contra `https://localhost:3000/api/paneles`, nunca el panel. Solo pasa `recibir_paquete` con un paquete que valida `leerPaquete`; lo demás se responde con error sin llegar al panel. El texto de la respuesta a Excel lo arma el servidor.
+- La revisión visual corrige sola únicamente las diapositivas que Yupana acaba de insertar. En las demás propone y espera **Corregir**. Nunca cambia textos ni cifras.
 - El panel nunca inserta sin que la persona revise el borrador. Las cifras del usuario se conservan: si el modelo las cambia, es un error.
 - Las propuestas que afecten solo a PowerPoint van en `docs/propuestas/` de este repositorio; las que afecten a los dos, en glm-excel. La plantilla está en `../glm-excel/docs/propuestas/README.md`.
 
