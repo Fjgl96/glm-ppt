@@ -10,7 +10,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseEnv, actualizarEnv } from './env.mjs';
-import { URL_POR_DEFECTO, modeloPorDefecto, origenProveedor } from './proveedor.mjs';
+import { URL_POR_DEFECTO, modeloPorDefecto, origenProveedor, sinSecreto } from './proveedor.mjs';
+import { crearLlavero, keyPara } from './llavero-node.mjs';
+
+// Un solo llavero por proceso: guarda en memoria la key descifrada mientras el archivo no cambie.
+let llaveroComun = null;
+export function llaveroPorDefecto() { return llaveroComun || (llaveroComun = crearLlavero()); }
 
 // Claves de la sección «Avanzado» del panel de Excel que también valen en las demás apps.
 export const CLAVES_AVANZADO = ['LLM_TEMPERATURE', 'LLM_MAX_TOKENS', 'LLM_REASONING_EFFORT', 'LLM_SEND_EFFORT'];
@@ -53,15 +58,21 @@ const lleno = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 // https, ni http de la misma PC, o no se entiende).
 // Opciones: raiz (carpeta de la app), entorno (process.env), compartir (false en Yupana para Excel), avanzado
 // (false si la app no usa la sección Avanzado de Excel), puertoExcel (true para copiar PORT como EXCEL_PORT).
+// llavero: de dónde sale la key guardada fuera del .env (llavero-node.mjs). Por defecto, el de la carpeta de
+// configuración del usuario; null para no usarlo. La key del llavero es la de Yupana para Excel: si el .env
+// de Excel no trae key, vale la del llavero, y solo para el origen con el que se guardó.
 // Una variable vacía cuenta como no puesta (el .env.example trae claves vacías).
 //
 // Regla: una key viaja solo al origen (protocolo, host y puerto) de la URL con la que vino. La de una capa (entorno,
 // .env propio, .env de Excel) va con la URL de esa misma capa; si esa capa no trae URL, con la que habría sin ella
 // (la de Excel, o la de Z.ai por defecto). Si la URL que la app va a usar tiene otro origen, la key no se usa.
-export function cargarEntorno({ raiz, entorno = process.env, compartir = true, avanzado = true, puertoExcel = false } = {}) {
+export function cargarEntorno({ raiz, entorno = process.env, compartir = true, avanzado = true, puertoExcel = false, llavero = llaveroPorDefecto() } = {}) {
   const propio = leerEnv(path.join(raiz, '.env'));
   const archivoCompartido = compartir ? envDeExcel(raiz) : '';
-  const deExcel = archivoCompartido ? leerEnv(archivoCompartido) : {};
+  const deExcel = archivoCompartido ? { ...leerEnv(archivoCompartido) } : {};
+  let llaveroError = '';
+  let keyDelLlavero = false;
+  let llaveroOtroOrigen = false;
   const env = {};
   for (const [k, v] of Object.entries(propio)) if (lleno(v)) env[k] = v;
   for (const [k, v] of Object.entries(entorno)) if (lleno(v)) env[k] = v;
@@ -70,8 +81,22 @@ export function cargarEntorno({ raiz, entorno = process.env, compartir = true, a
   const urlDe = (capa) => (lleno(capa.LLM_BASE_URL) ? String(capa.LLM_BASE_URL).trim() : '');
   const urlExcel = urlDe(deExcel) || URL_POR_DEFECTO;
   const urlApp = urlDe(entorno) || urlDe(propio);
+  // Sin key en los .env ni en el entorno, la del llavero: para otra app, como si estuviera en el .env de Excel;
+  // para Excel, como su propia key. En los dos casos, solo para el origen con el que se guardó.
+  if (llavero && !lleno(env.LLM_API_KEY) && !lleno(deExcel.LLM_API_KEY)) {
+    const k = keyPara(llavero, compartir ? urlExcel : (urlApp || URL_POR_DEFECTO));
+    if (k.error) llaveroError = k.error;
+    // Excel sin key propia y con la del llavero guardada para otro proveedor (por ejemplo, una LLM_BASE_URL del
+    // entorno que apunta a otro): se marca, para que el guardado del panel lo detecte y vuelva atrás.
+    else if (k.otroOrigen && !compartir) llaveroOtroOrigen = true;
+    else if (k.apiKey) {
+      keyDelLlavero = true;
+      if (compartir) deExcel.LLM_API_KEY = k.apiKey;
+      else env.LLM_API_KEY = k.apiKey;
+    }
+  }
   let fuente = '';
-  let sinKeyPorProveedor = false;
+  let sinKeyPorProveedor = llaveroOtroOrigen;
   let urlInvalida = !!urlApp && !origenProveedor(urlApp);
 
   if (lleno(env.LLM_API_KEY)) {
@@ -80,7 +105,7 @@ export function cargarEntorno({ raiz, entorno = process.env, compartir = true, a
     if (urlApp && (urlInvalida || origenProveedor(urlApp) !== origenProveedor(urlDeKey))) {
       delete env.LLM_API_KEY;
       sinKeyPorProveedor = !urlInvalida;
-    } else fuente = 'propio';
+    } else fuente = keyDelLlavero ? 'llavero' : 'propio';
   } else if (lleno(deExcel.LLM_API_KEY)) {
     const urlUsada = urlApp || urlExcel;
     const origenExcel = origenProveedor(urlExcel);
@@ -99,5 +124,25 @@ export function cargarEntorno({ raiz, entorno = process.env, compartir = true, a
   Object.defineProperty(env, 'fuenteKey', { value: fuente, enumerable: false });
   Object.defineProperty(env, 'archivoCompartido', { value: fuente === 'glm-excel' ? archivoCompartido : '', enumerable: false });
   Object.defineProperty(env, 'sinKeyPorProveedor', { value: sinKeyPorProveedor, enumerable: false });
+  Object.defineProperty(env, 'keyProtegida', { value: keyDelLlavero && !!env.LLM_API_KEY, enumerable: false });
+  Object.defineProperty(env, 'llaveroError', { value: llaveroError, enumerable: false });
   return env;
+}
+
+// Pasa la key del .env al llavero y la borra del .env. La usa Yupana para Excel al arrancar, para que las
+// instalaciones anteriores dejen de tener la key en texto plano. Solo borra la línea del .env después de leer
+// de vuelta la key guardada. Devuelve { movida: true, origen, proteccion }, { movida: false } si no había nada
+// que mover, o { movida: false, error } si no se pudo (el .env queda como estaba).
+export function moverKeyAlLlavero({ archivoEnv, llavero = llaveroPorDefecto() } = {}) {
+  if (!llavero || !llavero.archivo) return { movida: false };
+  const env = leerEnv(archivoEnv);
+  if (!lleno(env.LLM_API_KEY)) return { movida: false };
+  const url = lleno(env.LLM_BASE_URL) ? String(env.LLM_BASE_URL).trim() : URL_POR_DEFECTO;
+  if (!origenProveedor(url)) return { movida: false, error: 'La URL del proveedor del .env no es válida: dejo la key donde está.' };
+  const key = String(env.LLM_API_KEY).trim();
+  let r;
+  try { r = llavero.guardar({ baseUrl: url, apiKey: key }); }
+  catch (e) { return { movida: false, error: 'No pude guardar la key protegida (' + sinSecreto(String(e && e.message || e).split('\n')[0], [key], 160) + ').' }; }
+  escribirEnv(archivoEnv, { LLM_API_KEY: '' });
+  return { movida: true, origen: r.origen, proteccion: r.proteccion };
 }
