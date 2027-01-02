@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/test.mjs tests/test-escenarios.mjs tests/test-presentacion.mjs tests/test-relevo-excel.mjs tests/test-core.mjs",
+    "test": "node --test tests/test.mjs tests/test-escenarios.mjs tests/test-presentacion.mjs tests/test-relevo-excel.mjs tests/test-core.mjs tests/test-arranque.mjs",
     "prueba-integral": "node scripts/prueba-integral.mjs",
     "logs": "node scripts/ver-logs.mjs",
     "certs": "npx --yes office-addin-dev-certs install",
@@ -15,5 +15,8 @@
   },
   "engines": {
     "node": ">=20.6"
+  },
+  "yupana": {
+    "arranque": 1
   }
 }

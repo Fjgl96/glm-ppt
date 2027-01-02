@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Los .cmd con fin de línea LF pueden hacer que cmd no encuentre una etiqueta de goto: van con CRLF.
+*.cmd text eol=crlf
