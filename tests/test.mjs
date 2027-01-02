@@ -6,10 +6,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { createHandler, getConfig, leerBorrador, mismoOrigen, ORIGEN } from '../server.mjs';
 import { crearBitacora, leerLogs } from '../bitacora.mjs';
+import { panelSimulado } from './panel-falso.mjs';
 import { resumir, normalizarError } from '../scripts/ver-logs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -145,46 +145,40 @@ test('mismoOrigen: solo el host del servidor y el origen del panel', () => {
 });
 
 // ---------- Panel (panel.js) con PowerPoint y página simulados ----------
-function panelSimulado({ respuesta, fallaPowerPoint } = {}) {
-  const nodos = {}, eventos = [], llamadasPP = [];
-  const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null });
-  const fetchFalso = async (url, init) => {
-    if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
-    if (url === '/api/salud') return { ok: true, json: async () => ({ app: 'glm-ppt', version: '0', modelo: 'glm-prueba', proveedor: 'api.prueba', key: true }) };
-    if (url === '/draft') return respuesta.ok ? { ok: true, json: async () => respuesta.json } : { ok: false, text: async () => respuesta.texto };
-    throw Error('ruta inesperada ' + url);
-  };
-  const PowerPoint = { run: async fn => {
-    if (fallaPowerPoint) { const e = Error(fallaPowerPoint); e.code = 'GeneralException'; throw e; }
-    const ctx = { presentation: { slides: { add: () => ({ shapes: { addTextBox: (texto, pos) => { llamadasPP.push({ texto, pos }); return { textFrame: { textRange: { font: {} } } }; } } }) } }, sync: async () => {} };
-    return fn(ctx);
-  } };
-  let listo;
-  const Office = { HostType: { PowerPoint: 'PowerPoint' }, onReady: f => { listo = f; }, context: { requirements: { isSetSupported: () => true }, diagnostics: { platform: 'PC', version: '16.0' } } };
-  const timers = [];
-  const ctx = { document: { getElementById: el }, Office, PowerPoint, fetch: fetchFalso, navigator: {}, Blob, JSON, Date, Math, String, Error, Promise,
-    setTimeout: f => { timers.push(f); return timers.length; }, clearTimeout: () => {}, addEventListener: () => {} };
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'panel.js'), 'utf8'), ctx);
-  listo({ host: 'PowerPoint' });
-  const vaciar = async () => { while (timers.length) timers.shift()(); await new Promise(r => setTimeout(r, 0)); };
-  return { el, eventos, llamadasPP, vaciar };
-}
-
 test('panel: borrador, edición e inserción como diapositiva, con sus eventos en la bitácora', async () => {
-  const p = panelSimulado({ respuesta: { ok: true, json: { title: 'Ventas 2027', bullets: ['S/ 1,2 millones', 'Margen 35 %'] } } });
+  const p = panelSimulado({ respuesta: { ok: true, json: { accion: 'diapositivas', avisos: [], diapositivas: [{ title: 'Ventas 2027', bullets: ['S/ 1,2 millones', 'Margen 35 %'] }] } } });
   assert.equal(p.el('insert').disabled, false);
-  p.el('prompt').value = 'ventas 2027';
-  await p.el('generate').onclick();
+  p.el('pedido').value = 'ventas 2027';
+  await p.el('generar').onclick();
   assert.equal(p.el('title').value, 'Ventas 2027');
   assert.equal(p.el('preview').hidden, false);
   p.el('body').value = 'S/ 1,2 millones\n\nMargen 35 %\nTres tiendas nuevas';
   await p.el('insert').onclick();
-  assert.equal(p.llamadasPP[0].texto, 'Ventas 2027');
-  assert.equal(p.llamadasPP[1].texto, '• S/ 1,2 millones\n• Margen 35 %\n• Tres tiendas nuevas');
+  // Va en los marcadores de la plantilla: las viñetas las pone PowerPoint.
+  assert.deepEqual(p.llamadasPP.slice(0, 2), [{ texto: 'Ventas 2027', marcador: 'Title 1' }, { texto: 'S/ 1,2 millones\nMargen 35 %\nTres tiendas nuevas', marcador: 'Content Placeholder 2' }]);
   assert.match(p.el('status').textContent, /agregada/);
   await p.vaciar();
   assert.deepEqual(p.eventos.map(e => [e.tipo, e.ok]), [['panel_abierto', undefined], ['borrador', true], ['insertar', true]]);
   assert.equal(p.eventos[2].puntos, 3);
+});
+
+test('panel: inserta con plantillas en español y con plantillas sin diseño de título y contenido', async () => {
+  const json = { accion: 'diapositivas', avisos: [], diapositivas: [{ title: 'Uno', bullets: ['a', 'b'] }, { title: 'Dos', bullets: ['c'] }] };
+  const insertar = async opciones => {
+    const p = panelSimulado({ respuesta: { ok: true, json }, inicial: [['Ya existía']], ...opciones });
+    p.el('pedido').value = 'x';
+    await p.el('generar').onclick();
+    await p.el('insert').onclick();
+    return p;
+  };
+  const es = await insertar({ disenos: ['Diapositiva de título', 'Título y objetos'] });
+  assert.deepEqual(es.diapositivas, [['Ya existía'], ['Uno', 'a\nb'], ['Dos', 'c']]);
+  const propia = await insertar({ disenos: ['Title Slide', 'Portada de la empresa'] });
+  assert.deepEqual(propia.diapositivas, [['Ya existía'], ['Uno', '• a\n• b'], ['Dos', '• c']]);
+  assert.deepEqual(propia.marcadoresDe(1), [], 'no quedan marcadores vacíos');
+  const falla = await insertar({ disenos: ['Title Slide'], fallaAlDibujar: 'GeneralException' });
+  assert.deepEqual(falla.diapositivas, [['Ya existía']], 'si falla no deja diapositivas a medias');
+  assert.match(falla.el('status').textContent, /GeneralException/);
 });
 
 test('panel: la cabecera muestra el modelo y el servidor', async () => {
@@ -197,14 +191,15 @@ test('panel: la cabecera muestra el modelo y el servidor', async () => {
 
 test('panel: errores del servidor y de PowerPoint se muestran y se registran', async () => {
   const p = panelSimulado({ respuesta: { ok: false, texto: 'El proveedor respondió con HTTP 401' } });
-  p.el('prompt').value = 'x';
-  await p.el('generate').onclick();
+  p.el('pedido').value = 'x';
+  await p.el('generar').onclick();
   assert.match(p.el('status').textContent, /HTTP 401/);
   assert.equal(p.el('status').className, 'mal');
-  assert.match(p.el('status').textContent, /Revisa LLM_API_KEY/, 'el error trae la ayuda');
+  assert.match(p.el('status').textContent, /Revisa la key/, 'el error trae la ayuda');
   assert.equal(p.el('reintentar').hidden, false, 'ofrece Reintentar');
-  const q = panelSimulado({ respuesta: { ok: true, json: {} }, fallaPowerPoint: 'La API no está disponible' });
-  q.el('title').value = 'T'; q.el('body').value = 'uno';
+  const q = panelSimulado({ respuesta: { ok: true, json: { accion: 'diapositivas', avisos: [], diapositivas: [{ title: 'T', bullets: ['uno'] }] } }, fallaPowerPoint: 'La API no está disponible' });
+  q.el('pedido').value = 'x';
+  await q.el('generar').onclick();
   await q.el('insert').onclick();
   assert.match(q.el('status').textContent, /^PowerPoint: La API/);
   await p.vaciar(); await q.vaciar();

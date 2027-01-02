@@ -4,10 +4,10 @@ const statusText = (message, clase = '') => { el('status').textContent = message
 // Ayuda según el error, con el mismo criterio que Yupana para Excel.
 function ayudaPara(msg) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'El servidor local no responde. Abre «Abrir-GLM-PowerPoint.cmd» (o ejecuta npm start en esta carpeta) y pulsa Reintentar.';
-  if (/LLM_API_KEY|\b40[13]\b|api[ _-]?key|unauthori|authenticat/i.test(msg)) return 'Revisa LLM_API_KEY en el archivo .env y vuelve a abrir el servidor.';
+  if (/LLM_API_KEY|\b40[13]\b|api[ _-]?key|unauthori|authenticat/i.test(msg)) return 'Revisa la key en el botón del modelo, abajo.';
   if (/\b429\b|rate|quota|insufficient|balance|saldo|cuota/i.test(msg)) return 'El proveedor limitó las llamadas o no hay saldo. Espera un momento o revisa tu cuenta.';
-  if (/formato esperado/i.test(msg)) return 'Suele pasar con modelos pequeños: prueba de nuevo o cambia LLM_MODEL.';
-  if (/model/i.test(msg) && /not|exist|invalid|no existe/i.test(msg)) return 'Revisa LLM_MODEL en el archivo .env: tiene que ser el nombre exacto que da tu proveedor.';
+  if (/formato esperado/i.test(msg)) return 'Suele pasar con modelos pequeños: prueba de nuevo o cambia de modelo en el botón de abajo.';
+  if (/model/i.test(msg) && /not|exist|invalid|no existe/i.test(msg)) return 'Revisa el modelo en el botón de abajo: tiene que ser el nombre exacto que da tu proveedor.';
   return '';
 }
 const mostrarError = (prefijo, msg) => { const ayuda = ayudaPara(msg); statusText(prefijo + msg + (ayuda ? ' ' + ayuda : ''), 'mal'); };
@@ -39,14 +39,21 @@ let pagina = 0;
 let ocupado = false;
 let paqueteExcel = null;
 let controlador = null;
+let ultimo = null;        // { accion, ... }: el resultado que se está revisando
+let historial = [];       // turnos anteriores: { rol: 'usuario' | 'asistente', texto }
+let laminas = [];         // borrador de diapositivas sueltas: [{ title, bullets }]
+let lamina = 0;
+const SIN_HILO = { usuario() {}, archivar() {}, nota() {}, quitarUltimo() {}, limpiar() {}, bajar() {} };
+const hilo = () => globalThis.YupanaHilo || SIN_HILO;
 // Estado del servidor local y del modelo en la cabecera, como en Yupana para Excel.
 async function verSalud() {
   const e = el('estado');
   try {
     const r = await fetch('/api/salud', { cache: 'no-store' });
     const j = await r.json();
+    if (globalThis.yupanaSalud) globalThis.yupanaSalud(j);
     if (j.key) { e.textContent = (j.modelo || 'modelo') + (j.proveedor ? ' · ' + j.proveedor : ''); e.className = 'estado ok'; }
-    else { e.textContent = 'falta la API key en .env'; e.className = 'estado mal'; }
+    else { e.textContent = 'falta conectar tu modelo'; e.className = 'estado mal'; }
     e.title = 'Yupana para PowerPoint' + (j.version ? ' v' + j.version : '');
   } catch {
     e.textContent = 'servidor local apagado: ábrelo con Abrir-GLM-PowerPoint.cmd'; e.className = 'estado mal';
@@ -62,29 +69,29 @@ Office.onReady(info => {
   if (info.host === Office.HostType.PowerPoint) escucharExcel();
 });
 
+globalThis.yupanaRefrescar = verSalud;
+
 // Relevo con Yupana para Excel: el servidor local registra este panel como «powerpoint» y le pasa solo paquetes
 // ya validados. El paquete queda para revisión: nunca se genera ni se inserta nada sin que la persona lo pida.
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 function marcarExcel(conectado) { el('excel').hidden = !conectado; }
 function mostrarPaqueteExcel() {
   el('recibido').hidden = !paqueteExcel;
-  el('recibido-texto').textContent = paqueteExcel ? 'Paquete recibido de Excel: ' + paqueteExcel.libro + ' · corte ' + paqueteExcel.corte +
+  el('recibido-texto').textContent = paqueteExcel ? 'Cifras de Excel: ' + paqueteExcel.libro + ' · corte ' + paqueteExcel.corte +
     ' · ' + paqueteExcel.metricas.length + (paqueteExcel.metricas.length === 1 ? ' cifra.' : ' cifras.') : '';
 }
 el('quitar-paquete').onclick = () => { paqueteExcel = null; mostrarPaqueteExcel(); };
-el('paquete').onchange = () => { if (el('paquete').files?.length) { paqueteExcel = null; mostrarPaqueteExcel(); } };
+el('paquete').onchange = () => {
+  const archivo = el('paquete').files?.[0];
+  if (archivo) { paqueteExcel = null; mostrarPaqueteExcel(); }
+  el('detalleY').textContent = archivo ? 'Cifras adjuntas: ' + archivo.name : '';
+};
 
 async function recibirPaquete(pedido) {
   paqueteExcel = pedido.paquete;
   el('paquete').value = '';
-  if (!ocupado && !deck && el('preview').hidden && !esPresentacion(el('modo').value)) {
-    el('modo').value = 'ma';
-    el('modo').onchange();
-  }
   mostrarPaqueteExcel();
-  statusText(esPresentacion(el('modo').value)
-    ? 'Llegó el paquete de Excel. Escribe el objetivo y genera el borrador: nada se inserta sin tu revisión.'
-    : 'Llegó un paquete de Excel. Elige una propuesta o un análisis para usarlo cuando termines esta diapositiva.');
+  if (!ocupado) statusText('Llegaron cifras de Excel. Pide la presentación que necesitas: nada se inserta sin tu revisión.');
   await fetch('/api/excel/respuesta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: panelId, pedido: pedido.id, cargado: true }) });
 }
@@ -119,30 +126,24 @@ async function escucharExcel() {
   }
 }
 
-const esPresentacion = modo => ['ma', 'estados', 'gestion', 'proyecto'].includes(modo);
 const delimitado = (t, max) => t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
 const formatoValor = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 21 });
-const cifrado = m => [formatoValor.format(m.valor), m.unidad].join(' ');
+// «S/ 120 miles», no «120 S/ miles»: la moneda va delante y la escala detrás.
+const cifrado = m => {
+  const [, moneda = '', resto = m.unidad] = /^(S\/\.?|US\$|\$|€|PEN|USD|EUR)(?:\s+(.*))?$/i.exec(m.unidad) || [];
+  return [moneda, formatoValor.format(m.valor), moneda && resto === m.unidad ? '' : resto].filter(Boolean).join(' ');
+};
 const contextoMetrica = m => [m.periodo, m.escenario].join(' · ');
 const evidenciaVisible = m => m.nombre + ' | ' + contextoMetrica(m) + ' | ' + cifrado(m) + ' | ' + m.fuente;
 
 function ocupacion(estado) {
   ocupado = estado;
   el('reintentar').hidden = true;
-  el('generate').disabled = estado;
-  el('modo').disabled = estado;
+  el('generar').disabled = estado;
   el('paquete').disabled = estado;
   el('insert').disabled = estado || !soportado;
   el('insert-deck').disabled = estado || !soportado || !deck;
 }
-
-el('modo').onchange = () => {
-  deck = null;
-  el('preview').hidden = true;
-  el('preview-deck').hidden = true;
-  el('entrada-paquete').hidden = !esPresentacion(el('modo').value);
-  statusText('');
-};
 
 async function leerPaqueteLocal() {
   const file = el('paquete').files?.[0];
@@ -208,53 +209,106 @@ function mostrarPresentacion(borrador) {
   el('preview-deck').hidden = false;
 }
 
-el('generate').onclick = async () => {
+// ---------- Diapositivas sueltas ----------
+function editarLamina() {
+  if (!laminas.length) return;
+  laminas[lamina] = { title: el('title').value.trim(), bullets: el('body').value.split('\n').map(s => s.trim()).filter(Boolean) };
+}
+function mostrarLamina() {
+  const d = laminas[lamina];
+  el('title').value = d.title;
+  el('body').value = d.bullets.join('\n');
+  el('nav-diapositivas').hidden = laminas.length < 2;
+  el('posicion-d').textContent = (lamina + 1) + ' de ' + laminas.length;
+  el('anterior-d').disabled = lamina === 0;
+  el('siguiente-d').disabled = lamina === laminas.length - 1;
+  el('insert').textContent = laminas.length > 1 ? 'Insertar las ' + laminas.length + ' diapositivas' : 'Insertar en PowerPoint';
+}
+function irALamina(n) {
+  if (ocupado || n < 0 || n >= laminas.length) return;
+  editarLamina(); lamina = n; mostrarLamina();
+}
+el('anterior-d').onclick = () => irALamina(lamina - 1);
+el('siguiente-d').onclick = () => irALamina(lamina + 1);
+
+// ---------- Conversación ----------
+const VISTAS = { diapositivas: 'preview', presentacion: 'preview-deck', conversar: 'vista-respuesta' };
+function ocultarResultados() {
+  for (const id of Object.values(VISTAS)) el(id).hidden = true;
+  el('avisos').textContent = '';
+}
+function mostrarAvisos(avisos) {
+  el('avisos').textContent = (avisos || []).map(a => a.mensaje + (a.cifras && a.cifras.length ? ' (' + a.cifras.join('; ') + ')' : '')).join('\n');
+  el('avisos').className = el('avisos').textContent ? 'aviso' : '';
+}
+// El último resultado, tal como lo dejó la persona, para que el modelo pueda corregirlo en el turno siguiente.
+function comoAsistente() {
+  if (ultimo.accion === 'diapositivas') { editarLamina(); return { accion: 'diapositivas', diapositivas: laminas }; }
+  if (ultimo.accion === 'presentacion') {
+    editarPagina();
+    return { accion: 'presentacion', perfil: deck.perfil, diapositivas: deck.diapositivas.map(({ seccion, titulo, lectura, riesgo, paso }) => ({ seccion, titulo, lectura, riesgo, paso })) };
+  }
+  return { accion: 'conversar', respuesta: ultimo.respuesta };
+}
+function archivar(nota) {
+  const a = comoAsistente();
+  const texto = a.respuesta || a.diapositivas.map((d, i) => (i + 1) + '. ' + (d.title ? [d.title, ...d.bullets.map(b => '• ' + b)] : [d.titulo, d.lectura, d.riesgo, d.paso]).join('\n')).join('\n\n');
+  const n = a.respuesta ? 0 : deck ? numeroDiapositivas(deck) : a.diapositivas.length; // con los anexos
+  hilo().archivar(a.respuesta ? 'Respuesta' : nota + (n === 1 ? ': 1 diapositiva' : ': ' + n + ' diapositivas'), texto);
+  return { rol: 'asistente', texto: JSON.stringify(a) };
+}
+// Después de insertar, el borrador queda en el hilo: se puede seguir pidiendo cambios sobre él.
+function cerrarInsertado() {
+  if (ultimo) historial.push(archivar('Insertado'));
+  ultimo = null; deck = null; laminas = []; lamina = 0;
+  ocultarResultados();
+}
+
+el('generar').onclick = async () => {
   if (ocupado) return;
-  const prompt = el('prompt').value.trim();
-  if (!prompt) return statusText('Escribe el contenido o la instrucción.');
-  const objetivo = el('modo').value;
-  const presentacion = esPresentacion(objetivo);
+  const pedido = el('pedido').value.trim();
+  if (!pedido) return statusText('Escribe qué necesitas.');
+  const previo = ultimo && archivar('Borrador');
+  const avisosPrevios = ultimo && ultimo.avisos;
+  hilo().usuario(pedido);
+  el('pedido').value = '';
+  ocultarResultados();
   ocupacion(true);
-  el('preview').hidden = true;
-  el('preview-deck').hidden = true;
-  deck = null;
   const t0 = Date.now();
   controlador = typeof AbortController === 'function' ? new AbortController() : null;
   el('cancelar').hidden = !controlador;
-  statusText('Preparando borrador…', 'trabajando');
-  const reloj = () => { if (ocupado && el('status').className === 'trabajando') { statusText('Preparando borrador… ' + Math.round((Date.now() - t0) / 1000) + ' s', 'trabajando'); setTimeout(reloj, 1000); } };
+  statusText('Pensando…', 'trabajando');
+  const reloj = () => { if (ocupado && el('status').className === 'trabajando') { statusText('Pensando… ' + Math.round((Date.now() - t0) / 1000) + ' s', 'trabajando'); setTimeout(reloj, 1000); } };
   setTimeout(reloj, 1000);
   try {
-    const solicitud = presentacion ? {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ objetivo, pedido: prompt, paquete: await leerPaqueteLocal() }),
-    } : { method: 'POST', body: prompt };
+    const paquete = await leerPaqueteLocal();
+    if (paquete) hilo().nota('Con las cifras de Excel');
+    const turnos = previo ? [...historial, previo] : historial;
+    const solicitud = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedido, historial: turnos, paquete }) };
     if (controlador) solicitud.signal = controlador.signal;
-    const response = await fetch(presentacion ? '/presentacion' : '/draft', solicitud);
-    if (!response.ok) {
-      let detalle = await response.text();
-      if (presentacion) { try { detalle = JSON.parse(detalle).error; } catch { /* mensaje HTTP */ } }
-      throw Error(detalle || 'Error al generar el borrador.');
-    }
-    const draft = await response.json();
-    if (presentacion) {
-      mostrarPresentacion(draft);
-      statusText('Revisa las conclusiones, cifras y pendientes antes de insertar.');
-      bitacora('borrador', { ok: true, ms: Date.now() - t0, caracteres: prompt.length, modo: 'presentacion',
-        perfil: objetivo, diapositivas: numeroDiapositivas(deck) });
-      return;
-    }
-    el('title').value = draft.title;
-    el('body').value = draft.bullets.join('\n');
-    el('preview').hidden = false;
-    statusText('Revisa el texto antes de insertarlo.');
-    bitacora('borrador', { ok: true, ms: Date.now() - t0, caracteres: prompt.length, puntos: draft.bullets.length, pedido: prompt.slice(0, 500) });
+    const response = await fetch('/api/chat', solicitud);
+    let r = null;
+    try { r = await response.json(); } catch { /* sin JSON */ }
+    if (!response.ok) throw Error((r && r.error) || 'El servidor respondió con HTTP ' + response.status + '.');
+    historial = [...turnos, { rol: 'usuario', texto: pedido }];
+    ultimo = r; deck = null; laminas = []; lamina = 0;
+    mostrarAvisos(r.avisos);
+    if (r.accion === 'presentacion') mostrarPresentacion(r.presentacion);
+    else if (r.accion === 'diapositivas') { laminas = r.diapositivas; mostrarLamina(); }
+    else el('respuesta').textContent = r.respuesta;
+    el(VISTAS[r.accion]).hidden = false;
+    statusText(r.accion === 'conversar' ? '' : 'Revísalo antes de insertarlo, o pide un cambio abajo.');
+    bitacora('borrador', { ok: true, ms: Date.now() - t0, caracteres: pedido.length, modo: r.accion, turno: historial.length,
+      diapositivas: deck ? numeroDiapositivas(deck) : laminas.length || undefined });
   } catch (error) {
+    // Nada se pierde: el pedido vuelve a la caja y el borrador anterior sigue ahí.
+    hilo().quitarUltimo();
+    if (previo) hilo().quitarUltimo();
+    el('pedido').value = pedido;
+    if (ultimo) { el(VISTAS[ultimo.accion]).hidden = false; mostrarAvisos(avisosPrevios); }
     if (error.name === 'AbortError') statusText('Cancelado. No se envió nada a PowerPoint.');
-    else { mostrarError('No pude preparar el borrador. ', error.message); el('reintentar').hidden = false; }
-    bitacora('borrador', { nivel: 'error', ok: false, ms: Date.now() - t0, caracteres: prompt.length,
-      error: presentacion ? 'No se pudo preparar la presentación' : textoError(error),
-      pedido: presentacion ? undefined : prompt.slice(0, 500) });
+    else { mostrarError('No pude completar el pedido. ', error.message); el('reintentar').hidden = false; }
+    bitacora('borrador', { nivel: error.name === 'AbortError' ? 'info' : 'error', ok: false, ms: Date.now() - t0, caracteres: pedido.length, error: textoError(error) });
   }
   finally {
     controlador = null;
@@ -262,35 +316,102 @@ el('generate').onclick = async () => {
     const mostrarReintentar = !el('reintentar').hidden;
     ocupacion(false);
     el('reintentar').hidden = !mostrarReintentar;
+    hilo().bajar();
   }
 };
+globalThis.yupanaNueva = () => {
+  ultimo = null; deck = null; laminas = []; lamina = 0; historial = [];
+  ocultarResultados(); statusText(''); el('reintentar').hidden = true;
+  hilo().limpiar();
+};
 el('cancelar').onclick = () => { if (controlador) controlador.abort(); };
-el('reintentar').onclick = () => { el('reintentar').hidden = true; el('generate').onclick(); };
+el('reintentar').onclick = () => { el('reintentar').hidden = true; el('generar').onclick(); };
+// ---------- Escribir en PowerPoint ----------
+// slides.add() no devuelve la diapositiva: se agregan, se sincroniza y se buscan las que antes no estaban. Nacen con los
+// marcadores de su diseño («Haga clic para agregar título»), que se llenan o se quitan. Si algo falla a mitad, se retiran
+// las diapositivas nuevas para no dejar una inserción a medias.
+const apiPP = v => Office.context.requirements.isSetSupported('PowerPointApi', v);
+const DISENO = { contenido: /^(title and content|t[ií]tulo y (objetos|contenido))$/i, vacio: /^(blank|en blanco)$/i };
+async function conDiapositivasNuevas(context, cantidad, diseno, dibujar) {
+  const slides = context.presentation.slides, patrones = context.presentation.slideMasters;
+  slides.load('items/id'); patrones.load('items/id');
+  await context.sync();
+  const antes = new Set(slides.items.map(s => s.id));
+  // El mismo patrón que la última diapositiva, para seguir la plantilla de la persona.
+  const patron = slides.items.length ? slides.items[slides.items.length - 1].slideMaster : patrones.items[0];
+  patron.load('id'); patron.layouts.load('items/id,items/name');
+  await context.sync();
+  const elegido = patron.layouts.items.find(l => DISENO[diseno].test(l.name.trim()));
+  let nuevas = [];
+  try {
+    for (let i = 0; i < cantidad; i++) slides.add(elegido ? { layoutId: elegido.id, slideMasterId: patron.id } : undefined);
+    await context.sync();
+    slides.load('items/id');
+    await context.sync();
+    nuevas = slides.items.filter(s => !antes.has(s.id));
+    if (nuevas.length !== cantidad) throw Error('no se pudieron agregar las diapositivas');
+    for (const s of nuevas) s.shapes.load('items/id,items/name');
+    let ancho = 960, alto = 540; // tamaño panorámico de PowerPoint
+    const hoja = apiPP('1.10') ? context.presentation.pageSetup : null;
+    if (hoja) hoja.load('slideWidth,slideHeight');
+    await context.sync();
+    if (hoja) { ancho = hoja.slideWidth; alto = hoja.slideHeight; }
+    nuevas.forEach((s, i) => dibujar(s.shapes, i, lienzo(s.shapes, ancho, alto)));
+    if (apiPP('1.5')) context.presentation.setSelectedSlides([nuevas[0].id]);
+    await context.sync();
+  } catch (error) {
+    try { for (const s of nuevas) s.delete(); await context.sync(); } catch { /* el error original es el que importa */ }
+    throw error;
+  }
+}
+
+// Las medidas del panel son de un lienzo de 720 × 405: aquí se llevan al tamaño real de la diapositiva.
+function lienzo(shapes, ancho, alto) {
+  const escala = Math.min(ancho / 720, alto / 405), x = (ancho - 720 * escala) / 2, y = (alto - 405 * escala) / 2;
+  const caja = p => ({ left: x + p.left * escala, top: y + p.top * escala, width: p.width * escala, height: p.height * escala });
+  return {
+    escala,
+    addTextBox: (texto, p) => shapes.addTextBox(texto, caja(p)),
+    addGeometricShape: (tipo, p) => shapes.addGeometricShape(tipo, caja(p)),
+  };
+}
+
+function dibujarSimple(shapes, { title, bullets }, hoja) {
+  const titulo = shapes.items.find(s => /^(title|t[ií]tulo)\b/i.test(s.name));
+  const cuerpo = shapes.items.find(s => s !== titulo && /content|contenido|objeto/i.test(s.name));
+  if (titulo && cuerpo) {
+    // Marcadores nativos: heredan la letra, las viñetas y los colores de la plantilla.
+    titulo.textFrame.textRange.text = title;
+    cuerpo.textFrame.textRange.text = bullets.join('\n');
+    return;
+  }
+  for (const s of shapes.items) s.delete();
+  cajaTexto(hoja, title, 32, 24, 650, 82, { tamano: 26, negrita: true });
+  cajaTexto(hoja, bullets.map(t => '• ' + t).join('\n'), 32, 116, 650, 250, { tamano: 17 });
+}
+
 el('insert').onclick = async () => {
   if (ocupado || !soportado) return;
-  const title = el('title').value.trim();
-  const points = el('body').value.split('\n').map(s => s.trim()).filter(Boolean);
-  if (!title || !points.length) return statusText('Completa el título y al menos un punto.');
+  editarLamina();
+  const incompleta = laminas.findIndex(d => !d.title || !d.bullets.length);
+  if (!laminas.length || incompleta >= 0) {
+    if (incompleta >= 0) { lamina = incompleta; mostrarLamina(); }
+    return statusText('Completa el título y al menos un punto.');
+  }
   ocupacion(true);
   const t0 = Date.now();
+  const puntos = laminas.reduce((n, d) => n + d.bullets.length, 0);
   try {
-    await PowerPoint.run(async context => {
-      const slide = context.presentation.slides.add();
-      const heading = slide.shapes.addTextBox(title, {left:32, top:24, width:650, height:82});
-      heading.textFrame.textRange.font.size = 30;
-      heading.textFrame.textRange.font.bold = true;
-      const body = slide.shapes.addTextBox(points.map(p => '• ' + p).join('\n'), {left:32, top:116, width:650, height:250});
-      body.textFrame.textRange.font.size = 20;
-      await context.sync();
-    });
-    el('preview').hidden = true;
-    statusText('Diapositiva agregada al final de la presentación.');
-    bitacora('insertar', { ok: true, ms: Date.now() - t0, puntos: points.length, caracteres_titulo: title.length });
+    await PowerPoint.run(context => conDiapositivasNuevas(context, laminas.length, 'contenido', (shapes, i, hoja) => dibujarSimple(shapes, laminas[i], hoja)));
+    const n = laminas.length;
+    cerrarInsertado();
+    statusText(n === 1 ? 'Diapositiva agregada al final de la presentación.' : n + ' diapositivas agregadas al final de la presentación.');
+    bitacora('insertar', { ok: true, ms: Date.now() - t0, diapositivas: n, puntos });
   } catch (error) {
     statusText('PowerPoint: ' + error.message, 'mal');
-    bitacora('insertar', { nivel: 'error', ok: false, ms: Date.now() - t0, puntos: points.length, error: textoError(error), codigo: error.code });
+    bitacora('insertar', { nivel: 'error', ok: false, ms: Date.now() - t0, puntos, error: textoError(error), codigo: error.code });
   }
-  finally { ocupacion(false); }
+  finally { ocupacion(false); hilo().bajar(); }
 };
 
 // Las formas y la tipografía son nativas de PowerPoint. Layout de referencia de 720 × 405 pt.
@@ -314,7 +435,7 @@ function cajaTexto(shapes, texto, left, top, width, height, opciones = {}) {
   marco.autoSizeSetting = 'AutoSizeTextToFitShape';
   const fuente = marco.textRange.font;
   fuente.name = 'Aptos';
-  fuente.size = opciones.tamano || 14;
+  fuente.size = Math.round((opciones.tamano || 14) * (shapes.escala || 1));
   fuente.bold = Boolean(opciones.negrita);
   fuente.color = opciones.color || COLORES.tinta;
   return figura;
@@ -332,7 +453,7 @@ function encabezado(shapes, seccion, titulo, pie, pagina) {
 
 function comentario(shapes, etiqueta, cuerpo, x, y, ancho, grande = false) {
   cajaTexto(shapes, etiqueta.toUpperCase(), x, y, ancho, 16, { tamano: 10, color: COLORES.acento, negrita: true });
-  cajaTexto(shapes, cuerpo, x, y + 20, ancho, 52, { tamano: grande ? 19 : 14, color: COLORES.tinta });
+  cajaTexto(shapes, cuerpo, x, y + 18, ancho, 52, { tamano: grande ? 19 : 13, color: COLORES.tinta });
 }
 
 function mostrarCuadro(shapes, evidencia) {
@@ -416,21 +537,21 @@ el('insert-deck').onclick = async () => {
   const t0 = Date.now();
   ocupacion(true);
   try {
-    await PowerPoint.run(async context => {
-      const slides = context.presentation.slides;
-      let n = 0;
-      for (const d of borrador.diapositivas) renderizarAnalisis(slides.add().shapes, d, ++n);
-      for (const ms of grupos(todasLasFuentes(borrador), 4)) renderizarFuentes(slides.add().shapes, ms, borrador, ++n);
-      for (const ps of grupos(borrador.pendientes, 3)) renderizarPendientes(slides.add().shapes, ps, ++n);
-      await context.sync();
-    });
+    const dibujos = [
+      ...borrador.diapositivas.map(d => (hoja, n) => renderizarAnalisis(hoja, d, n)),
+      ...grupos(todasLasFuentes(borrador), 4).map(ms => (hoja, n) => renderizarFuentes(hoja, ms, borrador, n)),
+      ...grupos(borrador.pendientes, 3).map(ps => (hoja, n) => renderizarPendientes(hoja, ps, n)),
+    ];
+    await PowerPoint.run(context => conDiapositivasNuevas(context, dibujos.length, 'vacio', (shapes, i, hoja) => {
+      for (const s of shapes.items) s.delete();
+      dibujos[i](hoja, i + 1);
+    }));
     const n = numeroDiapositivas(borrador);
-    el('preview-deck').hidden = true;
-    deck = null;
+    cerrarInsertado();
     statusText('Se agregaron ' + n + ' diapositivas editables al final de la presentación.');
     bitacora('insertar', { ok: true, ms: Date.now() - t0, modo: 'presentacion', diapositivas: n });
   } catch (error) {
-    statusText('PowerPoint: ' + error.message + '. Revisa las diapositivas agregadas antes de reintentar.', 'mal');
+    statusText('PowerPoint: ' + error.message + '. No quedó ninguna diapositiva a medias: puedes reintentar.', 'mal');
     bitacora('insertar', { nivel: 'error', ok: false, ms: Date.now() - t0, modo: 'presentacion', error: 'No se pudo insertar la presentación', codigo: error.code });
   } finally { ocupacion(false); }
 };

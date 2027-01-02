@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
@@ -30,13 +31,19 @@ function proveedor(contenido) {
   return Response.json({ choices: [{ message: { content: JSON.stringify(contenido) } }], usage: { prompt_tokens: 20, completion_tokens: 15 } });
 }
 
-async function pedir(handler, body, headers = { origin: ORIGEN }) {
+async function pedir(handler, body, headers = { origin: ORIGEN }, url = '/presentacion') {
   const req = Object.assign(Readable.from([body]), {
-    url: '/presentacion', method: 'POST', headers: { host: new URL(ORIGEN).host, ...headers },
+    url, method: 'POST', headers: { host: new URL(ORIGEN).host, ...headers },
   });
   let status, contenido;
   await handler(req, { writeHead(codigo) { status = codigo; }, end(texto) { contenido = texto; } });
   return new Response(contenido, { status });
+}
+// En el chat el modelo primero elige «presentacion» y su perfil, y luego llega el contenido.
+function enChat(perfil) {
+  let n = 0;
+  const handler = createHandler(CFG, async () => proveedor(n++ % 2 ? plan(perfil) : { accion: 'presentacion', perfil }));
+  return body => pedir(handler, body, { origin: ORIGEN }, '/api/chat');
 }
 
 test('los paquetes admiten celdas locales citables y rechazan duplicados, enlaces externos o texto en lugar de cifras', () => {
@@ -91,17 +98,14 @@ test('el servidor descarta IDs ajenos y permite un análisis sin paquete con sus
 });
 
 test('el panel conserva la colección hasta confirmar y agrega páginas, anexos y cifras editables', async () => {
-  const handler = createHandler(CFG, async () => proveedor(plan('ma')));
-  const panel = panelSimulado({ inicial: [['Diapositiva que ya existía']], presentacion: body => pedir(handler, body) });
-  panel.el('modo').value = 'ma';
-  panel.el('modo').onchange();
-  panel.el('prompt').value = 'Proponer alternativas para el comité';
+  const panel = panelSimulado({ inicial: [['Diapositiva que ya existía']], chat: enChat('ma') });
+  panel.el('pedido').value = 'Proponer alternativas para el comité';
   panel.el('paquete').files = [new Blob([JSON.stringify(paquete)])];
   panel.el('preview-deck').hidden = true;
   await panel.el('insert-deck').onclick();
   assert.equal(panel.diapositivas.length, 1);
 
-  await panel.el('generate').onclick();
+  await panel.el('generar').onclick();
   assert.equal(panel.el('preview-deck').hidden, false);
   assert.equal(panel.diapositivas.length, 1);
   assert.match(panel.el('evidencia').textContent, /Estado de resultados/);
@@ -128,10 +132,15 @@ test('el panel conserva la colección hasta confirmar y agrega páginas, anexos 
   assert.ok(panel.diapositivas[1].some(t => /25[,.]75 %/.test(t)));
   assert.ok(panel.diapositivas[6].some(t => /Estado de resultados.*B\$4/.test(t)));
   assert.ok(panel.diapositivas[7].includes(paquete.pendientes[0]));
-  assert.ok(panel.llamadasPP.some(c => c.tipo === 'Rectangle' && c.pos.width < 168 && c.pos.height === 7));
-  for (const { pos } of panel.llamadasPP) {
-    assert.ok(pos.top >= 0 && pos.top + pos.height <= 405 && pos.left >= 0 && pos.left + pos.width <= 720);
-  }
+  assert.ok(panel.llamadasPP.some(c => c.tipo === 'Rectangle' && c.pos.width < 168 * 4 / 3 && Math.abs(c.pos.height - 7 * 4 / 3) < 0.01));
+  // El lienzo se lleva al tamaño real de la diapositiva (960 × 540) y la cubre entera.
+  const cajas = panel.llamadasPP.filter(c => c.pos).map(c => c.pos);
+  assert.ok(cajas.some(c => c.left === 0 && c.top === 0 && Math.round(c.width) === 960 && Math.round(c.height) === 540));
+  for (const pos of cajas) assert.ok(pos.top >= 0 && pos.top + pos.height <= 540.01 && pos.left >= 0 && pos.left + pos.width <= 960.01);
+  assert.deepEqual(panel.marcadoresDe(1), []);
+  assert.equal(panel.hilo.at(-1).titulo, 'Insertado: 7 diapositivas', 'cuenta también los anexos');
+  const escribir = unidad => vm.runInContext('cifrado(' + JSON.stringify({ valor: 120, unidad }) + ')', panel.ctx);
+  assert.deepEqual(['S/ miles', 'S/', 'US$ millones', '%', 'x', 'días'].map(escribir), ['S/ 120 miles', 'S/ 120', 'US$ 120 millones', '120 %', '120 x', '120 días']);
 });
 
 test('el modo presentación pide espacio de salida explícito y avisa cuando la respuesta se corta por largo', async () => {
@@ -151,6 +160,24 @@ test('el modo presentación pide espacio de salida explícito y avisa cuando la 
   const ok = await pedir(recupera, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }));
   assert.equal(ok.status, 200);
   assert.equal(n, 2);
+
+  // La presentación no razona por encima de 'low'; si no hay esfuerzo fijo, no se envía ninguno.
+  for (const [esfuerzo, esperado] of [['high', ['low', 'low']], ['low', ['low', 'low']], ['', [undefined, undefined]]]) {
+    const niveles = [];
+    const h = createHandler({ ...CFG, esfuerzo, campoEsfuerzo: 'reasoning_effort' }, async (_url, init) => { niveles.push(JSON.parse(init.body).reasoning_effort); return niveles.length === 1 ? cortada() : proveedor(plan('estados')); });
+    assert.equal((await pedir(h, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }))).status, 200);
+    assert.deepEqual(niveles, esperado);
+  }
+
+  // Cortada, después incompleta: queda una oportunidad más, con la regla que falló. Y ahí termina.
+  for (const [tercera, estado] of [[() => proveedor(plan('estados')), 200], [() => proveedor({ diapositivas: [] }), 502]]) {
+    const pedidos = [];
+    const h = createHandler(CFG, async (_url, init) => { pedidos.push(JSON.parse(init.body)); return [cortada, () => proveedor({ diapositivas: [] }), tercera][pedidos.length - 1](); });
+    assert.equal((await pedir(h, JSON.stringify({ objetivo: 'estados', pedido: 'Cierre anual para el directorio', paquete }))).status, estado);
+    assert.equal(pedidos.length, 3);
+    assert.match(JSON.stringify(pedidos[2].messages), /no traía todas las secciones/);
+    assert.doesNotMatch(pedidos[0].messages[0].content, /"seccion":"clave"/);
+  }
 });
 
 test('el reintento de presentación dice qué regla rompió el primer borrador y el error la informa', async () => {
@@ -230,14 +257,11 @@ test('un finish_reason inventado por el proveedor no llega a la bitácora de pre
 
 for (const perfil of ['gestion', 'proyecto']) {
   test('vista previa sin insertar para ' + perfil, async () => {
-    const handler = createHandler(CFG, async () => proveedor(plan(perfil)));
-    const panel = panelSimulado({ inicial: [['Anterior']], presentacion: body => pedir(handler, body) });
-    panel.el('modo').value = perfil;
-    panel.el('modo').onchange();
-    panel.el('prompt').value = 'Explicar el cierre al comité';
+    const panel = panelSimulado({ inicial: [['Anterior']], chat: enChat(perfil) });
+    panel.el('pedido').value = 'Explicar el cierre al comité';
     panel.el('paquete').files = [new Blob([JSON.stringify(paquete)])];
     panel.el('preview-deck').hidden = true;
-    await panel.el('generate').onclick();
+    await panel.el('generar').onclick();
     assert.equal(panel.el('preview-deck').hidden, false);
     assert.equal(panel.diapositivas.length, 1);
   });

@@ -121,13 +121,12 @@ test('el panel carga el paquete de Excel para revisión y no inserta nada', asyn
       if (url === '/api/excel/respuesta') { respuestas.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
       throw Error('ruta inesperada ' + url);
     },
-    presentacion: async body => { enviadoAlModelo = JSON.parse(body); return { ok: false, status: 502, text: async () => JSON.stringify({ error: 'sin modelo en la prueba' }) }; },
+    chat: async body => { enviadoAlModelo = JSON.parse(body); return { ok: false, status: 502, json: async () => ({ error: 'sin modelo en la prueba' }) }; },
   });
   await new Promise(r => setTimeout(r, 0));
   assert.equal(panel.el('excel').hidden, false);
   assert.equal(respuestas.length, 0);
   // Estado inicial del panel real: una diapositiva, sin borradores a la vista.
-  panel.el('modo').value = 'slide';
   panel.el('preview').hidden = true;
   panel.el('preview-deck').hidden = true;
   abierto = true;
@@ -136,20 +135,19 @@ test('el panel carga el paquete de Excel para revisión y no inserta nada', asyn
   assert.equal(respuestas.length, 1);
   assert.equal(respuestas[0].pedido, 'p1-x');
   assert.equal(respuestas[0].cargado, true);
-  assert.equal(panel.el('modo').value, 'ma');
   assert.equal(panel.el('recibido').hidden, false);
   assert.match(panel.el('recibido-texto').textContent, /Modelo sintético\.xlsx · corte 2028-12-31 · 2 cifras/);
   assert.match(panel.el('status').textContent, /nada se inserta sin tu revisión/);
   assert.equal(panel.diapositivas.length, 1);
 
-  panel.el('prompt').value = 'Propuesta para el comité';
-  await panel.el('generate').onclick();
+  panel.el('pedido').value = 'Propuesta para el comité';
+  await panel.el('generar').onclick();
   assert.deepEqual(enviadoAlModelo.paquete, paquete);
   assert.equal(panel.diapositivas.length, 1);
 
   panel.el('quitar-paquete').onclick();
   assert.equal(panel.el('recibido').hidden, true);
-  await panel.el('generate').onclick();
+  await panel.el('generar').onclick();
   assert.equal(enviadoAlModelo.paquete, null);
 });
 

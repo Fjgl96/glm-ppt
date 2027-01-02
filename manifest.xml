@@ -1,7 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
-  <Id>666f9203-4013-4c2e-be8f-276d33914134</Id><Version>0.4.2.0</Version><ProviderName>GLM</ProviderName><DefaultLocale>es-PE</DefaultLocale>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
+  <Id>666f9203-4013-4c2e-be8f-276d33914134</Id><Version>0.4.3.0</Version><ProviderName>GLM</ProviderName><DefaultLocale>es-PE</DefaultLocale>
   <DisplayName DefaultValue="Yupana para PowerPoint"/><Description DefaultValue="Prepara e inserta diapositivas editables."/>
+  <IconUrl DefaultValue="https://localhost:3011/icono-32.png?v=2"/><HighResolutionIconUrl DefaultValue="https://localhost:3011/icono-64.png?v=2"/>
   <Hosts><Host Name="Presentation"/></Hosts><Requirements><Sets><Set Name="PowerPointApi" MinVersion="1.4"/></Sets></Requirements>
   <DefaultSettings><SourceLocation DefaultValue="https://localhost:3011/"/></DefaultSettings><Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="Taskpane.Url"/>
+          </GetStarted>
+          <FunctionFile resid="Taskpane.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Yupana.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Yupana.TaskpaneButton">
+                  <Label resid="Button.Label"/>
+                  <Supertip>
+                    <Title resid="Button.Label"/>
+                    <Description resid="Button.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>YupanaPptPane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://localhost:3011/icono-16.png?v=2"/>
+        <bt:Image id="Icon.32" DefaultValue="https://localhost:3011/icono-32.png?v=2"/>
+        <bt:Image id="Icon.80" DefaultValue="https://localhost:3011/icono-80.png?v=2"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3011/"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="Yupana para PowerPoint está listo"/>
+        <bt:String id="Group.Label" DefaultValue="Yupana"/>
+        <bt:String id="Button.Label" DefaultValue="Abrir Yupana"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="Ábrelo desde Inicio &gt; Yupana &gt; Abrir Yupana."/>
+        <bt:String id="Button.Tooltip" DefaultValue="Prepara diapositivas editables con tu propio modelo."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
 </OfficeApp>

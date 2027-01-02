@@ -11,13 +11,17 @@ import { REINTENTABLES, pedirConReintento } from './core/reintento.mjs';
 import { errorDiagnostico } from './core/errores.mjs';
 import { validarProveedor, normalizarFin } from './core/proveedor.mjs';
 import { leerPaquete, leerPresentacion, leerSolicitudPresentacion, mensajesPresentacion } from './presentacion.mjs';
+import { leerTurno, mensajesTurno, leerRespuestaTurno, pedidoPresentacion } from './conversacion.mjs';
+import { atenderConfig } from './core/config-node.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 export const PUERTO = 3011;
 export const ORIGEN = 'https://localhost:' + PUERTO;
 const HOSTS = new Set(['localhost:' + PUERTO, '127.0.0.1:' + PUERTO]);
-const ARCHIVOS = new Map([['/', ['panel.html', 'text/html']], ['/panel.js', ['panel.js', 'text/javascript']]]);
+const ARCHIVOS = new Map([['/', ['panel.html', 'text/html']], ['/panel.js', ['panel.js', 'text/javascript']],
+  ['/panel.css', ['core/panel.css', 'text/css']], ['/panel-config.js', ['core/panel-config.js', 'text/javascript']], ['/panel-chat.js', ['core/panel-chat.js', 'text/javascript']],
+  ...[16, 32, 64, 80].map(n => [`/icono-${n}.png`, [`img/icono-${n}.png`, 'image/png']])]);
 const SISTEMA = [
   'Redacta una diapositiva en el idioma del pedido. Devuelve solo JSON con title (texto breve) y bullets (1 a 4 textos breves).',
   'Si el pedido fija una cantidad de viñetas entre 1 y 4, usa exactamente esa cantidad. Verifica la longitud de bullets antes de enviar el JSON y une las ideas relacionadas si hace falta.',
@@ -54,7 +58,7 @@ export function getConfig(env = cargarEntorno()) {
     logsDir: env.LOGS_DIR ? resolve(ROOT, env.LOGS_DIR) : process.env.NODE_TEST_CONTEXT ? '' : join(ROOT, 'logs'),
     logNivel: env.LOG_NIVEL || 'info',
     excelPuerto: Number(env.EXCEL_PORT) || 3000,
-    fuenteKey: env.fuenteKey || '',
+    fuenteKey: env.fuenteKey || '', keyProtegida: !!env.keyProtegida,
     archivoCompartido: env.archivoCompartido || '',
     sinKeyPorProveedor: !!env.sinKeyPorProveedor,
     urlInvalida: !!env.urlInvalida,
@@ -168,6 +172,11 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
   const congelar = () => { if (cfg.apiKey) keysUsadas.add(cfg.apiKey); return Object.freeze({ ...cfg }); };
   const secretos = () => [...keysUsadas, cfg.apiKey];
   // Opcionales de la sección «Avanzado»; el proveedor que rechace uno con 400 recibe el pedido sin ellos.
+  // Tras una respuesta cortada se pide con esfuerzo bajo: lo que llenó el espacio fue el razonamiento, no el texto.
+  const PIENSA_MUCHO = new Set(['medium', 'high', 'xhigh', 'max']);
+  const trasCorte = (c, cortada) => cortada && PIENSA_MUCHO.has(c.esfuerzo) ? { ...c, esfuerzo: 'low' } : c;
+  // La presentación es redacción con formato fijo. Medido con glm-5.4 (2027-01-02): con 'high' agota la salida
+  // razonando (3 de 3, unos 90 s); con 'low' sale en 8 a 10 s. Por eso aquí el esfuerzo fijo no pasa de 'low'.
   const opcionales = (c) => {
     const o = {};
     if (c.temperatura !== undefined) o.temperature = c.temperatura;
@@ -176,7 +185,8 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
   };
   // extra agrega campos estándar del pedido (por ejemplo max_tokens) sin tocar el resto.
   const pedirUna = (c, cuerpo) => pedirConReintento(() => fetchImpl(c.baseUrl + '/chat/completions', {
-    method: 'POST', signal: AbortSignal.timeout(120000),
+    // Con razonamiento alto, el doble de espacio del reintento no cabe en dos minutos.
+    method: 'POST', signal: AbortSignal.timeout(240000),
     headers: { Authorization: 'Bearer ' + c.apiKey, 'Content-Type': 'application/json' },
     body: JSON.stringify(cuerpo),
   }), { esperar: c.esperar, alReintentar: x => bit.escribir({ tipo: 'reintento_proveedor', nivel: 'aviso', modelo: c.model, intento: x.intento, motivo: x.motivo }) });
@@ -196,12 +206,17 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
     catch (error) { return json(res, 400, { error: error.message }); }
     refrescar();
     if (!listo()) return json(res, 500, { error: 'Completa la configuración del proveedor y reinicia el servidor.' });
-    const c = congelar();
+    const [status, respuesta] = await crearPresentacion(solicitud, congelar());
+    return json(res, status, respuesta);
+  }
+
+  async function crearPresentacion(solicitud, c) {
     let cortadas = 0;
     let limite = c.salidaPresentacion || SALIDA_PRESENTACION;
     let regla = '';
     const reglas = [];
-    for (let intento = 1; intento <= 2; intento++) {
+    // Una respuesta cortada no llega a revisarse: no gasta la oportunidad de corregir. Dos cortes sí terminan.
+    for (let intento = 1; intento <= 2 + (cortadas === 1 ? 1 : 0); intento++) {
       const t0 = Date.now();
       let status = 0, usage, validar = false, fin;
       // La regla que rompió el primer intento orienta el segundo.
@@ -210,7 +225,7 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       try {
         // Las cinco secciones en JSON no caben en el límite de salida por omisión de algunos proveedores,
         // sobre todo con modelos que razonan antes de responder: se pide espacio explícito.
-        const response = await pedirModelo(c, mensajesPresentacion(solicitud, intento === 2 && (previa || true)), { max_tokens: limite });
+        const response = await pedirModelo(trasCorte(c, true), mensajesPresentacion(solicitud, intento > 1 && (previa || true)), { max_tokens: limite });
         status = response.status;
         if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
         validar = true;
@@ -222,11 +237,11 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         bit.escribir({ tipo: 'llamada_modelo', modelo: c.model, ms: Date.now() - t0, status, ok: true, intento,
           tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens,
           modo: 'presentacion', perfil: solicitud.perfil, diapositivas: draft.diapositivas.length, fin, max_tokens: limite });
-        return json(res, 200, draft);
+        return [200, draft];
       } catch (error) {
         if (validar && !regla) regla = error.regla || 'otra';
         if (regla) reglas.push(regla);
-        const reintenta = validar && intento === 1;
+        const reintenta = validar && (intento === 1 || (intento === 2 && cortadas === 1));
         // El reintento es la última oportunidad: siempre recibe el doble de espacio, también cuando el
         // primer intento falló por otra regla (si fue por corte, el límite ya se duplicó arriba).
         if (reintenta && regla !== 'cortada') limite = Math.min(limite * 2, c.techoSalida || 65536);
@@ -239,7 +254,51 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
         const detalle = cortadas === 2 ? 'La respuesta del modelo se cortó por largo dos veces. Prueba un objetivo más acotado o un modelo con más salida.'
           : validar ? 'El modelo no devolvió todas las secciones con fuentes válidas. Revisa el objetivo y vuelve a generar.'
           : status ? `El proveedor respondió con HTTP ${status}.` : 'No se pudo conectar con el proveedor.';
-        return json(res, 502, regla ? { error: detalle, regla, reglas } : { error: detalle });
+        return [502, regla ? { error: detalle, regla, reglas } : { error: detalle }];
+      }
+    }
+  }
+
+  // Un turno de la conversación: diapositivas sueltas, una presentación con estructura o solo una respuesta. El modelo
+  // elige; si es una presentación, la arma crearPresentacion con las cifras de Excel y sus fuentes.
+  async function conversar(req, res) {
+    const texto = await leerCuerpo(req, 200000);
+    if (texto === null) return json(res, 413, { error: 'La conversación supera el tamaño permitido. Empieza una nueva.' });
+    let t;
+    try { t = leerTurno(JSON.parse(texto || 'null')); }
+    catch (error) { return json(res, 400, { error: error instanceof SyntaxError ? 'JSON inválido' : error.message }); }
+    refrescar();
+    if (!listo()) return json(res, 500, { error: 'Conecta tu modelo desde el botón de abajo.' });
+    const c = congelar();
+    const cantidad = cantidadSolicitada(t.pedido);
+    let regla = '';
+    for (let intento = 1; intento <= 2; intento++) {
+      const t0 = Date.now();
+      let status = 0, usage, fin, validar = false;
+      try {
+        const response = await pedirModelo(trasCorte(c, regla === 'cortada'), mensajesTurno(t, regla), { max_tokens: Math.min((c.salidaPresentacion || SALIDA_PRESENTACION) * intento, c.techoSalida || 65536) });
+        status = response.status;
+        if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
+        validar = true;
+        const j = await response.json();
+        usage = j.usage;
+        fin = normalizarFin(j.choices?.[0]?.finish_reason);
+        if (fin === 'length') throw Object.assign(Error('Respuesta cortada'), { regla: 'cortada' });
+        const r = leerRespuestaTurno(t, j.choices?.[0]?.message?.content, cantidad);
+        bit.escribir({ tipo: 'llamada_modelo', modelo: c.model, ms: Date.now() - t0, status, ok: true, intento, modo: 'chat', accion: r.accion, fin,
+          tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens, diapositivas: r.diapositivas?.length });
+        if (r.accion !== 'presentacion') return json(res, 200, r);
+        const [estado, cuerpo] = await crearPresentacion({ perfil: r.perfil, pedido: pedidoPresentacion(t), paquete: t.paquete }, c);
+        return json(res, estado, estado === 200 ? { accion: 'presentacion', avisos: [], presentacion: cuerpo } : cuerpo);
+      } catch (error) {
+        regla = validar ? error.regla || 'json' : '';
+        const reintenta = validar && intento === 1;
+        bit.escribir({ tipo: 'llamada_modelo', nivel: reintenta ? 'aviso' : 'error', modelo: c.model, ms: Date.now() - t0, status, ok: false, intento, modo: 'chat', regla: regla || undefined, fin,
+          error: validar ? 'Respuesta fuera del contrato' : 'Error de comunicación con el proveedor', tokens_entrada: usage?.prompt_tokens, tokens_salida: usage?.completion_tokens });
+        if (reintenta) continue;
+        return json(res, 502, { error: regla === 'cortada' ? 'La respuesta del modelo se cortó por largo. Pide menos diapositivas a la vez.'
+          : validar ? 'El modelo no devolvió el formato esperado. Vuelve a intentar o prueba otro modelo.'
+          : status ? `El proveedor respondió con HTTP ${status}.` : 'No se pudo conectar con el proveedor.' });
       }
     }
   }
@@ -311,15 +370,27 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       ruta = url.pathname;
       if (req.method === 'GET' && ARCHIVOS.has(ruta)) {
         const [file, type] = ARCHIVOS.get(ruta);
-        res.setHeader('Content-Type', type + '; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Content-Type', type.startsWith('image/') ? type : type + '; charset=utf-8');
+        // Office no muestra en la cinta los íconos servidos con no-store.
+        res.setHeader('Cache-Control', /^\/icono[-.]/.test(ruta) ? 'public, max-age=3600' : 'no-store');
         return res.end(readFileSync(join(ROOT, file)));
       }
       if (!mismoOrigen(req.headers)) {
         bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, origen_pedido: String(req.headers.origin || req.headers.host || '?').slice(0, 80) });
         res.writeHead(403); return res.end();
       }
+      // Conexión con el modelo: la misma configuración de Excel. Cambiarla exige además el origen del panel.
+      if ((ruta === '/api/config' && ['GET', 'POST'].includes(req.method)) || (ruta === '/api/config/probar' && req.method === 'POST')) {
+        if (req.method === 'POST' && req.headers.origin !== ORIGEN) { res.writeHead(403); return res.end(); }
+        let input = {};
+        if (req.method === 'POST') { try { input = JSON.parse((await leerCuerpo(req, 10000)) || 'null'); } catch { return json(res, 400, { error: 'JSON inválido' }); } }
+        else refrescar();
+        const r = await atenderConfig({ metodo: req.method, ruta, input, cfg, raiz: cfg.raiz || ROOT, llavero: cfg.llavero, version: VERSION, fetchImpl, anotar: e => bit.escribir(e),
+          leer: () => (cfg.recargar ? cfg.recargar() : getConfig()) });
+        return json(res, r.status, r.cuerpo);
+      }
       if (req.method === 'GET' && ruta === '/api/salud') {
+        refrescar();
         return json(res, 200, { app: 'glm-ppt', version: VERSION, modelo: cfg.model, proveedor: proveedor(cfg), key: !!cfg.apiKey, sesion: bit.sesion });
       }
       if (req.method === 'GET' && ruta === '/api/logs') {
@@ -333,11 +404,12 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       // Relevo con Excel: GET con la regla de mismo origen; un POST además declara el origen del panel.
       if (ruta.startsWith('/api/excel/') && (req.method === 'GET' || req.headers.origin === ORIGEN)) return await relevo(req, res, ruta, url);
       // El borrador solo lo pide el panel (el navegador siempre declara el origen en un POST).
-      if (req.method !== 'POST' || !['/draft', '/presentacion'].includes(ruta) || req.headers.origin !== ORIGEN) {
+      if (req.method !== 'POST' || !['/draft', '/presentacion', '/api/chat'].includes(ruta) || req.headers.origin !== ORIGEN) {
         bit.escribir({ tipo: 'bloqueado', nivel: 'aviso', de_prueba: !!req.headers['x-glm-prueba'] || undefined, ruta, metodo: req.method });
         res.writeHead(403); return res.end();
       }
       if (ruta === '/presentacion') return await presentacion(req, res);
+      if (ruta === '/api/chat') return await conversar(req, res);
       const input = await leerCuerpo(req, 16000);
       if (input === null) { res.writeHead(413); return res.end(); }
       if (!input.trim()) { res.writeHead(400); return res.end(); }
@@ -402,12 +474,13 @@ export function leerCerts(dir = join(homedir(), '.office-addin-dev-certs')) {
   return { key: readFileSync(join(dir, 'localhost.key')), cert: readFileSync(join(dir, 'localhost.crt')) };
 }
 
-export function arrancar({ entorno, certs, puerto = PUERTO, crearServidor, dirCerts, log = console.log, avisarExcel = true } = {}) {
+// «releer» devuelve el entorno vigente antes de cada pedido.
+export function arrancar({ entorno, releer, certs, puerto = PUERTO, crearServidor, dirCerts, log = console.log, avisarExcel = true } = {}) {
   let cfg;
   try {
     cfg = getConfig(entorno || cargarEntorno());
     // Con un entorno dado (pruebas), la recarga antes de cada borrador lee ese mismo entorno.
-    cfg.recargar = entorno ? () => getConfig(entorno) : () => getConfig(cargarEntorno());
+    cfg.recargar = releer ? () => getConfig(releer()) : entorno ? () => getConfig(entorno) : () => getConfig(cargarEntorno());
   } catch (error) { return Promise.resolve({ error: error.message + '. Revisa que el archivo no esté abierto en otro programa ni bloqueado.' }); }
   const { error } = revisarArranque(cfg);
   if (error) return Promise.resolve({ error });

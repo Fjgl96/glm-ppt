@@ -91,15 +91,17 @@ export function cargarEntorno({ raiz, entorno = process.env, compartir = true, a
   const urlApp = urlDe(entorno) || urlDe(propio);
   // Sin key en los .env ni en el entorno, la del llavero: para otra app, como si estuviera en el .env de Excel;
   // para Excel, como su propia key. En los dos casos, solo para el origen con el que se guardó.
+  // Si Excel no está al lado y la app tiene su propia URL, la key del llavero es la suya.
+  const esPropia = !compartir || (!archivoCompartido && !!urlApp);
   if (llavero && !lleno(env.LLM_API_KEY) && !lleno(deExcel.LLM_API_KEY)) {
-    const k = keyPara(llavero, compartir ? urlExcel : (urlApp || URL_POR_DEFECTO));
+    const k = keyPara(llavero, !esPropia ? urlExcel : (urlApp || URL_POR_DEFECTO));
     if (k.error) llaveroError = k.error;
     // Excel sin key propia y con la del llavero guardada para otro proveedor (por ejemplo, una LLM_BASE_URL del
     // entorno que apunta a otro): se marca, para que el guardado del panel lo detecte y vuelva atrás.
-    else if (k.otroOrigen && !compartir) llaveroOtroOrigen = true;
+    else if (k.otroOrigen && esPropia) llaveroOtroOrigen = true;
     else if (k.apiKey) {
       keyDelLlavero = true;
-      if (compartir) deExcel.LLM_API_KEY = k.apiKey;
+      if (!esPropia) deExcel.LLM_API_KEY = k.apiKey;
       else env.LLM_API_KEY = k.apiKey;
     }
   }
