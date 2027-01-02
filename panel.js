@@ -119,7 +119,7 @@ async function escucharExcel() {
   }
 }
 
-const esPresentacion = modo => modo === 'ma' || modo === 'estados';
+const esPresentacion = modo => ['ma', 'estados', 'gestion', 'proyecto'].includes(modo);
 const delimitado = (t, max) => t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
 const formatoValor = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 21 });
 const cifrado = m => [formatoValor.format(m.valor), m.unidad].join(' ');

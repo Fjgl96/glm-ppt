@@ -36,7 +36,9 @@ Al restablecerse el proveedor, `--reanudar docs/pruebas/<detalle-de-corrida>.jso
 
 ## Presentaciones financieras
 
-Elige una diapositiva, una propuesta de M&A o un análisis de estados financieros. Los dos perfiles financieros crean un borrador de cinco secciones con evidencia del paquete de Excel, anexos de fuentes y pendientes. Revisa y edita el borrador antes de insertar. [Criterios y pasos](docs/referencias-presentaciones.md).
+Elige una diapositiva o uno de cuatro perfiles financieros. Puedes preparar una propuesta de M&A, un análisis de estados financieros, resultados para directorio o un comité de financiamiento de proyectos. Los cuatro perfiles crean un borrador de cinco secciones con evidencia del paquete de Excel, anexos de fuentes y pendientes. Revisa y edita el borrador antes de insertar. [Criterios y pasos](docs/referencias-presentaciones.md).
+
+Al generar, Yupana revisa el título y la lectura contra la evidencia. En series comparables de una sola métrica detecta contradicciones como «el margen mejora» cuando cae. Si se mezclan escenarios, exige nombrarlos. También reconoce algunas cantidades en palabras, como «se duplicó». Revisa personalmente las causas, las hipótesis y las series con cambios de dirección.
 
 ## Paquete desde Excel (v0.3)
 
