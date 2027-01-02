@@ -15,5 +15,8 @@
   },
   "engines": {
     "node": ">=20.6"
+  },
+  "yupana": {
+    "arranque": 1
   }
 }

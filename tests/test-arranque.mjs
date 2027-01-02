@@ -32,3 +32,25 @@ test('arrancar: escucha y sirve el panel; un puerto ocupado vuelve como mensaje'
   await new Promise(ok => uno.server.close(ok));
   assert.equal(PUERTO, 3011);
 });
+test('arrancar: un certificado dañado o un puerto inválido vuelven como mensaje, sin excepción', async () => {
+  const malo = await arrancar({ entorno: BUENO, certs: { key: 'no es un certificado', cert: 'tampoco' }, log: silencio, avisarExcel: false });
+  assert.match(malo.error, /certificado dañado/);
+  const puerto = await arrancar({ entorno: BUENO, puerto: 99999, crearServidor: h => http.createServer(h), log: silencio, avisarExcel: false });
+  assert.match(puerto.error, /No pude abrir el servidor/);
+});
+
+test('un LOGS_DIR relativo se resuelve desde la carpeta de PowerPoint, no desde donde se lanzó', async () => {
+  const { getConfig } = await import('../server.mjs');
+  const path = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  assert.equal(getConfig({ LOGS_DIR: 'mis-logs' }).logsDir, path.join(raiz, 'mis-logs'));
+});
+
+test('package.json declara la versión 1 del contrato de arranque que busca el lanzador de Yupana', async () => {
+  const fs = await import('node:fs');
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.name, 'glm-ppt');
+  assert.deepEqual(pkg.yupana, { arranque: 1 });
+  assert.equal(typeof arrancar, 'function');
+});
