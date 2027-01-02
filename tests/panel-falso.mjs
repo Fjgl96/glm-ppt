@@ -3,14 +3,14 @@ import vm from 'node:vm';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export function panelSimulado({ respuesta, fallaPowerPoint, chat, excel, inicial = [], disenos = ['Title Slide', 'Title and Content', 'Blank'], fallaAlDibujar, formas: figurasVista = [], vista, seleccionada = true, api = () => true } = {}) {
+export function panelSimulado({ respuesta, fallaPowerPoint, chat, excel, inicial = [], disenos = ['Title Slide', 'Title and Content', 'Blank'], fallaAlDibujar, formas: figurasVista = [], vista, seleccionada = true, api = () => true, proveedor = () => 'api.prueba' } = {}) {
   const diapositivas = structuredClone(inicial);
   const nodos = {}, eventos = [], llamadasPP = [], pedidos = [], hilo = [];
   const YupanaHilo = { usuario: texto => hilo.push({ rol: 'usuario', texto }), archivar: (titulo, texto) => hilo.push({ rol: 'previa', titulo, texto }), nota: x => { hilo.at(-1).nota = x; }, quitarUltimo: () => hilo.pop(), limpiar: () => { hilo.length = 0; }, bajar() {} };
   const el = id => (nodos[id] ||= { id, value: '', textContent: '', hidden: false, disabled: false, onclick: null, hijos: [], appendChild(n) { this.hijos.push(n); } });
   const fetchFalso = async (url, init) => {
     if (url === '/api/log') { eventos.push(...JSON.parse(init.body).eventos); return { ok: true, json: async () => ({}) }; }
-    if (url === '/api/salud') return { ok: true, json: async () => ({ app: 'glm-ppt', version: '0', modelo: 'glm-prueba', proveedor: 'api.prueba', key: true }) };
+    if (url === '/api/salud') return { ok: true, json: async () => ({ app: 'glm-ppt', version: '0', modelo: 'glm-prueba', proveedor: proveedor(), key: true }) };
     if (String(url).startsWith('/api/excel/')) {
       if (excel) return excel(url, init);
       return { ok: true, status: 200, json: async () => ({ conectado: false }) };
@@ -24,7 +24,8 @@ export function panelSimulado({ respuesta, fallaPowerPoint, chat, excel, inicial
     if (url === '/api/vista') {
       const cuerpo = JSON.parse(init.body);
       miradas.push(cuerpo);
-      const r = vista ? vista(miradas.length, cuerpo) : { defectos: [], cambios: [] };
+      if (init.signal && init.signal.aborted) throw Object.assign(Error('cancelado'), { name: 'AbortError' });
+      const r = vista ? vista(miradas.length, cuerpo, nodos) : { defectos: [], cambios: [] };
       return r.error ? { ok: false, status: 502, json: async () => r } : { ok: true, status: 200, json: async () => r };
     }
     throw Error('ruta inesperada ' + url);
@@ -106,7 +107,7 @@ export function panelSimulado({ respuesta, fallaPowerPoint, chat, excel, inicial
   let listo;
   const Office = { HostType: { PowerPoint: 'PowerPoint' }, onReady: f => { listo = f; }, context: { requirements: { isSetSupported: (_set, v) => api(v) }, diagnostics: { platform: 'PC', version: '16.0' } } };
   const timers = [];
-  const ctx = { document: { getElementById: el, createElement: () => ({ textContent: '' }) }, Office, PowerPoint, YupanaHilo, fetch: fetchFalso, navigator: {}, Blob, JSON, Date, Math, String, Error, Promise,
+  const ctx = { document: { getElementById: el, createElement: () => ({ textContent: '' }) }, Office, PowerPoint, YupanaHilo, AbortController, fetch: fetchFalso, navigator: {}, Blob, JSON, Date, Math, String, Error, Promise,
     setTimeout: f => { timers.push(f); return timers.length; }, clearTimeout: () => {}, addEventListener: () => {} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'panel.js'), 'utf8'), ctx);
   listo({ host: 'PowerPoint' });

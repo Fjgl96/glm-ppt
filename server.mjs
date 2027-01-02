@@ -280,7 +280,9 @@ export function createHandler(cfg, fetchImpl = globalThis.fetch) {
       let status = 0, usage;
       try {
         // Sin esfuerzo: encontrar defectos en una captura no mejora con razonamiento y tarda el triple.
-        const response = await pedirUna(c, { model, messages: mensajesVista(v), max_tokens: 4096, ...sinRazonar(c.baseUrl) });
+        const base = { model, messages: mensajesVista(v), max_tokens: 4096 }, sin = sinRazonar(c.baseUrl);
+        let response = await pedirUna(c, { ...base, ...sin });
+        if (response.status === 400 && Object.keys(sin).length) response = await pedirUna(c, base);
         status = response.status;
         if (!response.ok) throw Error(`El proveedor respondió con HTTP ${status}.`);
         const j = await response.json();

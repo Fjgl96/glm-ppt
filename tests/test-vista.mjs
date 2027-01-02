@@ -7,7 +7,7 @@ import { leerVista, mensajesVista, leerRespuestaVista, MAX_FORMAS } from '../vis
 import { panelSimulado } from './panel-falso.mjs';
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const forma = (o = {}) => ({ tipo: 'TextBox', texto: 'Ventas 2026', left: 40, top: 40, width: 400, height: 60, letra: 28, color: '#183048', ...o });
+const forma = (o = {}) => ({ tipo: 'TextBox', texto: 'Ventas 2026', left: 40, top: 40, width: 400, height: 60, letra: 28, color: '#183048', alineacion: 'Left', ...o });
 const entrada = (formas = [forma()], extra = {}) => ({ imagen: PNG, ancho: 960, alto: 540, formas, ...extra });
 const resp = (defectos, cambios) => JSON.stringify({ defectos, cambios });
 const D = [{ que: 'Texto encimado', donde: 'título' }];
@@ -26,6 +26,10 @@ test('leerRespuestaVista: nunca textos, siempre dentro de la hoja y de los lími
   assert.deepEqual(lee([{ n: 1, left: 900, letra: 200, color: '#ff0000', alineacion: 'centro', texto: 'Otro' }]), [{ n: 1, left: 560, letra: 60, color: '#FF0000', alineacion: 'Center' }]);
   assert.deepEqual(lee([{ n: 2, letra: 20, color: '#000000', top: -50 }]), [{ n: 2, top: 0 }], 'una imagen solo se mueve');
   assert.deepEqual(lee([{ n: 9, left: 1 }, { n: 1, left: 40.2, letra: 28 }, { n: 'x' }, null, { n: 1, color: 'rojo', alineacion: 'constructor', width: -5 }]), []);
+  assert.deepEqual(lee([{ n: 1, width: 950 }]), [{ n: 1, left: 10, width: 950 }], 'si al ensancharla se sale, también se mueve');
+  const mezcla = leerVista(entrada([forma({ letra: undefined, color: undefined, alineacion: null })]));
+  assert.deepEqual(leerRespuestaVista(resp(D, [{ n: 1, letra: 20, color: '#ff0000', alineacion: 'centro' }]), mezcla).cambios, [], 'una mezcla no se aplana');
+  assert.equal(leerRespuestaVista('{"defectos":[{"problema":"x"}]}', v), null, 'una lista que no se entiende no es «sin defectos»');
   assert.deepEqual(leerRespuestaVista(resp([], [{ n: 1, left: 0 }]), v), { defectos: [], cambios: [] }, 'sin defectos no se cambia nada');
   assert.equal(leerRespuestaVista('Se ve bien', v), null);
 });
@@ -135,4 +139,43 @@ test('tras insertar: si no se puede mirar, la inserción queda igual y no se ins
   assert.equal(p.miradas.length, 1); assert.equal(p.diapositivas.length, 2); assert.equal(p.el('status').textContent, '2 diapositivas agregadas al final de la presentación.');
   p = await insertar({ formas: [figura('a')], api: v => Number(v.split('.')[1]) < 8 });
   assert.equal(p.miradas.length, 0);
+});
+
+test('si la segunda mirada falla, no dice que quedó corregido, y se puede deshacer', async () => {
+  const formas = [figura('a'), figura('b', { top: 60 })], vista = n => n === 1 ? { defectos: D, cambios: [{ n: 2, top: 120 }] } : { error: 'caído' };
+  let p = panelSimulado({ formas, vista });
+  await p.el('mirar').onclick(); await p.el('corregir').onclick();
+  assert.match(p.el('revision-titulo').textContent, /no pude comprobar/); assert.equal(formas[1].top, 120);
+  await p.el('deshacer-vista').onclick(); assert.equal(formas[1].top, 60);
+  p = await insertar({ formas, vista }); assert.match(p.el('revision-titulo').textContent, /no pude comprobar/);
+});
+test('cancelar mientras comprueba un ajuste deja Deshacer disponible', async () => {
+  const formas = [figura('a'), figura('b', { top: 60 })];
+  const p = await insertar({ formas, vista: (n, _c, nodos) => { if (n === 1) return { defectos: D, cambios: [{ n: 2, top: 120 }] }; nodos.cancelar.onclick(); throw Object.assign(Error('cancelado'), { name: 'AbortError' }); } });
+  assert.equal(formas[1].top, 120); assert.equal(p.el('deshacer-vista').hidden, false); assert.match(p.el('revision-titulo').textContent, /no terminé/);
+  await p.el('deshacer-vista').onclick(); assert.equal(formas[1].top, 60);
+});
+test('un cambio de color o de letra después de la propuesta también la invalida', async () => {
+  for (const cambio of [{ color: '#FF0000' }, { size: 31 }, { align: 'Right' }]) {
+    const formas = [figura('a'), figura('b', { top: 60 })], p = panelSimulado({ formas, vista: () => ({ defectos: D, cambios: [{ n: 2, top: 120 }] }) });
+    await p.el('mirar').onclick(); Object.assign(formas[1], cambio); await p.el('corregir').onclick();
+    assert.equal(formas[1].top, 60); assert.match(p.el('status').textContent, /cambió desde que la miré/);
+  }
+});
+test('con «Revisar sola» apagada no sale ninguna captura', async () => {
+  const p = panelSimulado({ respuesta: borrador, formas: [figura('a')] });
+  p.el('verSola').checked = false; p.el('pedido').value = 'Dos'; await p.el('generar').onclick(); await p.el('insert').onclick();
+  assert.equal(p.miradas.length, 0); assert.equal(p.diapositivas.length, 2);
+});
+test('/api/vista: si el modelo rechaza el parámetro de razonamiento, repite sin él', async () => {
+  const cuerpos = [];
+  await conServidor(async (_u, i) => { const b = JSON.parse(i.body); cuerpos.push(b); return b.reasoning ? Response.json({ error: 'x' }, { status: 400 }) : deModelo(resp([], [])); }, async pedir => {
+    assert.equal((await pedir(entrada())).status, 200); assert.equal(cuerpos.length, 2); assert.equal(cuerpos[1].reasoning, undefined);
+  });
+});
+test('al cambiar de proveedor, el nuevo no recibe lo conversado con el anterior', async () => {
+  let host = 'uno.pe'; const p = panelSimulado({ respuesta: borrador, proveedor: () => host });
+  const pide = async t => { p.el('pedido').value = t; await p.el('generar').onclick(); };
+  await pide('Secreto'); await pide('Sigue'); assert.equal(p.pedidos[1].historial.length, 2);
+  host = 'dos.pe'; await pide('Otra'); assert.deepEqual(p.pedidos[2].historial, []); assert.match(p.hilo.at(-1).nota, /dos\.pe.*no recibe.*uno\.pe/);
 });

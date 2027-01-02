@@ -1,7 +1,7 @@
 // Revisión visual: qué se le pregunta a un modelo que mira una captura y cómo se lee lo que responde.
 // La captura la toma cada app (Range.getImage en Excel, Slide.getImageAsBase64 en PowerPoint); aquí está lo común.
 // Corre en Node y en el navegador: sin módulos de Node ni ?. ni ??.
-import { esZai, esOpenRouter, hostDe } from './proveedor.mjs';
+import { esZai, esOpenRouter, esDeepSeek } from './proveedor.mjs';
 
 // Modelos que leen imágenes: el que fijó la persona (LLM_VISION_MODEL) o, si no, los que se conocen del proveedor.
 export var VISION_ZAI = ['glm-5.3-flash', 'glm-5v-turbo', 'glm-4.6v'];
@@ -10,7 +10,7 @@ export function modelosVision(baseUrl, modelo, configurado) {
   if (fijos.length) return fijos;
   if (esZai(baseUrl)) return VISION_ZAI.slice();
   // deepseek-v4-pro no recibe imágenes; deepseek-flash, sí.
-  if (/(^|\.)deepseek\.com$/.test(hostDe(baseUrl))) return ['deepseek-flash'];
+  if (esDeepSeek(baseUrl)) return ['deepseek-flash'];
   return modelo ? [modelo] : [];
 }
 
@@ -18,7 +18,8 @@ export function modelosVision(baseUrl, modelo, configurado) {
 // en lugar de 4, con los mismos defectos encontrados. Solo se pide donde el parámetro está documentado.
 export function sinRazonar(baseUrl) {
   if (esOpenRouter(baseUrl)) return { reasoning: { effort: 'none' } };
-  if (esZai(baseUrl)) return { thinking: { type: 'disabled' } };
+  // api-docs.deepseek.com/guides/thinking_mode: piensa por defecto, salvo que se le diga que no.
+  if (esZai(baseUrl) || esDeepSeek(baseUrl)) return { thinking: { type: 'disabled' } };
   return {};
 }
 
@@ -37,13 +38,14 @@ export function leerObjeto(texto) {
   try { var o = JSON.parse(t.slice(a, b + 1)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; }
 }
 
-// Lista de defectos [{ que, donde, arreglo }], o null si la respuesta no trae la lista (no es lo mismo que «sin defectos»).
+// Lista de defectos [{ que, donde, arreglo }], o null si la respuesta no trae la lista o trae elementos que no se entienden:
+// no es lo mismo que «sin defectos».
 export var MAX_DEFECTOS = 8;
 export function leerDefectos(texto) {
   var o = leerObjeto(texto);
   if (!o || !Array.isArray(o.defectos)) return null;
   var vistos = {};
-  return o.defectos.map(function (d) {
+  var r = o.defectos.map(function (d) {
     return typeof d === 'string' ? { que: corto(d, 200), donde: '', arreglo: '' }
       : { que: corto(d && d.que, 200), donde: corto(d && d.donde, 120), arreglo: corto(d && d.arreglo, 200) };
   }).filter(function (d) {
@@ -52,4 +54,5 @@ export function leerDefectos(texto) {
     vistos[k] = true;
     return true;
   }).slice(0, MAX_DEFECTOS);
+  return r.length || !o.defectos.length ? r : null;
 }

@@ -21,6 +21,7 @@ export function leerVista(x) {
     if (num(f.letra) !== undefined) r.letra = num(f.letra);
     if (COLOR.test(f.color || '')) r.color = f.color;
     if (COLOR.test(f.relleno || '')) r.relleno = f.relleno;
+    if (['Left', 'Center', 'Right', 'Justify'].includes(f.alineacion)) r.alineacion = f.alineacion;
     return r;
   });
   const medidos = (Array.isArray(x.medidos) ? x.medidos : []).slice(0, 8).map(d => ({ que: corto(d?.que, 200), donde: corto(d?.donde, 120) })).filter(d => d.que);
@@ -45,7 +46,8 @@ export function mensajesVista(v) {
 }
 
 // { defectos, cambios } o null si la respuesta no trae la lista. Cada cambio queda dentro de la diapositiva y de los
-// límites de letra; lo que no cambia nada, no existe o no se entiende se descarta.
+// límites de letra; lo que no cambia nada, no existe o no se entiende se descarta. Si la forma mezcla letras, colores o
+// alineaciones, PowerPoint no da un valor: tampoco se cambia, porque aplanaría la mezcla y no se podría deshacer.
 export function leerRespuestaVista(texto, v) {
   const defectos = leerDefectos(texto);
   if (!defectos) return null;
@@ -55,16 +57,17 @@ export function leerRespuestaVista(texto, v) {
     if (!f || cambios.has(f.n) || cambios.size >= MAX_CAMBIOS) continue;
     const r = { n: f.n };
     const caja = Object.fromEntries(['left', 'top', 'width', 'height'].map(k => [k, num(c[k]) ?? f[k]]));
-    if (caja.width >= 8 && caja.height >= 1) {
+    // Con un solo campo pedido, los demás se ajustan para que la forma quede dentro: todos van en la respuesta.
+    if (Object.keys(caja).some(k => num(c[k]) !== undefined) && caja.width >= 8 && caja.height >= 1) {
       caja.width = Math.min(caja.width, v.ancho); caja.height = Math.min(caja.height, v.alto);
       caja.left = Math.min(Math.max(caja.left, 0), v.ancho - caja.width); caja.top = Math.min(Math.max(caja.top, 0), v.alto - caja.height);
-      for (const k of Object.keys(caja)) if (num(c[k]) !== undefined && Math.abs(caja[k] - f[k]) >= 1) r[k] = num(caja[k]);
+      for (const k of Object.keys(caja)) if (Math.abs(caja[k] - f[k]) >= 1) r[k] = num(caja[k]);
     }
     if (f.texto) {
       const letra = num(c.letra);
       if (letra !== undefined && f.letra !== undefined) { const t = Math.min(Math.max(letra, LETRA[0]), LETRA[1]); if (Math.abs(t - f.letra) >= 0.5) r.letra = t; }
-      if (COLOR.test(c.color || '') && c.color.toLowerCase() !== (f.color || '').toLowerCase()) r.color = c.color.toUpperCase();
-      if (Object.hasOwn(ALINEACION, c.alineacion)) r.alineacion = ALINEACION[c.alineacion];
+      if (COLOR.test(c.color || '') && f.color && c.color.toLowerCase() !== f.color.toLowerCase()) r.color = c.color.toUpperCase();
+      if (f.alineacion && Object.hasOwn(ALINEACION, c.alineacion) && ALINEACION[c.alineacion] !== f.alineacion) r.alineacion = ALINEACION[c.alineacion];
     }
     if (Object.keys(r).length > 1) cambios.set(f.n, r);
   }

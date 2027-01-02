@@ -44,7 +44,7 @@ Al generar, Yupana revisa el título y la lectura contra la evidencia. En series
 
 El botón del ojo captura la diapositiva seleccionada, busca textos encimados o cortados, letra muy chica y poco contraste, y propone arreglos. Nada cambia hasta que pulses **Corregir**; después puedes deshacerlo. Las diapositivas que Yupana acaba de insertar se revisan y ajustan solas.
 
-Solo cambia posición, tamaño, letra, color y alineación. Si el ajuste empeora la diapositiva, la deja como estaba. La captura y los textos de la diapositiva van a tu proveedor de IA. Necesita un modelo que vea imágenes y un PowerPoint que permita capturar diapositivas (PowerPointApi 1.8).
+Solo cambia posición, tamaño, letra, color y alineación. Si el ajuste empeora la diapositiva, la deja como estaba. La captura y los textos de la diapositiva van a tu proveedor de IA. Necesita un modelo que vea imágenes y un PowerPoint que permita capturar diapositivas (PowerPointApi 1.8). Después de insertar revisa sola; se apaga en «Cifras de Excel y opciones» (el clip). Si en una caja hay letras, colores o alineaciones mezcladas, no los toca.
 
 ## Paquete desde Excel (v0.3)
 

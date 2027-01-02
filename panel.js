@@ -51,6 +51,7 @@ async function verSalud() {
   try {
     const r = await fetch('/api/salud', { cache: 'no-store' });
     const j = await r.json();
+    proveedorActual = j.proveedor || '';
     if (globalThis.yupanaSalud) globalThis.yupanaSalud(j);
     if (j.key) { e.textContent = (j.modelo || 'modelo') + (j.proveedor ? ' · ' + j.proveedor : ''); e.className = 'estado ok'; }
     else { e.textContent = 'falta conectar tu modelo'; e.className = 'estado mal'; }
@@ -59,6 +60,15 @@ async function verSalud() {
     e.textContent = 'servidor local apagado: ábrelo con Abrir-GLM-PowerPoint.cmd'; e.className = 'estado mal';
   }
 }
+// Lo conversado con un proveedor no se reenvía a otro: si cambió desde el último pedido, el hilo que recibe empieza de nuevo.
+let proveedorActual = '', proveedorDelHilo = '';
+async function cambioDeProveedor() {
+  await verSalud();
+  const antes = proveedorDelHilo;
+  proveedorDelHilo = proveedorActual;
+  return antes && antes !== proveedorActual ? antes : '';
+}
+
 Office.onReady(info => {
   soportado = info.host === Office.HostType.PowerPoint && Office.context.requirements.isSetSupported('PowerPointApi', '1.4');
   el('insert').disabled = el('mirar').disabled = !soportado;
@@ -284,7 +294,9 @@ el('generar').onclick = async () => {
   try {
     const paquete = await leerPaqueteLocal();
     if (paquete) hilo().nota('Con las cifras de Excel');
-    const turnos = previo ? [...historial, previo] : historial;
+    const anterior = await cambioDeProveedor(), olvida = anterior && (previo || historial.length);
+    if (olvida) hilo().nota('Ahora respondes con ' + proveedorActual + ': no recibe lo conversado con ' + anterior);
+    const turnos = olvida ? [] : previo ? [...historial, previo] : historial;
     const solicitud = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedido, historial: turnos, paquete }) };
     if (controlador) solicitud.signal = controlador.signal;
     const response = await fetch('/api/chat', solicitud);
@@ -472,7 +484,7 @@ async function mirarDiapositiva(context, slide) {
       body: JSON.stringify({ imagen: img.value, ancho: d.ancho, alto: d.alto, medidos, formas: d.formas.map(f => {
         const fuente = f.conTexto && f.textFrame.textRange.font;
         return { tipo: f.type, texto: textoDe(f), left: f.left, top: f.top, width: f.width, height: f.height, letra: (fuente && fuente.size) || undefined,
-          color: hex(fuente && fuente.color), relleno: f.conTexto && f.fill.type === 'Solid' ? hex(f.fill.foregroundColor) : undefined };
+          color: hex(fuente && fuente.color), alineacion: (f.conTexto && f.textFrame.textRange.paragraphFormat.horizontalAlignment) || undefined, relleno: f.conTexto && f.fill.type === 'Solid' ? hex(f.fill.foregroundColor) : undefined };
       }) }) });
     const j = await r.json();
     if (!r.ok) throw Error(j.error || 'HTTP ' + r.status);
@@ -491,34 +503,37 @@ function ponerFormato(f, c) {
   if (c.color) t.font.color = c.color;
   if (c.alineacion) t.paragraphFormat.horizontalAlignment = c.alineacion;
 }
-// Aplica los cambios y vuelve a mirar. Devuelve cómo estaba cada forma (para deshacer) y lo que quedó pendiente.
-// Si la segunda mirada todavía propone algo, hay una ronda más, la última.
-async function ajustar(context, d, ronda = 1) {
+// Aplica los cambios y vuelve a mirar. Devuelve lo que quedó pendiente; si la segunda mirada todavía propone algo, hay una
+// ronda más, la última. Cómo estaba cada forma se anota en «registro» antes de cambiarla: si se cancela o falla a mitad,
+// Deshacer sigue disponible.
+async function ajustar(context, d, registro, ronda = 1) {
   const antes = d.cambios.map(c => {
     const f = d.formas[c.n - 1], t = f.conTexto && f.textFrame.textRange;
     return { id: f.id, n: c.n, left: f.left, top: f.top, width: f.width, height: f.height,
       letra: c.letra && t ? t.font.size : undefined, color: c.color && t ? hex(t.font.color) : undefined, alineacion: c.alineacion && t ? t.paragraphFormat.horizontalAlignment : undefined };
   });
+  // Para deshacer vale cómo estaba cada forma antes de la primera ronda.
+  let hoja = registro.find(r => r.slide === d.slide.id);
+  if (!hoja) registro.push(hoja = { slide: d.slide.id, formas: [] });
+  for (const a of antes) {
+    const p = hoja.formas.find(x => x.id === a.id);
+    if (!p) hoja.formas.push({ ...a });
+    else for (const k of ['letra', 'color', 'alineacion']) if (p[k] === undefined) p[k] = a[k];
+  }
   for (const c of d.cambios) ponerFormato(d.formas[c.n - 1], c);
   await context.sync();
   const luego = await mirarDiapositiva(context, d.slide);
   // Sin una segunda mirada no se sabe si mejoró: se conserva solo si lo medido no empeoró.
   const peor = luego.medidos > d.medidos || (luego.vista && luego.defectos.length > d.defectos.length);
   if (!peor) {
-    const hecho = { antes: { slide: d.slide.id, formas: antes }, quedan: luego.defectos };
+    const hecho = { ajustado: true, quedan: luego.defectos, sinComprobar: !luego.vista };
     if (ronda > 1 || !luego.cambios.length) return hecho;
-    const otra = await ajustar(context, luego, 2);
-    if (otra.revertido) return hecho;
-    // Para deshacer vale cómo estaba cada forma antes de la primera ronda.
-    const ya = new Set(antes.map(a => a.id));
-    for (const a of otra.antes.formas) {
-      if (!ya.has(a.id)) antes.push(a);
-      else { const p = antes.find(x => x.id === a.id); for (const k of ['letra', 'color', 'alineacion']) if (p[k] === undefined) p[k] = a[k]; }
-    }
-    return { ...hecho, quedan: otra.quedan };
+    const otra = await ajustar(context, luego, registro, 2);
+    return otra.revertido ? hecho : otra;
   }
   for (const a of antes) ponerFormato(d.formas[a.n - 1], a);
   await context.sync();
+  if (ronda === 1) registro.splice(registro.indexOf(hoja), 1);
   return { quedan: d.defectos, revertido: true };
 }
 
@@ -536,17 +551,21 @@ function mostrarRevision(titulo, defectos, nota) {
   el('revision').hidden = false;
   hilo().bajar();
 }
+// Revisar sola es una opción: la captura de la diapositiva sale hacia el proveedor de IA.
+try { el('verSola').checked = localStorage.getItem('yupana-ppt-ver-sola') !== 'no'; } catch { /* sin almacenamiento */ }
+el('verSola').onchange = () => { try { localStorage.setItem('yupana-ppt-ver-sola', el('verSola').checked ? 'si' : 'no'); } catch { /* dura esta sesión */ } };
 el('cerrar-revision').onclick = () => { cerrarRevision(); statusText(''); };
+const SIN_COMPROBAR = 'Apliqué el ajuste, pero no pude comprobar cómo quedó';
 const detalles = n => n + (n === 1 ? ' detalle' : ' detalles') + ' de formato';
 
 // Después de insertar: mira lo nuevo y lo corrige. Si no puede mirar, la inserción ya está hecha y no se molesta a nadie.
 async function revisarInsertadas(ids, hecho) {
-  if (!apiPP('1.8') || !ids || !ids.length) return;
+  if (!apiPP('1.8') || !ids || !ids.length || el('verSola').checked === false) return;
   const t0 = Date.now();
   cerrarRevision();
   controlador = typeof AbortController === 'function' ? new AbortController() : null;
   el('cancelar').hidden = !controlador;
-  let corregidos = 0, vistas = 0;
+  let corregidos = 0, vistas = 0, sinComprobar = 0;
   const pendientes = [], guardados = [];
   try {
     for (const id of ids.slice(0, 12)) {
@@ -554,21 +573,22 @@ async function revisarInsertadas(ids, hecho) {
       const r = await PowerPoint.run(async context => {
         const d = await mirarDiapositiva(context, context.presentation.slides.getItem(id));
         if (!d.cambios.length) return { vista: d.vista, quedan: d.defectos, habia: d.defectos.length };
-        return { vista: d.vista, habia: d.defectos.length, ...(await ajustar(context, d)) };
+        return { vista: d.vista, habia: d.defectos.length, ...(await ajustar(context, d, guardados)) };
       });
       vistas++;
-      if (r.antes) { guardados.push(r.antes); corregidos += Math.max(1, r.habia - r.quedan.length); }
+      if (r.sinComprobar) sinComprobar++;
+      if (r.ajustado) { corregidos += Math.max(1, r.habia - r.quedan.length); }
       pendientes.push(...r.quedan);
       if (!r.vista) break; // el modelo no ve imágenes: no se insiste con las demás
     }
     ajustes = guardados;
     statusText(hecho + (corregidos ? ' Ajusté ' + detalles(corregidos) + '.' : ''));
-    if (corregidos || pendientes.length) mostrarRevision(pendientes.length ? 'Conviene que revises' : 'Ajusté ' + detalles(corregidos), pendientes.slice(0, 6), corregidos ? 'Solo cambié posición, tamaño, letra o color: ningún texto ni cifra.' : '');
+    if (corregidos || pendientes.length) mostrarRevision(sinComprobar ? SIN_COMPROBAR : pendientes.length ? 'Conviene que revises' : 'Ajusté ' + detalles(corregidos), pendientes.slice(0, 6), corregidos ? 'Solo cambié posición, tamaño, letra o color: ningún texto ni cifra.' : '');
     bitacora('revision_vista', { ok: true, automatica: true, ms: Date.now() - t0, diapositivas: vistas, corregidos, pendientes: pendientes.length });
   } catch (error) {
     ajustes = guardados;
-    statusText(hecho + (corregidos ? ' Ajusté ' + detalles(corregidos) + '.' : ''));
-    if (ajustes.length) mostrarRevision('Ajusté ' + detalles(corregidos), []);
+    statusText(hecho + (ajustes.length ? ' Hice ajustes de formato, pero no terminé de revisarlos.' : ''));
+    if (ajustes.length) mostrarRevision('Hice ajustes, pero no terminé de revisarlos', pendientes.slice(0, 6), 'Mira cómo quedaron o pulsa «Deshacer ajustes».');
     bitacora('revision_vista', { nivel: 'aviso', ok: false, automatica: true, ms: Date.now() - t0, error: textoError(error), codigo: error.code });
   } finally { controlador = null; el('cancelar').hidden = true; }
 }
@@ -607,26 +627,29 @@ el('mirar').onclick = async () => {
   } finally { controlador = null; el('cancelar').hidden = true; ocupacion(false); }
 };
 // Si la persona movió algo entre la propuesta y «Corregir», los números de las formas ya no valen.
-const firmaDe = formas => JSON.stringify(formas.map(f => [f.id, Math.round(f.left), Math.round(f.top), Math.round(f.width), Math.round(f.height), textoDe(f)]));
+const firmaDe = formas => JSON.stringify(formas.map(f => [f.id, Math.round(f.left), Math.round(f.top), Math.round(f.width), Math.round(f.height), textoDe(f),
+  ...(f.conTexto ? [f.textFrame.textRange.font.size, f.textFrame.textRange.font.color, f.textFrame.textRange.paragraphFormat.horizontalAlignment, f.fill.type, f.fill.foregroundColor] : [])]));
 el('corregir').onclick = async () => {
   if (ocupado || !revision) return;
-  const t0 = Date.now(), pedida = revision;
+  const t0 = Date.now(), pedida = revision, registro = [];
   ocupacion(true);
   statusText('Corrigiendo el formato…', 'trabajando');
   try {
     const r = await PowerPoint.run(async context => {
       const d = await leerDiapositiva(context, context.presentation.slides.getItem(pedida.slide));
       if (firmaDe(d.formas) !== pedida.firma) return null;
-      return ajustar(context, { ...d, cambios: pedida.cambios, defectos: pedida.defectos, medidos: pedida.medidos });
+      return ajustar(context, { ...d, cambios: pedida.cambios, defectos: pedida.defectos, medidos: pedida.medidos }, registro);
     });
     cerrarRevision();
     if (!r) return statusText('La diapositiva cambió desde que la miré. Pulsa otra vez «Revisar cómo se ve».');
-    ajustes = r.antes ? [r.antes] : [];
+    ajustes = registro;
     statusText(r.revertido ? 'La diapositiva quedó como estaba.' : 'Ajusté el formato de la diapositiva.');
     if (r.revertido) mostrarRevision('Probé los ajustes, pero no mejoraba y lo dejé como estaba', r.quedan);
-    else mostrarRevision(r.quedan.length ? 'Listo, pero todavía conviene revisar' : 'Listo, quedó corregido', r.quedan);
+    else mostrarRevision(r.sinComprobar ? SIN_COMPROBAR : r.quedan.length ? 'Listo, pero todavía conviene revisar' : 'Listo, quedó corregido', r.quedan);
     bitacora('ajuste_vista', { ok: true, ms: Date.now() - t0, cambios: pedida.cambios.length, quedan: r.quedan.length, revertido: !!r.revertido });
   } catch (error) {
+    cerrarRevision(); ajustes = registro;
+    if (ajustes.length) mostrarRevision('El ajuste quedó a medias', [], 'Pulsa «Deshacer ajustes» para volver a como estaba.');
     statusText('PowerPoint: ' + error.message, 'mal');
     bitacora('ajuste_vista', { nivel: 'error', ok: false, ms: Date.now() - t0, error: textoError(error), codigo: error.code });
   } finally { ocupacion(false); }
