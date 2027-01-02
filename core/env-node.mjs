@@ -34,8 +34,16 @@ export function escribirEnv(archivo, cambios, plantilla = '') {
   const base = fs.existsSync(archivo) ? fs.readFileSync(archivo, 'utf8') : (plantilla && fs.existsSync(plantilla) ? fs.readFileSync(plantilla, 'utf8') : '');
   const texto = actualizarEnv(base, cambios);
   const tmp = archivo + '.tmp';
-  fs.writeFileSync(tmp, texto, 'utf8');
-  fs.renameSync(tmp, archivo);
+  let escrito = false;
+  try {
+    fs.writeFileSync(tmp, texto, 'utf8');
+    escrito = true;
+    fs.renameSync(tmp, archivo);
+  } catch (e) {
+    // Si el reemplazo falla (p. ej. un .env de solo lectura en Windows), no deja el temporal.
+    if (escrito) { try { fs.rmSync(tmp, { force: true }); } catch { /* se intentó */ } }
+    throw e;
+  }
   return texto;
 }
 
@@ -140,9 +148,19 @@ export function moverKeyAlLlavero({ archivoEnv, llavero = llaveroPorDefecto() } 
   const url = lleno(env.LLM_BASE_URL) ? String(env.LLM_BASE_URL).trim() : URL_POR_DEFECTO;
   if (!origenProveedor(url)) return { movida: false, error: 'La URL del proveedor del .env no es válida: dejo la key donde está.' };
   const key = String(env.LLM_API_KEY).trim();
+  const motivo = (e) => sinSecreto(String(e && e.message || e).split('\n')[0], [key], 160);
+  // Copia del llavero tal como estaba: si después no se puede quitar la key del .env, vuelve a como estaba y la
+  // configuración anterior sigue funcionando (la key del .env manda, como antes de migrar).
+  const copia = typeof llavero.respaldo === 'function' ? llavero.respaldo() : undefined;
   let r;
   try { r = llavero.guardar({ baseUrl: url, apiKey: key }); }
-  catch (e) { return { movida: false, error: 'No pude guardar la key protegida (' + sinSecreto(String(e && e.message || e).split('\n')[0], [key], 160) + ').' }; }
-  escribirEnv(archivoEnv, { LLM_API_KEY: '' });
+  catch (e) { return { movida: false, error: 'No pude guardar la key protegida (' + motivo(e) + ').' }; }
+  try { escribirEnv(archivoEnv, { LLM_API_KEY: '' }); }
+  catch (e) {
+    let restaurado = copia !== undefined;
+    if (restaurado) { try { llavero.restaurar(copia); } catch { restaurado = false; } }
+    return { movida: false, error: 'No pude quitar la key del .env (' + motivo(e) + ')' +
+      (restaurado ? ': dejé la key protegida anterior como estaba.' : '.') };
+  }
   return { movida: true, origen: r.origen, proteccion: r.proteccion };
 }
