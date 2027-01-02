@@ -179,3 +179,35 @@ test('al cambiar de proveedor, el nuevo no recibe lo conversado con el anterior'
   await pide('Secreto'); await pide('Sigue'); assert.equal(p.pedidos[1].historial.length, 2);
   host = 'dos.pe'; await pide('Otra'); assert.deepEqual(p.pedidos[2].historial, []); assert.match(p.hilo.at(-1).nota, /dos\.pe.*no recibe.*uno\.pe/);
 });
+test('después de un error, cancelar o reintentar, el proveedor nuevo sigue sin recibir lo conversado con el anterior', async () => {
+  let host = 'uno.pe', falla = '';
+  const chat = async () => { if (falla === 'cancelar') throw Object.assign(Error('x'), { name: 'AbortError' }); return falla ? { ok: false, status: 502, json: async () => ({ error: 'caído' }) } : { ok: true, json: async () => structuredClone(borrador.json) }; };
+  const p = panelSimulado({ chat, proveedor: () => host }), pide = async t => { p.el('pedido').value = t; await p.el('generar').onclick(); };
+  await pide('Secreto'); host = 'dos.pe';
+  falla = '502'; await pide('Otra'); p.el('reintentar').onclick(); await new Promise(r => setTimeout(r, 30)); falla = 'cancelar'; await pide('Otra'); falla = ''; await pide('Otra');
+  await new Promise(r => setTimeout(r, 0));
+  assert.ok(p.pedidos.length >= 5); for (const x of p.pedidos.slice(1)) assert.deepEqual(x.historial, []);
+  await pide('Sigue'); assert.equal(p.pedidos.at(-1).historial.length, 2); assert.ok(!JSON.stringify(p.pedidos.at(-1).historial).includes('Secreto')); assert.ok(!JSON.stringify(p.pedidos.at(-1)).includes('dos.pe'));
+});
+test('si no se sabe qué proveedor está conectado, no se envía nada', async () => {
+  const p = panelSimulado({ respuesta: borrador, proveedor: () => { throw Error('apagado'); } });
+  p.el('pedido').value = 'Hola'; await p.el('generar').onclick();
+  assert.equal(p.pedidos.length, 0); assert.equal(p.el('pedido').value, 'Hola'); assert.equal(p.el('reintentar').hidden, false);
+});
+test('Deshacer no toca lo que la persona movió después, ni una ronda que ya se había revertido', async () => {
+  const formas = [figura('a'), figura('b', { top: 200 }), figura('c', { top: 300, left: 240 })];
+  const p = panelSimulado({ formas, vista: n => n === 1 ? { defectos: D, cambios: [{ n: 2, top: 150, letra: 18 }] } : n === 2 ? { defectos: D, cambios: [{ n: 3, left: 260 }] } : { defectos: [...D, { que: 'Otro' }, { que: 'Y otro' }], cambios: [] } });
+  await p.el('mirar').onclick(); await p.el('corregir').onclick();
+  assert.equal(formas[1].top, 150); assert.equal(formas[2].left, 240, 'la segunda ronda se revirtió');
+  formas[2].left = 290; formas[1].size = 30;
+  await p.el('deshacer-vista').onclick();
+  assert.equal(formas[2].left, 290); assert.equal(formas[1].top, 200); assert.equal(formas[1].size, 30); assert.match(p.el('status').textContent, /salvo lo que cambiaste/);
+});
+test('lo que la persona mueve mientras Yupana mira se respeta', async () => {
+  let formas = [figura('a'), figura('b', { top: 60 }), figura('c', { top: 300 })];
+  let p = panelSimulado({ formas, vista: n => { if (n === 1) return { defectos: D, cambios: [{ n: 2, top: 120 }] }; if (n === 2) { formas[2].top = 400; return { defectos: D, cambios: [{ n: 3, top: 310 }] }; } return { defectos: [], cambios: [] }; } });
+  await p.el('mirar').onclick(); await p.el('corregir').onclick(); assert.equal(formas[2].top, 400);
+  formas = [figura('a'), figura('b', { top: 60 })];
+  p = panelSimulado({ formas, vista: n => { if (n === 1) return { defectos: D, cambios: [{ n: 2, top: 20 }] }; formas[1].top = 333; return { defectos: [...D, { que: 'x' }], cambios: [] }; } });
+  await p.el('mirar').onclick(); await p.el('corregir').onclick(); assert.equal(formas[1].top, 333, 'al revertir tampoco pisa a la persona');
+});

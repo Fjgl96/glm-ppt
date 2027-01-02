@@ -56,18 +56,23 @@ async function verSalud() {
     if (j.key) { e.textContent = (j.modelo || 'modelo') + (j.proveedor ? ' · ' + j.proveedor : ''); e.className = 'estado ok'; }
     else { e.textContent = 'falta conectar tu modelo'; e.className = 'estado mal'; }
     e.title = 'Yupana para PowerPoint' + (j.version ? ' v' + j.version : '');
+    return true;
   } catch {
     e.textContent = 'servidor local apagado: ábrelo con Abrir-GLM-PowerPoint.cmd'; e.className = 'estado mal';
+    return false;
   }
 }
 // Lo conversado con un proveedor no se reenvía a otro: si cambió desde el último pedido, el hilo que recibe empieza de nuevo.
-let proveedorActual = '', proveedorDelHilo = '';
-async function cambioDeProveedor() {
-  await verSalud();
-  const antes = proveedorDelHilo;
-  proveedorDelHilo = proveedorActual;
-  return antes && antes !== proveedorActual ? antes : '';
+// Cada turno lleva el proveedor con el que se conversó (de), y solo se envían los del proveedor actual: vale también al
+// reintentar después de un error o de cancelar.
+let proveedorActual = '';
+async function turnosPropios(todos) {
+  if (!(await verSalud())) throw Error('no pude comprobar qué proveedor está conectado, así que no envié nada. Revisa que Yupana siga abierta.');
+  const propios = todos.filter(t => t.de === proveedorActual), otro = todos.find(t => t.de !== proveedorActual);
+  if (otro) hilo().nota('Ahora respondes con ' + proveedorActual + ': no recibe lo conversado con ' + otro.de);
+  return propios;
 }
+const sinMarca = turnos => turnos.map(({ rol, texto }) => ({ rol, texto }));
 
 Office.onReady(info => {
   soportado = info.host === Office.HostType.PowerPoint && Office.context.requirements.isSetSupported('PowerPointApi', '1.4');
@@ -266,7 +271,7 @@ function archivar(nota) {
   const texto = a.respuesta || a.diapositivas.map((d, i) => (i + 1) + '. ' + (d.title ? [d.title, ...d.bullets.map(b => '• ' + b)] : [d.titulo, d.lectura, d.riesgo, d.paso]).join('\n')).join('\n\n');
   const n = a.respuesta ? 0 : deck ? numeroDiapositivas(deck) : a.diapositivas.length; // con los anexos
   hilo().archivar(a.respuesta ? 'Respuesta' : nota + (n === 1 ? ': 1 diapositiva' : ': ' + n + ' diapositivas'), texto);
-  return { rol: 'asistente', texto: JSON.stringify(a) };
+  return { rol: 'asistente', texto: JSON.stringify(a), de: ultimo.de };
 }
 // Después de insertar, el borrador queda en el hilo: se puede seguir pidiendo cambios sobre él.
 function cerrarInsertado() {
@@ -294,17 +299,15 @@ el('generar').onclick = async () => {
   try {
     const paquete = await leerPaqueteLocal();
     if (paquete) hilo().nota('Con las cifras de Excel');
-    const anterior = await cambioDeProveedor(), olvida = anterior && (previo || historial.length);
-    if (olvida) hilo().nota('Ahora respondes con ' + proveedorActual + ': no recibe lo conversado con ' + anterior);
-    const turnos = olvida ? [] : previo ? [...historial, previo] : historial;
-    const solicitud = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedido, historial: turnos, paquete }) };
+    const turnos = await turnosPropios(previo ? [...historial, previo] : historial), de = proveedorActual;
+    const solicitud = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedido, historial: sinMarca(turnos), paquete }) };
     if (controlador) solicitud.signal = controlador.signal;
     const response = await fetch('/api/chat', solicitud);
     let r = null;
     try { r = await response.json(); } catch { /* sin JSON */ }
     if (!response.ok) throw Error((r && r.error) || 'El servidor respondió con HTTP ' + response.status + '.');
-    historial = [...turnos, { rol: 'usuario', texto: pedido }];
-    ultimo = r; deck = null; laminas = []; lamina = 0;
+    historial = [...turnos, { rol: 'usuario', texto: pedido, de }];
+    ultimo = { ...r, de }; deck = null; laminas = []; lamina = 0;
     mostrarAvisos(r.avisos);
     if (r.accion === 'presentacion') mostrarPresentacion(r.presentacion);
     else if (r.accion === 'diapositivas') { laminas = r.diapositivas; mostrarLamina(); }
@@ -503,25 +506,72 @@ function ponerFormato(f, c) {
   if (c.color) t.font.color = c.color;
   if (c.alineacion) t.paragraphFormat.horizontalAlignment = c.alineacion;
 }
+const copia = x => JSON.parse(JSON.stringify(x));
+const MEDIDAS = ['left', 'top', 'width', 'height'];
+function formatoDe(f) {
+  const r = {}, t = f.conTexto && f.textFrame.textRange;
+  for (const k of MEDIDAS) r[k] = f[k];
+  if (t) Object.assign(r, { letra: t.font.size, color: t.font.color, alineacion: t.paragraphFormat.horizontalAlignment });
+  return r;
+}
+// PowerPoint redondea las medidas al guardarlas.
+const igual = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 0.6 : String(a ?? '').toLowerCase() === String(b ?? '').toLowerCase());
+// Devuelve cada propiedad a como estaba, solo si todavía tiene el valor que le puso Yupana. Lo que la persona cambió después
+// se respeta. Dice cuántas propiedades respetó.
+async function restaurar(context, slide, cambios) {
+  const d = await leerDiapositiva(context, slide);
+  let respetadas = 0;
+  for (const x of cambios) {
+    const f = d.formas.find(y => y.id === x.id);
+    if (!f) continue;
+    const ahora = formatoDe(f), vuelve = {};
+    for (const [k, { antes, puesto }] of Object.entries(x.props)) {
+      if (igual(ahora[k], antes)) continue;
+      if (igual(ahora[k], puesto)) vuelve[k] = antes; else respetadas++;
+    }
+    ponerFormato(f, vuelve);
+  }
+  await context.sync();
+  return respetadas;
+}
 // Aplica los cambios y vuelve a mirar. Devuelve lo que quedó pendiente; si la segunda mirada todavía propone algo, hay una
-// ronda más, la última. Cómo estaba cada forma se anota en «registro» antes de cambiarla: si se cancela o falla a mitad,
-// Deshacer sigue disponible.
+// ronda más, la última. En «registro» queda, por forma y propiedad, cómo estaba y qué valor le puso Yupana: se anota antes de
+// volver a mirar, para que Deshacer siga disponible si se cancela o falla, y sale de ahí si la ronda se revierte.
 async function ajustar(context, d, registro, ronda = 1) {
-  const antes = d.cambios.map(c => {
-    const f = d.formas[c.n - 1], t = f.conTexto && f.textFrame.textRange;
-    return { id: f.id, n: c.n, left: f.left, top: f.top, width: f.width, height: f.height,
-      letra: c.letra && t ? t.font.size : undefined, color: c.color && t ? hex(t.font.color) : undefined, alineacion: c.alineacion && t ? t.paragraphFormat.horizontalAlignment : undefined };
+  // Mirar tarda unos segundos: lo que la persona movió mientras tanto no se toca.
+  const actual = await leerDiapositiva(context, d.slide), de = c => actual.formas.find(f => f.id === d.formas[c.n - 1].id);
+  const cambios = d.cambios.filter(c => { const f = de(c), x = formatoDe(d.formas[c.n - 1]); return f && Object.entries(formatoDe(f)).every(([k, v]) => igual(v, x[k])); });
+  if (!cambios.length) return { quedan: d.defectos, revertido: true };
+  const previas = new Map(actual.formas.map(f => [f.id, formatoDe(f)]));
+  const hechos = cambios.map(c => {
+    const f = de(c), antes = previas.get(f.id), props = {};
+    for (const k of [...MEDIDAS, 'letra', 'color', 'alineacion']) if (c[k] !== undefined && (antes[k] ?? '') !== '') props[k] = { antes: antes[k], puesto: c[k] };
+    return { id: f.id, props };
   });
-  // Para deshacer vale cómo estaba cada forma antes de la primera ronda.
   let hoja = registro.find(r => r.slide === d.slide.id);
   if (!hoja) registro.push(hoja = { slide: d.slide.id, formas: [] });
-  for (const a of antes) {
-    const p = hoja.formas.find(x => x.id === a.id);
-    if (!p) hoja.formas.push({ ...a });
-    else for (const k of ['letra', 'color', 'alineacion']) if (p[k] === undefined) p[k] = a[k];
-  }
-  for (const c of d.cambios) ponerFormato(d.formas[c.n - 1], c);
+  const base = copia(hoja.formas);
+  // Para deshacer vale cómo estaba antes de la primera ronda, y el último valor puesto.
+  const anotar = () => {
+    const formas = copia(base);
+    for (const x of hechos) {
+      const p = formas.find(y => y.id === x.id);
+      if (!p) formas.push(copia(x));
+      else for (const [k, v] of Object.entries(x.props)) p.props[k] = { antes: p.props[k] ? p.props[k].antes : v.antes, puesto: v.puesto };
+    }
+    hoja.formas = formas;
+  };
+  for (const c of cambios) ponerFormato(de(c), c);
+  anotar();
   await context.sync();
+  // Cambiar la letra puede cambiar también el alto de la caja: se anota lo que PowerPoint dejó, no solo lo que se pidió.
+  const puestas = await leerDiapositiva(context, d.slide);
+  for (const x of hechos) {
+    const f = puestas.formas.find(y => y.id === x.id), antes = previas.get(x.id);
+    if (!f) continue;
+    for (const [k, v] of Object.entries(formatoDe(f))) if ((antes[k] ?? '') !== '' && !igual(v, antes[k])) x.props[k] = { antes: antes[k], puesto: v };
+  }
+  anotar();
   const luego = await mirarDiapositiva(context, d.slide);
   // Sin una segunda mirada no se sabe si mejoró: se conserva solo si lo medido no empeoró.
   const peor = luego.medidos > d.medidos || (luego.vista && luego.defectos.length > d.defectos.length);
@@ -531,9 +581,9 @@ async function ajustar(context, d, registro, ronda = 1) {
     const otra = await ajustar(context, luego, registro, 2);
     return otra.revertido ? hecho : otra;
   }
-  for (const a of antes) ponerFormato(d.formas[a.n - 1], a);
-  await context.sync();
-  if (ronda === 1) registro.splice(registro.indexOf(hoja), 1);
+  await restaurar(context, d.slide, hechos);
+  hoja.formas = base;
+  if (!base.length) registro.splice(registro.indexOf(hoja), 1);
   return { quedan: d.defectos, revertido: true };
 }
 
@@ -658,15 +708,12 @@ el('deshacer-vista').onclick = async () => {
   if (ocupado || !ajustes.length) return;
   ocupacion(true);
   try {
+    let respetadas = 0;
     await PowerPoint.run(async context => {
-      for (const a of ajustes) {
-        const d = await leerDiapositiva(context, context.presentation.slides.getItem(a.slide));
-        for (const x of a.formas) { const f = d.formas.find(y => y.id === x.id); if (f) ponerFormato(f, x); }
-        await context.sync();
-      }
+      for (const a of ajustes) respetadas += await restaurar(context, context.presentation.slides.getItem(a.slide), a.formas);
     });
     cerrarRevision();
-    statusText('Devolví el formato que tenía.');
+    statusText('Devolví el formato que tenía' + (respetadas ? ', salvo lo que cambiaste tú después.' : '.'));
     bitacora('ajuste_vista', { ok: true, deshecho: true });
   } catch (error) { statusText('PowerPoint: ' + error.message, 'mal'); }
   finally { ocupacion(false); }
